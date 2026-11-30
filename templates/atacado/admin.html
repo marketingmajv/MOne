@@ -304,18 +304,16 @@
                 {{ '⭐ Mais Vendido' if item.is_best_seller else '☆ Padrão' }}
               </button>
             </td>
-            <td style="padding: 9px 10px; white-space: nowrap;">
-              <form action="{{ url_for('atacado.admin_atacado_status', item_id=item.id) }}" method="POST"
-                style="margin: 0;">
-                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                {% if item.status == 'active' %}
-                <button type="submit" class="btn sm"
-                  style="padding: 4px 9px; font-size: 0.74rem; background: rgba(0, 204, 136, 0.12); color: #059669; border: 1px solid rgba(0, 204, 136, 0.3); font-weight: 700;">Ativo</button>
-                {% else %}
-                <button type="submit" class="btn sm"
-                  style="padding: 4px 9px; font-size: 0.74rem; background: rgba(148, 163, 184, 0.12); color: #64748b; border: 1px solid rgba(148, 163, 184, 0.3);">Inativo</button>
-                {% endif %}
-              </form>
+            <td style="padding: 9px 10px; white-space: nowrap; text-align: center;">
+              {% if item.status == 'active' %}
+              <span class="badge" style="background: rgba(0, 204, 136, 0.15); color: #00cc88; border: 1px solid rgba(0, 204, 136, 0.35); font-weight: 700; padding: 4px 10px; border-radius: 8px; font-size: 0.74rem; display: inline-flex; align-items: center; gap: 4px;" title="Status governado na Central de Produtos: Ativo neste canal">
+                <span style="display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #00cc88;"></span> Ativo na Central
+              </span>
+              {% else %}
+              <span class="badge" style="background: rgba(148, 163, 184, 0.12); color: #94a3b8; border: 1px solid rgba(148, 163, 184, 0.25); font-weight: 600; padding: 4px 10px; border-radius: 8px; font-size: 0.74rem; display: inline-flex; align-items: center; gap: 4px;" title="Status governado na Central de Produtos: Inativo/Oculto neste canal">
+                <span style="display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #94a3b8;"></span> Oculto na Central
+              </span>
+              {% endif %}
             </td>
             <td style="padding: 9px 14px; text-align: right; white-space: nowrap;">
               <div style="display: inline-flex; gap: 6px; justify-content: flex-end; align-items: center;">

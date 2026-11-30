@@ -205,12 +205,17 @@ input:checked + .toggle-slider:before { transform:translateX(20px); }
         <button type="button" class="btn sm secondary" onclick="moveModelItem(this, 1)" title="Descer" style="padding:3px 7px;">▼</button>
         <button type="button" class="btn sm secondary" onclick="moveModelToTop(this)" title="Topo" style="padding:3px 7px;font-weight:600;">🔝</button>
       </div>
-      <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;margin:0 0 0 6px;font-size:11.5px;font-weight:600;" title="Desmarque para enviar para a aba Modelos Inativos">
-        <input type="checkbox" class="status-chk-{{ m.slug }}" {% if m.is_active %}checked{% endif %} onchange="toggleModelActive('{{ m.slug }}', this.checked)" style="width:15px;height:15px;cursor:pointer;">
-        <span class="lbl-status-{{ m.slug }}" style="color:{% if m.is_active %}#2e7d32{% else %}#c62828{% endif %};">
-          {{ 'Ativo' if m.is_active else 'Inativo' }}
+      <div style="margin:0 0 0 6px;" title="Status governado na Central de Produtos: {{ 'Ativo no Showroom' if m.is_active else 'Inativo no Showroom' }}">
+        {% if m.is_active %}
+        <span class="badge" style="background: rgba(0, 204, 136, 0.15); color: #00cc88; border: 1px solid rgba(0, 204, 136, 0.35); font-weight: 700; padding: 3px 8px; border-radius: 6px; font-size: 11px; display: inline-flex; align-items: center; gap: 4px;">
+          <span style="display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: #00cc88;"></span> Ativo na Central
         </span>
-      </label>
+        {% else %}
+        <span class="badge" style="background: rgba(148, 163, 184, 0.12); color: #94a3b8; border: 1px solid rgba(148, 163, 184, 0.25); font-weight: 600; padding: 3px 8px; border-radius: 6px; font-size: 11px; display: inline-flex; align-items: center; gap: 4px;">
+          <span style="display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: #94a3b8;"></span> Oculto na Central
+        </span>
+        {% endif %}
+      </div>
     </div>
   </div>
   {% endmacro %}
@@ -306,7 +311,7 @@ input:checked + .toggle-slider:before { transform:translateX(20px); }
       <div>
         <strong style="font-size:15px;color:var(--text);">📦 Modelos Inativos / Ocultos da Vitrine</strong>
         <div style="font-size:12.5px;color:var(--text-muted);margin-top:4px;">
-          Estes modelos não aparecem no mostruário público (<code>/modelos</code>) nem na lista principal de ordenação. Marque a caixa <strong>Ativo</strong> para devolvê-los imediatamente à vitrine.
+          Estes modelos estão inativos ou ocultos da vitrine pública. A ativação ou inativação deste canal é governada de forma soberana na <a href="{{ url_for('product_hub.index') }}" style="color:#00cc88;text-decoration:underline;font-weight:700;">Central de Produtos</a>.
         </div>
       </div>
     </div>

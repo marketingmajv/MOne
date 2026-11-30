@@ -587,6 +587,8 @@ def sync_atacado_catalog() -> Dict[str, Any]:
     # 4. Salvar/Atualizar no Banco de Dados
     updated_models = []
     total_catalog_stock = 0
+    from services.product_hierarchy_guard import get_master_channel_rules, find_master_rule
+    master_rules = get_master_channel_rules()
 
     with db() as conn:
         # Pega todos os modelos únicos encontrados no estoque ou nos preços
@@ -675,6 +677,17 @@ def sync_atacado_catalog() -> Dict[str, Any]:
                     except Exception:
                         pass
 
+            # Soberania da Central de Produtos: status é estritamente governado pela Central
+            final_status = "active" if (total_qty > 0 or show_on_demand_val or price_atacado > 0) else "inactive"
+            m_rule = find_master_rule(slug=slugify(model), name=model, rules=master_rules)
+            if m_rule:
+                if m_rule.get("status") == "discontinued" or m_rule.get("sync_atacado") is False:
+                    final_status = "inactive"
+                elif m_rule.get("sync_atacado") is True:
+                    final_status = "active"
+            elif existing and existing.get("status"):
+                final_status = existing.get("status")
+
             item_data = {
                 "name": model,
                 "slug": slugify(model),
@@ -696,7 +709,7 @@ def sync_atacado_catalog() -> Dict[str, Any]:
                 "notes": notes_val,
                 "image_main": image_main,
                 "images_gallery": images_gallery,
-                "status": "active" if (total_qty > 0 or show_on_demand_val or price_atacado > 0) else "inactive"
+                "status": final_status
             }
 
             if existing:

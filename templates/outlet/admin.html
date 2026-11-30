@@ -207,16 +207,15 @@
             </button>
           </td>
           <td style="text-align: center;">
-            <form action="{{ url_for('outlet.toggle_status', item_id=item.id) }}" method="POST" style="display: inline-block;">
-              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-              {% if item.status == 'active' %}
-              <button type="submit" class="btn sm" style="background: rgba(0, 204, 136, 0.12); color: #00cc88; border: 1px solid rgba(0, 204, 136, 0.3); font-weight: 700;" title="Clique para pausar">Ativo</button>
-              {% elif item.status == 'sold_out' %}
-              <button type="submit" class="btn sm" style="background: rgba(239, 68, 68, 0.12); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.3); font-weight: 700;" title="Clique para ativar">Esgotado</button>
-              {% else %}
-              <button type="submit" class="btn sm" style="background: rgba(148, 163, 184, 0.12); color: #94a3b8; border: 1px solid rgba(148, 163, 184, 0.3);" title="Clique para ativar">Oculto</button>
-              {% endif %}
-            </form>
+            {% if item.status == 'active' %}
+            <span class="badge" style="background: rgba(0, 204, 136, 0.15); color: #00cc88; border: 1px solid rgba(0, 204, 136, 0.35); font-weight: 700; padding: 4px 10px; border-radius: 8px; font-size: 0.76rem; display: inline-flex; align-items: center; gap: 4px;" title="Status governado na Central de Produtos: Ativo neste canal">
+              <span style="display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #00cc88;"></span> Ativo na Central
+            </span>
+            {% else %}
+            <span class="badge" style="background: rgba(148, 163, 184, 0.12); color: #94a3b8; border: 1px solid rgba(148, 163, 184, 0.25); font-weight: 600; padding: 4px 10px; border-radius: 8px; font-size: 0.76rem; display: inline-flex; align-items: center; gap: 4px;" title="Status governado na Central de Produtos: Inativo/Oculto neste canal">
+              <span style="display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #94a3b8;"></span> Oculto na Central
+            </span>
+            {% endif %}
           </td>
           <td style="text-align: right; padding-right: 24px; white-space: nowrap;">
             <button type="button" class="btn sm" style="margin-right: 4px;" onclick="openOutletEditModal({{ item.id }})">

@@ -87,29 +87,9 @@ def api_get_model(slug):
 @login_required
 @roles_required("admin", "support")
 def api_set_model_status(slug):
-    """Ativa ou inativa um modelo específico no catálogo e persiste no banco/overrides."""
-    body = request.get_json(silent=True) or {}
-    is_active = bool(body["is_active"]) if "is_active" in body else bool(body.get("active", True))
-    clean_slug = slug.strip().lower()
-    overrides = load_model_overrides()
-    if clean_slug in overrides and isinstance(overrides[clean_slug], dict):
-        overrides[clean_slug]["is_active"] = is_active
-    else:
-        m = get_model_by_slug(clean_slug) or {}
-        overrides[clean_slug] = {
-            "slug": clean_slug,
-            "modelo": m.get("modelo", clean_slug.upper()),
-            "categoria": m.get("categoria", "Scooter"),
-            "is_active": is_active,
-        }
-    save_model_overrides(overrides)
-    set_model_active_status(clean_slug, is_active)
-    return jsonify({
-        "status": "success",
-        "slug": clean_slug,
-        "is_active": is_active,
-        "message": f"Modelo {clean_slug} {'ativado' if is_active else 'inativado'} com sucesso.",
-    }), 200
+    """Governança M-One: status é estritamente gerenciado na Central de Produtos."""
+    msg = "A governança de ativação/inativação de produtos no Showroom agora é exclusiva da Central de Produtos (/admin/central-produtos)."
+    return jsonify({"success": False, "error": msg, "redirect": url_for("product_hub.index")}), 400
 
 
 @showroom_bp.route("/api/models/order", methods=["POST"])
@@ -325,6 +305,13 @@ def api_toggle_model_banner_type(slug):
 def admin_models_export_xlsx():
     """Gera e faz download da planilha consolidada XLSX de modelos do Showroom."""
     models = get_all_models(include_inactive=True)
+    # Diretriz 03: Produtos descontinuados na Central não devem aparecer nos painéis admin dos canais
+    from services.product_hierarchy_guard import get_master_channel_rules, find_master_rule
+    m_rules = get_master_channel_rules()
+    models = [
+        m for m in models
+        if not (find_master_rule(slug=m.get("slug") or "", name=m.get("modelo") or "", rules=m_rules) or {}).get("status") == "discontinued"
+    ]
     buf = export_models_to_xlsx_bytes(models)
     return send_file(
         buf,
@@ -370,6 +357,13 @@ def admin_models_page():
     """Painel de Gestão e Ordenação de Produtos no Mostruário da MAJ."""
     me = current_user()
     models = get_all_models(include_inactive=True)
+    # Diretriz 03: Produtos descontinuados na Central não devem aparecer nos painéis admin dos canais
+    from services.product_hierarchy_guard import get_master_channel_rules, find_master_rule
+    m_rules = get_master_channel_rules()
+    models = [
+        m for m in models
+        if not (find_master_rule(slug=m.get("slug") or "", name=m.get("modelo") or "", rules=m_rules) or {}).get("status") == "discontinued"
+    ]
     kiosk_settings = load_kiosk_settings()
     menu_config = load_menu_config()
     promo_banner = load_promo_banner_settings()

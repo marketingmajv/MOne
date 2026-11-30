@@ -152,6 +152,13 @@ def admin_outlet():
         get_all_outlet_items(status=status_filter if status_filter != "all" else None, search=search),
         channel="outlet"
     )
+    # Diretriz 03: Produtos descontinuados na Central não devem aparecer nos painéis admin dos canais
+    from services.product_hierarchy_guard import get_master_channel_rules, find_master_rule
+    m_rules = get_master_channel_rules()
+    items = [
+        i for i in items
+        if not (find_master_rule(slug=i.get("slug") or "", name=i.get("name") or "", rules=m_rules) or {}).get("status") == "discontinued"
+    ]
 
     # Estatísticas rápidas (Estoque ativo de pronta entrega)
     active_items = [i for i in items if i.get("status") == "active"] if status_filter == "all" else items
@@ -338,22 +345,11 @@ def toggle_best_seller(item_id):
 @login_required
 @roles_required("admin", "support")
 def toggle_status(item_id):
-    """Altera rapidamente o status do item (active, sold_out, hidden)."""
-    new_status = request.form.get("status") or request.json.get("status") if request.is_json else None
-    item = get_outlet_item_by_id_or_slug(item_id)
-    if not item:
-        return jsonify({"success": False, "error": "Item não encontrado"}), 404
-
-    if not new_status:
-        new_status = "sold_out" if item.get("status") == "active" else "active"
-
-    item["status"] = new_status
-    save_outlet_item(item, item_id=item_id)
-    audit("toggle_outlet_status", f"Item ID={item_id} status alterado para {new_status}")
-    
+    """Governança M-One: status é estritamente gerenciado na Central de Produtos."""
+    msg = "A governança de ativação/inativação de produtos nos canais agora é exclusiva da Central de Produtos (/admin/central-produtos)."
     if request.is_json or request.headers.get("X-Requested-With") == "XMLHttpRequest":
-        return jsonify({"success": True, "new_status": new_status})
-    flash(f"Status atualizado para '{new_status}'!", "success")
+        return jsonify({"success": False, "error": msg, "redirect": url_for("product_hub.index")}), 400
+    flash(msg, "warning")
     return redirect(url_for("outlet.admin_outlet"))
 
 

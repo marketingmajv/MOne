@@ -124,6 +124,8 @@ def sync_outlet_from_csv(csv_content_or_path: Optional[str] = None) -> Dict[str,
     synced_count = 0
     total_stock = 0
     order = 1
+    from services.product_hierarchy_guard import get_master_channel_rules, find_master_rule
+    master_rules = get_master_channel_rules()
 
     for model_name, grp in sorted(model_groups.items(), key=lambda x: x[1]["total_qty"], reverse=True):
         slug = slugify(model_name)
@@ -216,6 +218,17 @@ def sync_outlet_from_csv(csv_content_or_path: Optional[str] = None) -> Dict[str,
         show_color_prices_val = True if (not existing or existing.get("show_color_prices") is None) else bool(existing.get("show_color_prices"))
         is_best_seller_val = bool(existing.get("is_best_seller")) if existing else False
 
+        # Soberania da Central de Produtos: status ativo/inativo é estritamente governado pela Central
+        final_status = "active" if (grp["total_qty"] > 0 or show_on_demand_val) else "sold_out"
+        m_rule = find_master_rule(slug=slug, name=model_name, rules=master_rules)
+        if m_rule:
+            if m_rule.get("status") == "discontinued" or m_rule.get("sync_outlet") is False:
+                final_status = "inactive"
+            elif m_rule.get("sync_outlet") is True:
+                final_status = "active"
+        elif existing and existing.get("status"):
+            final_status = existing.get("status")
+
         item_dict = {
             "slug": slug,
             "name": model_name,
@@ -237,7 +250,7 @@ def sync_outlet_from_csv(csv_content_or_path: Optional[str] = None) -> Dict[str,
             "description": desc,
             "image_main": main_img,
             "images_gallery": gallery,
-            "status": "active" if (grp["total_qty"] > 0 or show_on_demand_val) else "sold_out",
+            "status": final_status,
             "sort_order": order,
             "notes": f"Lote promocional. Cores: {colors_str}. Observações: {'; '.join(grp['observations'])}",
         }

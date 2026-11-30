@@ -265,6 +265,13 @@ def admin_atacado():
 
     items = get_all_atacado_items(status=status_filter if status_filter != "all" else None, search=search)
     items = enrich_items_with_effective_thumbs(enrich_atacado_items(items), channel="atacado")
+    # Diretriz 03: Produtos descontinuados na Central não devem aparecer nos painéis admin dos canais
+    from services.product_hierarchy_guard import get_master_channel_rules, find_master_rule
+    m_rules = get_master_channel_rules()
+    items = [
+        i for i in items
+        if not (find_master_rule(slug=i.get("slug") or "", name=i.get("name") or "", rules=m_rules) or {}).get("status") == "discontinued"
+    ]
     
     total_qty = sum(int(i.get("stock_qty") or 0) for i in items)
     total_potential_revenue = sum(float(i.get("price_outlet") or 0) * int(i.get("stock_qty") or 0) for i in items)
@@ -430,14 +437,11 @@ def admin_atacado_toggle_best_seller(item_id):
 @login_required
 @roles_required("admin", "support")
 def admin_atacado_status(item_id):
-    """Alterna o status do produto (active, out_of_stock, inactive)."""
-    item = get_atacado_item_by_id_or_slug(item_id)
-    if item:
-        new_status = "inactive" if item["status"] == "active" else "active"
-        item["status"] = new_status
-        save_atacado_item(item, item_id=item_id)
-        audit("toggle_atacado_status", f"Item Atacado ID={item_id} status alterado para {new_status}")
-        flash(f"Status de '{item['name']}' alterado para {new_status}.", "info")
+    """Governança M-One: status é estritamente gerenciado na Central de Produtos."""
+    msg = "A governança de ativação/inativação de produtos nos canais agora é exclusiva da Central de Produtos (/admin/central-produtos)."
+    if request.is_json or request.headers.get("X-Requested-With") == "XMLHttpRequest":
+        return jsonify({"success": False, "error": msg, "redirect": url_for("product_hub.index")}), 400
+    flash(msg, "warning")
     return redirect(url_for("atacado.admin_atacado"))
 
 

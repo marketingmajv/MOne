@@ -1,7 +1,24 @@
 {
   "ride-on": true,
   "sport-701-short": false,
-  "v80-pro": false,
+  "v80-pro": true,
   "h1": false,
-  "q8": false
+  "q8": false,
+  "db-zero": true,
+  "jm-125": true,
+  "m2": true,
+  "gp-1000": true,
+  "m9-pro": true,
+  "mantis": true,
+  "nova": true,
+  "rz-110": true,
+  "v8-mini": true,
+  "vittoria": true,
+  "flow-one": true,
+  "m50-pro": true,
+  "x15-pro": false,
+  "liberty-plus-maj": true,
+  "v20-ultra": true,
+  "max-12": true,
+  "classic-1000": false
 }
