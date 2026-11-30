@@ -262,11 +262,22 @@ def resolve_effective_thumb(
         if active_mode == "promocional" and banner_promo:
             return (banner_promo, True, True)
 
-        # 2. Se o item possui foto própria cadastrada/customizada no canal, respeita a foto nativa
-        if native_img:
+        # Se estiver em modo atemporal, detecta se a imagem nativa é na verdade um banner promocional residual
+        is_promo_native = bool(
+            native_img and (
+                "banner-promo" in native_img or
+                "-promo." in native_img or
+                "v20-ultra-be61bdc6ac" in native_img or
+                "flow-one-9a98778ddb" in native_img or
+                (banner_promo and native_img == banner_promo)
+            )
+        )
+
+        # 2. Se o item possui foto própria cadastrada/customizada no canal (e não for banner promocional residual), respeita a foto nativa
+        if native_img and not is_promo_native:
             return (native_img, False, False)
 
-        # 3. Fallback para showroom somente quando não houver imagem nativa
+        # 3. Fallback para showroom: entrega o banner atemporal limpo
         if banner_atemp:
             return (banner_atemp, False, True)
 

@@ -34,14 +34,12 @@ BANNER_DIR_PUBLIC = BASE_DIR / "public" / "images" / "models" / "banners"
 CUTOUT_DIR_STATIC = BASE_DIR / "static" / "images" / "models" / "cutouts"
 CUTOUT_DIR_PUBLIC = BASE_DIR / "public" / "images" / "models" / "cutouts"
 
-
 def slugify(name: str) -> str:
     """Gera slug limpo e padronizado a partir do nome."""
     slug = name.lower().strip()
     for pat, rep in [(r"[àáâãäå]", "a"), (r"[èéêë]", "e"), (r"[ìíîï]", "i"), (r"[òóôõö]", "o"), (r"[ùúûü]", "u"), (r"[ç]", "c")]:
         slug = re.sub(pat, rep, slug)
     return re.sub(r"[^a-z0-9]+", "-", slug).strip("-")
-
 
 def _db_get_showroom_setting(key: str) -> Optional[str]:
     ensure_showroom_settings_schema()
@@ -55,7 +53,6 @@ def _db_get_showroom_setting(key: str) -> Optional[str]:
     except Exception as e:
         logger.debug("Aviso ao ler %s de showroom_settings: %s", key, e)
     return None
-
 
 def _db_set_showroom_setting(key: str, val_str: str) -> None:
     ensure_showroom_settings_schema()
@@ -72,7 +69,6 @@ def _db_set_showroom_setting(key: str, val_str: str) -> None:
             conn.commit()
     except Exception as e:
         logger.warning("Aviso ao gravar %s em showroom_settings: %s", key, e)
-
 
 def get_global_image_mode() -> str:
     """Retorna o modo global de banners ('atemporal' ou 'promocional')."""
@@ -96,7 +92,6 @@ def get_global_image_mode() -> str:
                 pass
     return "atemporal"
 
-
 def _refresh_local_models_cache() -> None:
     """Atualiza o cache local/memória de modelos instantaneamente sem bloquear na rede do Google Sheets."""
     import services.maj_models_sync_service as mms
@@ -112,7 +107,6 @@ def _refresh_local_models_cache() -> None:
                     json.dump(mms._memory_cache, f, ensure_ascii=False, indent=2)
             except OSError:
                 pass
-
 
 def set_global_image_mode(mode: str) -> str:
     """Aplica em massa o modo de banners ('atemporal' ou 'promocional') a todos os modelos, mantendo edição individual livre."""
@@ -145,7 +139,6 @@ def set_global_image_mode(mode: str) -> str:
     _refresh_local_models_cache()
     return clean_mode
 
-
 def toggle_model_banner_type(slug: str, target_type: Optional[str] = None) -> Dict[str, Any]:
     """Alterna individualmente o banner ativo ('atemporal' vs 'promocional') de um modelo específico."""
     from services.maj_models_sync_service import get_all_models
@@ -161,6 +154,9 @@ def toggle_model_banner_type(slug: str, target_type: Optional[str] = None) -> Di
 
     promo_url = ov.get("promo_banner_image") or target.get("promo_banner_image") or banners["promocional"] or ""
     atemp_url = ov.get("banner_image") or target.get("banner_image") or banners["atemporal"] or ""
+    if ("banner-promo" in atemp_url or "-promo." in atemp_url) and banners["atemporal"]:
+        atemp_url = banners["atemporal"]
+        ov["banner_image"] = atemp_url
     curr_type = ov.get("active_banner_type") or target.get("active_banner_type") or "atemporal"
     new_type = target_type if target_type in ("atemporal", "promocional") else ("atemporal" if curr_type == "promocional" else "promocional")
 
@@ -191,7 +187,6 @@ def toggle_model_banner_type(slug: str, target_type: Optional[str] = None) -> Di
         "display_image": effective_img,
     }
 
-
 def resolve_disk_banners(slug: str) -> Dict[str, str]:
     """Detecta automaticamente os banners de estúdio (16:9) atemporal e promocional no disco."""
     clean_slug = slug.strip().lower()
@@ -204,7 +199,6 @@ def resolve_disk_banners(slug: str) -> Dict[str, str]:
             if not promocional and (folder / c).is_file():
                 promocional = f"/public/images/models/banners/{c}"
     return {"atemporal": atemporal, "promocional": promocional}
-
 
 def load_model_overrides() -> Dict[str, Dict[str, Any]]:
     """Carrega os overrides salvos no disco e mescla com a persistência em banco (Supabase)."""
@@ -235,7 +229,6 @@ def load_model_overrides() -> Dict[str, Dict[str, Any]]:
 
     return merged
 
-
 def save_model_overrides(overrides: Dict[str, Dict[str, Any]]) -> None:
     """Salva os overrides no Supabase (produção Vercel) e nos arquivos estáticos locais quando graváveis."""
     _db_set_showroom_setting("model_overrides", json.dumps(overrides, ensure_ascii=False))
@@ -248,7 +241,6 @@ def save_model_overrides(overrides: Dict[str, Dict[str, Any]]) -> None:
             pass
         except Exception as e:
             logger.debug(f"Aviso ao salvar overrides locais em {path}: {e}")
-
 
 def merge_showroom_overrides(models: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     """Aplica edições manuais, banners de estúdio e modo global com Soberania Inteligente."""
@@ -275,7 +267,8 @@ def merge_showroom_overrides(models: List[Dict[str, Any]]) -> List[Dict[str, Any
     for m in models:
         slug = m.get("slug", "")
         banners = resolve_disk_banners(slug)
-        if not m.get("banner_image") and banners["atemporal"]:
+        b_img = str(m.get("banner_image") or "").strip()
+        if (not b_img or "banner-promo" in b_img or "-promo." in b_img) and banners["atemporal"]:
             m["banner_image"] = banners["atemporal"]
         if not m.get("promo_banner_image") and banners["promocional"]:
             m["promo_banner_image"] = banners["promocional"]
@@ -299,7 +292,6 @@ def merge_showroom_overrides(models: List[Dict[str, Any]]) -> List[Dict[str, Any
             m["display_image"] = m["active_banner"] or m.get("cutout_image") or ""
 
     return models
-
 
 def get_model_full_for_edit(slug: str) -> Optional[Dict[str, Any]]:
     """Retorna dados completos e banners panorâmicos (16:9) para o modal."""
@@ -350,7 +342,6 @@ def get_model_full_for_edit(slug: str) -> Optional[Dict[str, Any]]:
         "descricao_livre": metrics.get("descricao_livre") or livre.get("Descrição livre", ""),
     }
 
-
 def _save_optimized_banner(file_obj, filename: str) -> str:
     """Converte o banner em WebP otimizado (16:9), tenta gravar em disco local e retorna Data URI resiliente para Vercel."""
     webp_bytes = b""
@@ -384,7 +375,6 @@ def _save_optimized_banner(file_obj, filename: str) -> str:
     b64_str = base64.b64encode(webp_bytes).decode("utf-8")
     return f"data:{mime};base64,{b64_str}"
 
-
 def save_showroom_model(data: Dict[str, Any], banner_atemporal=None, banner_promocional=None) -> Dict[str, Any]:
     """Salva a criação ou edição com foco nos banners de topo (Atemporal vs Promocional)."""
     name = (data.get("modelo") or "").strip()
@@ -397,7 +387,11 @@ def save_showroom_model(data: Dict[str, Any], banner_atemporal=None, banner_prom
 
     banners = resolve_disk_banners(slug)
     banner_atemp_url = data.get("banner_image") or existing_ovr.get("banner_image") or banners["atemporal"] or ""
+    if ("banner-promo" in banner_atemp_url or "-promo." in banner_atemp_url) and banners["atemporal"]:
+        banner_atemp_url = banners["atemporal"]
     banner_promo_url = data.get("promo_banner_image") or existing_ovr.get("promo_banner_image") or banners["promocional"] or ""
+    if not banner_promo_url and banners["promocional"]:
+        banner_promo_url = banners["promocional"]
 
     if banner_atemporal and getattr(banner_atemporal, "filename", None):
         banner_atemp_url = _save_optimized_banner(banner_atemporal, f"{slug}-banner.webp")
@@ -445,7 +439,6 @@ def save_showroom_model(data: Dict[str, Any], banner_atemporal=None, banner_prom
     save_model_overrides(overrides)
     _refresh_local_models_cache()
     return {"status": "success", "slug": slug, "model": model_record}
-
 
 def export_models_to_xlsx_bytes(models: List[Dict[str, Any]]) -> io.BytesIO:
     """Gera planilha XLSX formatada com todos os modelos e suas especificações técnicas."""

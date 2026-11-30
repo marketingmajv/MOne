@@ -400,7 +400,7 @@ def admin_models_page():
 def showroom_models_page(slug=None):
     """Mostruário e showroom imersivo de todos os modelos MAJ no estilo Gogoro Pulse."""
     models = get_all_models(include_inactive=False)
-    cache_id = int(time.time())
+    cache_id = "20261130_v1"
     active_model = None
     if slug:
         active_model = next((m for m in models if m.get("slug") == slug), None)

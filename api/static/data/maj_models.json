@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-27T20:20:34Z",
+  "updated_at": "2026-11-30T17:28:36Z",
   "total_models": 14,
   "total_all": 22,
   "menu_mode": "free",
@@ -128,10 +128,10 @@
           "Descrição livre": "Motor 1000W\r\n Até 32 km/h\r\n Autonomia de até 50 km*\r\n Suporta até 200 kg\r\n Freios hidráulicos"
         }
       },
-      "banner_image": "/public/images/models/banners/max-12-banner-promo.webp",
+      "banner_image": "/public/images/models/banners/max-12-banner.webp",
       "cutout_image": "/public/images/models/banners/max-12-banner.webp",
       "share_image": "/public/images/models/share/max-12.jpg",
-      "hero_image": "/public/images/models/banners/max-12-banner-promo.webp",
+      "hero_image": "/public/images/models/banners/max-12-banner.webp",
       "images": [
         "/public/images/max-12/max-12-01.webp",
         "/public/images/max-12/max-12-02.webp",
@@ -165,8 +165,8 @@
       "requested_banner_type": "atemporal",
       "effective_image_type": "atemporal",
       "effective_banner_type": "atemporal",
-      "active_banner": "/public/images/models/banners/max-12-banner-promo.webp",
-      "display_image": "/public/images/models/banners/max-12-banner-promo.webp"
+      "active_banner": "/public/images/models/banners/max-12-banner.webp",
+      "display_image": "/public/images/models/banners/max-12-banner.webp"
     },
     {
       "categoria": "Scooter",
@@ -277,10 +277,10 @@
           "col_25": ""
         }
       },
-      "banner_image": "/public/images/models/banners/vittoria-banner-promo.webp",
+      "banner_image": "/public/images/models/banners/vittoria-banner.webp",
       "cutout_image": "",
       "share_image": "/public/images/models/share/vittoria.jpg",
-      "hero_image": "/public/images/models/banners/vittoria-banner-promo.webp",
+      "hero_image": "/public/images/models/banners/vittoria-banner.webp",
       "images": [
         "/public/images/vittoria/vittoria-01.webp",
         "/public/images/vittoria/vittoria-02.webp",
@@ -314,8 +314,8 @@
       "requested_banner_type": "atemporal",
       "effective_image_type": "atemporal",
       "effective_banner_type": "atemporal",
-      "active_banner": "/public/images/models/banners/vittoria-banner-promo.webp",
-      "display_image": "/public/images/models/banners/vittoria-banner-promo.webp"
+      "active_banner": "/public/images/models/banners/vittoria-banner.webp",
+      "display_image": "/public/images/models/banners/vittoria-banner.webp"
     },
     {
       "categoria": "Bike",
@@ -433,10 +433,10 @@
           "Descrição livre": "Motor 1000W\r\n Até 32 km/h\r\n Autonomia de até 50 km*\r\n Câmbio Shimano 7 velocidades\r\nAro 20\"\r\n Freios a disco hidráulico\r\n Suporta até 160 kg"
         }
       },
-      "banner_image": "/public/images/models/banners/m9-pro-banner-promo.webp",
+      "banner_image": "/public/images/models/banners/m9-pro-banner.webp",
       "cutout_image": "/public/images/models/banners/m9-pro-banner.webp",
       "share_image": "/public/images/models/share/m9-pro.jpg",
-      "hero_image": "/public/images/models/banners/m9-pro-banner-promo.webp",
+      "hero_image": "/public/images/models/banners/m9-pro-banner.webp",
       "images": [
         "/public/images/m9-pro/m9-pro-01.webp",
         "/public/images/m9-pro/m9-pro-02.webp",
@@ -470,8 +470,8 @@
       "requested_banner_type": "atemporal",
       "effective_image_type": "atemporal",
       "effective_banner_type": "atemporal",
-      "active_banner": "/public/images/models/banners/m9-pro-banner-promo.webp",
-      "display_image": "/public/images/models/banners/m9-pro-banner-promo.webp"
+      "active_banner": "/public/images/models/banners/m9-pro-banner.webp",
+      "display_image": "/public/images/models/banners/m9-pro-banner.webp"
     },
     {
       "categoria": "Scooter",
@@ -745,10 +745,10 @@
           "Descrição livre": "Motor 1000W\r\n Até 32 km/h\r\nAutonomia de até 50 km*\r\n Câmbio Shimano 7 velocidades\r\n Aro 20\"\r\n Freios a disco hidráulico\r\nSuporta até 160 kg\r\nLuzes de segurança, NFC, retrovisor esquerdo e cadeado dianteiro"
         }
       },
-      "banner_image": "/public/images/models/banners/m50-pro-banner-promo.webp",
+      "banner_image": "/public/images/models/banners/m50-pro-banner.webp",
       "cutout_image": "/public/images/models/banners/m50-pro-banner.webp",
       "share_image": "/public/images/models/share/m50-pro.jpg",
-      "hero_image": "/public/images/models/banners/m50-pro-banner-promo.webp",
+      "hero_image": "/public/images/models/banners/m50-pro-banner.webp",
       "images": [
         "/public/images/m50-pro/m50-pro-01.webp",
         "/public/images/m50-pro/m50-pro-02.webp",
@@ -779,8 +779,8 @@
       "requested_banner_type": "atemporal",
       "effective_image_type": "atemporal",
       "effective_banner_type": "atemporal",
-      "active_banner": "/public/images/models/banners/m50-pro-banner-promo.webp",
-      "display_image": "/public/images/models/banners/m50-pro-banner-promo.webp"
+      "active_banner": "/public/images/models/banners/m50-pro-banner.webp",
+      "display_image": "/public/images/models/banners/m50-pro-banner.webp"
     },
     {
       "categoria": "Scooter",
@@ -1098,8 +1098,8 @@
       "modelo": "DB-ZERO",
       "slug": "db-zero",
       "is_active": true,
-      "banner_image": "/public/images/models/banners/db-zero-banner-promo.webp",
-      "hero_image": "/public/images/models/banners/db-zero-banner-promo.webp",
+      "banner_image": "/public/images/models/banners/db-zero-banner.webp",
+      "hero_image": "/public/images/models/banners/db-zero-banner.webp",
       "cutout_image": "",
       "images": [
         "/public/images/db-zero/db-zero-01.jpg",
@@ -1217,8 +1217,8 @@
       "requested_banner_type": "atemporal",
       "effective_image_type": "atemporal",
       "effective_banner_type": "atemporal",
-      "active_banner": "/public/images/models/banners/db-zero-banner-promo.webp",
-      "display_image": "/public/images/models/banners/db-zero-banner-promo.webp"
+      "active_banner": "/public/images/models/banners/db-zero-banner.webp",
+      "display_image": "/public/images/models/banners/db-zero-banner.webp"
     },
     {
       "categoria": "Scooter",
@@ -1253,10 +1253,10 @@
           "col_25": ""
         }
       },
-      "banner_image": "/public/images/models/banners/gp-1000-banner-promo.webp",
+      "banner_image": "/public/images/models/banners/gp-1000-banner.webp",
       "cutout_image": "",
       "share_image": "/public/images/models/share/gp-1000.jpg",
-      "hero_image": "/public/images/models/banners/gp-1000-banner-promo.webp",
+      "hero_image": "/public/images/models/banners/gp-1000-banner.webp",
       "images": [
         "/public/images/gp-1000/gp-1000-01.webp",
         "/public/images/gp-1000/gp-1000-02.webp",
@@ -1290,8 +1290,8 @@
       "requested_banner_type": "atemporal",
       "effective_image_type": "atemporal",
       "effective_banner_type": "atemporal",
-      "active_banner": "/public/images/models/banners/gp-1000-banner-promo.webp",
-      "display_image": "/public/images/models/banners/gp-1000-banner-promo.webp"
+      "active_banner": "/public/images/models/banners/gp-1000-banner.webp",
+      "display_image": "/public/images/models/banners/gp-1000-banner.webp"
     },
     {
       "categoria": "Scooter",
@@ -1326,10 +1326,10 @@
           "col_25": ""
         }
       },
-      "banner_image": "/public/images/models/banners/m2-banner-promo.webp",
+      "banner_image": "/public/images/models/banners/m2-banner.webp",
       "cutout_image": "",
       "share_image": "/public/images/models/share/m2.jpg",
-      "hero_image": "/public/images/models/banners/m2-banner-promo.webp",
+      "hero_image": "/public/images/models/banners/m2-banner.webp",
       "images": [
         "/public/images/m2/m2-01.webp",
         "/public/images/m2/m2-02.webp",
@@ -1363,8 +1363,8 @@
       "requested_banner_type": "atemporal",
       "effective_image_type": "atemporal",
       "effective_banner_type": "atemporal",
-      "active_banner": "/public/images/models/banners/m2-banner-promo.webp",
-      "display_image": "/public/images/models/banners/m2-banner-promo.webp"
+      "active_banner": "/public/images/models/banners/m2-banner.webp",
+      "display_image": "/public/images/models/banners/m2-banner.webp"
     },
     {
       "categoria": "Scooter",
@@ -1475,10 +1475,10 @@
           "col_25": ""
         }
       },
-      "banner_image": "/public/images/models/banners/nova-banner-promo.webp",
+      "banner_image": "/public/images/models/banners/nova-banner.webp",
       "cutout_image": "",
       "share_image": "/public/images/models/share/nova.jpg",
-      "hero_image": "/public/images/models/banners/nova-banner-promo.webp",
+      "hero_image": "/public/images/models/banners/nova-banner.webp",
       "images": [
         "/public/images/nova/nova-01.webp",
         "/public/images/nova/nova-02.webp",
@@ -1512,8 +1512,8 @@
       "requested_banner_type": "atemporal",
       "effective_image_type": "atemporal",
       "effective_banner_type": "atemporal",
-      "active_banner": "/public/images/models/banners/nova-banner-promo.webp",
-      "display_image": "/public/images/models/banners/nova-banner-promo.webp"
+      "active_banner": "/public/images/models/banners/nova-banner.webp",
+      "display_image": "/public/images/models/banners/nova-banner.webp"
     },
     {
       "categoria": "Bike",
@@ -1624,10 +1624,10 @@
           "col_25": ""
         }
       },
-      "banner_image": "/public/images/models/banners/v8-mini-banner-promo.webp",
+      "banner_image": "/public/images/models/banners/v8-mini-banner.webp",
       "cutout_image": "",
       "share_image": "/public/images/models/share/v8-mini.jpg",
-      "hero_image": "/public/images/models/banners/v8-mini-banner-promo.webp",
+      "hero_image": "/public/images/models/banners/v8-mini-banner.webp",
       "images": [
         "/public/images/v8-mini/v8-mini-01.webp",
         "/public/images/v8-mini/v8-mini-02.webp",
@@ -1661,8 +1661,8 @@
       "requested_banner_type": "atemporal",
       "effective_image_type": "atemporal",
       "effective_banner_type": "atemporal",
-      "active_banner": "/public/images/models/banners/v8-mini-banner-promo.webp",
-      "display_image": "/public/images/models/banners/v8-mini-banner-promo.webp"
+      "active_banner": "/public/images/models/banners/v8-mini-banner.webp",
+      "display_image": "/public/images/models/banners/v8-mini-banner.webp"
     },
     {
       "categoria": "Scooter",
@@ -1773,10 +1773,10 @@
           "col_25": ""
         }
       },
-      "banner_image": "/public/images/models/banners/ride-on-banner-promo.webp",
+      "banner_image": "/public/images/models/banners/ride-on-banner.webp",
       "cutout_image": "",
       "share_image": "/public/images/models/share/ride-on.jpg",
-      "hero_image": "/public/images/models/banners/ride-on-banner-promo.webp",
+      "hero_image": "/public/images/models/banners/ride-on-banner.webp",
       "images": [
         "/public/images/ride-on/ride-on-01.webp",
         "/public/images/ride-on/ride-on-02.webp",
@@ -1810,8 +1810,8 @@
       "requested_banner_type": "atemporal",
       "effective_image_type": "atemporal",
       "effective_banner_type": "atemporal",
-      "active_banner": "/public/images/models/banners/ride-on-banner-promo.webp",
-      "display_image": "/public/images/models/banners/ride-on-banner-promo.webp"
+      "active_banner": "/public/images/models/banners/ride-on-banner.webp",
+      "display_image": "/public/images/models/banners/ride-on-banner.webp"
     },
     {
       "categoria": "Scooter",
@@ -1922,10 +1922,10 @@
           "col_25": ""
         }
       },
-      "banner_image": "/public/images/models/banners/rz-110-banner-promo.webp",
+      "banner_image": "/public/images/models/banners/rz-110-banner.webp",
       "cutout_image": "",
       "share_image": "/public/images/models/share/rz-110.jpg",
-      "hero_image": "/public/images/models/banners/rz-110-banner-promo.webp",
+      "hero_image": "/public/images/models/banners/rz-110-banner.webp",
       "images": [
         "/public/images/rz-110/rz-110-01.webp",
         "/public/images/rz-110/rz-110-02.webp",
@@ -1959,8 +1959,8 @@
       "requested_banner_type": "atemporal",
       "effective_image_type": "atemporal",
       "effective_banner_type": "atemporal",
-      "active_banner": "/public/images/models/banners/rz-110-banner-promo.webp",
-      "display_image": "/public/images/models/banners/rz-110-banner-promo.webp"
+      "active_banner": "/public/images/models/banners/rz-110-banner.webp",
+      "display_image": "/public/images/models/banners/rz-110-banner.webp"
     }
   ],
   "all_models": [
@@ -2080,10 +2080,10 @@
           "Descrição livre": "Motor 1000W\r\n Até 32 km/h\r\n Autonomia de até 50 km*\r\n Suporta até 200 kg\r\n Freios hidráulicos"
         }
       },
-      "banner_image": "/public/images/models/banners/max-12-banner-promo.webp",
+      "banner_image": "/public/images/models/banners/max-12-banner.webp",
       "cutout_image": "/public/images/models/banners/max-12-banner.webp",
       "share_image": "/public/images/models/share/max-12.jpg",
-      "hero_image": "/public/images/models/banners/max-12-banner-promo.webp",
+      "hero_image": "/public/images/models/banners/max-12-banner.webp",
       "images": [
         "/public/images/max-12/max-12-01.webp",
         "/public/images/max-12/max-12-02.webp",
@@ -2117,8 +2117,8 @@
       "requested_banner_type": "atemporal",
       "effective_image_type": "atemporal",
       "effective_banner_type": "atemporal",
-      "active_banner": "/public/images/models/banners/max-12-banner-promo.webp",
-      "display_image": "/public/images/models/banners/max-12-banner-promo.webp"
+      "active_banner": "/public/images/models/banners/max-12-banner.webp",
+      "display_image": "/public/images/models/banners/max-12-banner.webp"
     },
     {
       "categoria": "Scooter",
@@ -2229,10 +2229,10 @@
           "col_25": ""
         }
       },
-      "banner_image": "/public/images/models/banners/vittoria-banner-promo.webp",
+      "banner_image": "/public/images/models/banners/vittoria-banner.webp",
       "cutout_image": "",
       "share_image": "/public/images/models/share/vittoria.jpg",
-      "hero_image": "/public/images/models/banners/vittoria-banner-promo.webp",
+      "hero_image": "/public/images/models/banners/vittoria-banner.webp",
       "images": [
         "/public/images/vittoria/vittoria-01.webp",
         "/public/images/vittoria/vittoria-02.webp",
@@ -2266,8 +2266,8 @@
       "requested_banner_type": "atemporal",
       "effective_image_type": "atemporal",
       "effective_banner_type": "atemporal",
-      "active_banner": "/public/images/models/banners/vittoria-banner-promo.webp",
-      "display_image": "/public/images/models/banners/vittoria-banner-promo.webp"
+      "active_banner": "/public/images/models/banners/vittoria-banner.webp",
+      "display_image": "/public/images/models/banners/vittoria-banner.webp"
     },
     {
       "categoria": "Bike",
@@ -2385,10 +2385,10 @@
           "Descrição livre": "Motor 1000W\r\n Até 32 km/h\r\n Autonomia de até 50 km*\r\n Câmbio Shimano 7 velocidades\r\nAro 20\"\r\n Freios a disco hidráulico\r\n Suporta até 160 kg"
         }
       },
-      "banner_image": "/public/images/models/banners/m9-pro-banner-promo.webp",
+      "banner_image": "/public/images/models/banners/m9-pro-banner.webp",
       "cutout_image": "/public/images/models/banners/m9-pro-banner.webp",
       "share_image": "/public/images/models/share/m9-pro.jpg",
-      "hero_image": "/public/images/models/banners/m9-pro-banner-promo.webp",
+      "hero_image": "/public/images/models/banners/m9-pro-banner.webp",
       "images": [
         "/public/images/m9-pro/m9-pro-01.webp",
         "/public/images/m9-pro/m9-pro-02.webp",
@@ -2422,8 +2422,8 @@
       "requested_banner_type": "atemporal",
       "effective_image_type": "atemporal",
       "effective_banner_type": "atemporal",
-      "active_banner": "/public/images/models/banners/m9-pro-banner-promo.webp",
-      "display_image": "/public/images/models/banners/m9-pro-banner-promo.webp"
+      "active_banner": "/public/images/models/banners/m9-pro-banner.webp",
+      "display_image": "/public/images/models/banners/m9-pro-banner.webp"
     },
     {
       "categoria": "Scooter",
@@ -2697,10 +2697,10 @@
           "Descrição livre": "Motor 1000W\r\n Até 32 km/h\r\nAutonomia de até 50 km*\r\n Câmbio Shimano 7 velocidades\r\n Aro 20\"\r\n Freios a disco hidráulico\r\nSuporta até 160 kg\r\nLuzes de segurança, NFC, retrovisor esquerdo e cadeado dianteiro"
         }
       },
-      "banner_image": "/public/images/models/banners/m50-pro-banner-promo.webp",
+      "banner_image": "/public/images/models/banners/m50-pro-banner.webp",
       "cutout_image": "/public/images/models/banners/m50-pro-banner.webp",
       "share_image": "/public/images/models/share/m50-pro.jpg",
-      "hero_image": "/public/images/models/banners/m50-pro-banner-promo.webp",
+      "hero_image": "/public/images/models/banners/m50-pro-banner.webp",
       "images": [
         "/public/images/m50-pro/m50-pro-01.webp",
         "/public/images/m50-pro/m50-pro-02.webp",
@@ -2731,8 +2731,8 @@
       "requested_banner_type": "atemporal",
       "effective_image_type": "atemporal",
       "effective_banner_type": "atemporal",
-      "active_banner": "/public/images/models/banners/m50-pro-banner-promo.webp",
-      "display_image": "/public/images/models/banners/m50-pro-banner-promo.webp"
+      "active_banner": "/public/images/models/banners/m50-pro-banner.webp",
+      "display_image": "/public/images/models/banners/m50-pro-banner.webp"
     },
     {
       "categoria": "Scooter",
@@ -3050,8 +3050,8 @@
       "modelo": "DB-ZERO",
       "slug": "db-zero",
       "is_active": true,
-      "banner_image": "/public/images/models/banners/db-zero-banner-promo.webp",
-      "hero_image": "/public/images/models/banners/db-zero-banner-promo.webp",
+      "banner_image": "/public/images/models/banners/db-zero-banner.webp",
+      "hero_image": "/public/images/models/banners/db-zero-banner.webp",
       "cutout_image": "",
       "images": [
         "/public/images/db-zero/db-zero-01.jpg",
@@ -3169,8 +3169,8 @@
       "requested_banner_type": "atemporal",
       "effective_image_type": "atemporal",
       "effective_banner_type": "atemporal",
-      "active_banner": "/public/images/models/banners/db-zero-banner-promo.webp",
-      "display_image": "/public/images/models/banners/db-zero-banner-promo.webp"
+      "active_banner": "/public/images/models/banners/db-zero-banner.webp",
+      "display_image": "/public/images/models/banners/db-zero-banner.webp"
     },
     {
       "categoria": "Scooter",
@@ -3205,10 +3205,10 @@
           "col_25": ""
         }
       },
-      "banner_image": "/public/images/models/banners/gp-1000-banner-promo.webp",
+      "banner_image": "/public/images/models/banners/gp-1000-banner.webp",
       "cutout_image": "",
       "share_image": "/public/images/models/share/gp-1000.jpg",
-      "hero_image": "/public/images/models/banners/gp-1000-banner-promo.webp",
+      "hero_image": "/public/images/models/banners/gp-1000-banner.webp",
       "images": [
         "/public/images/gp-1000/gp-1000-01.webp",
         "/public/images/gp-1000/gp-1000-02.webp",
@@ -3242,8 +3242,8 @@
       "requested_banner_type": "atemporal",
       "effective_image_type": "atemporal",
       "effective_banner_type": "atemporal",
-      "active_banner": "/public/images/models/banners/gp-1000-banner-promo.webp",
-      "display_image": "/public/images/models/banners/gp-1000-banner-promo.webp"
+      "active_banner": "/public/images/models/banners/gp-1000-banner.webp",
+      "display_image": "/public/images/models/banners/gp-1000-banner.webp"
     },
     {
       "categoria": "Scooter",
@@ -3278,10 +3278,10 @@
           "col_25": ""
         }
       },
-      "banner_image": "/public/images/models/banners/m2-banner-promo.webp",
+      "banner_image": "/public/images/models/banners/m2-banner.webp",
       "cutout_image": "",
       "share_image": "/public/images/models/share/m2.jpg",
-      "hero_image": "/public/images/models/banners/m2-banner-promo.webp",
+      "hero_image": "/public/images/models/banners/m2-banner.webp",
       "images": [
         "/public/images/m2/m2-01.webp",
         "/public/images/m2/m2-02.webp",
@@ -3315,8 +3315,8 @@
       "requested_banner_type": "atemporal",
       "effective_image_type": "atemporal",
       "effective_banner_type": "atemporal",
-      "active_banner": "/public/images/models/banners/m2-banner-promo.webp",
-      "display_image": "/public/images/models/banners/m2-banner-promo.webp"
+      "active_banner": "/public/images/models/banners/m2-banner.webp",
+      "display_image": "/public/images/models/banners/m2-banner.webp"
     },
     {
       "categoria": "Scooter",
@@ -3427,10 +3427,10 @@
           "col_25": ""
         }
       },
-      "banner_image": "/public/images/models/banners/nova-banner-promo.webp",
+      "banner_image": "/public/images/models/banners/nova-banner.webp",
       "cutout_image": "",
       "share_image": "/public/images/models/share/nova.jpg",
-      "hero_image": "/public/images/models/banners/nova-banner-promo.webp",
+      "hero_image": "/public/images/models/banners/nova-banner.webp",
       "images": [
         "/public/images/nova/nova-01.webp",
         "/public/images/nova/nova-02.webp",
@@ -3464,8 +3464,8 @@
       "requested_banner_type": "atemporal",
       "effective_image_type": "atemporal",
       "effective_banner_type": "atemporal",
-      "active_banner": "/public/images/models/banners/nova-banner-promo.webp",
-      "display_image": "/public/images/models/banners/nova-banner-promo.webp"
+      "active_banner": "/public/images/models/banners/nova-banner.webp",
+      "display_image": "/public/images/models/banners/nova-banner.webp"
     },
     {
       "categoria": "Bike",
@@ -3576,10 +3576,10 @@
           "col_25": ""
         }
       },
-      "banner_image": "/public/images/models/banners/v8-mini-banner-promo.webp",
+      "banner_image": "/public/images/models/banners/v8-mini-banner.webp",
       "cutout_image": "",
       "share_image": "/public/images/models/share/v8-mini.jpg",
-      "hero_image": "/public/images/models/banners/v8-mini-banner-promo.webp",
+      "hero_image": "/public/images/models/banners/v8-mini-banner.webp",
       "images": [
         "/public/images/v8-mini/v8-mini-01.webp",
         "/public/images/v8-mini/v8-mini-02.webp",
@@ -3613,8 +3613,8 @@
       "requested_banner_type": "atemporal",
       "effective_image_type": "atemporal",
       "effective_banner_type": "atemporal",
-      "active_banner": "/public/images/models/banners/v8-mini-banner-promo.webp",
-      "display_image": "/public/images/models/banners/v8-mini-banner-promo.webp"
+      "active_banner": "/public/images/models/banners/v8-mini-banner.webp",
+      "display_image": "/public/images/models/banners/v8-mini-banner.webp"
     },
     {
       "categoria": "Scooter",
@@ -3725,10 +3725,10 @@
           "col_25": ""
         }
       },
-      "banner_image": "/public/images/models/banners/ride-on-banner-promo.webp",
+      "banner_image": "/public/images/models/banners/ride-on-banner.webp",
       "cutout_image": "",
       "share_image": "/public/images/models/share/ride-on.jpg",
-      "hero_image": "/public/images/models/banners/ride-on-banner-promo.webp",
+      "hero_image": "/public/images/models/banners/ride-on-banner.webp",
       "images": [
         "/public/images/ride-on/ride-on-01.webp",
         "/public/images/ride-on/ride-on-02.webp",
@@ -3762,8 +3762,8 @@
       "requested_banner_type": "atemporal",
       "effective_image_type": "atemporal",
       "effective_banner_type": "atemporal",
-      "active_banner": "/public/images/models/banners/ride-on-banner-promo.webp",
-      "display_image": "/public/images/models/banners/ride-on-banner-promo.webp"
+      "active_banner": "/public/images/models/banners/ride-on-banner.webp",
+      "display_image": "/public/images/models/banners/ride-on-banner.webp"
     },
     {
       "categoria": "Scooter",
@@ -3874,10 +3874,10 @@
           "col_25": ""
         }
       },
-      "banner_image": "/public/images/models/banners/rz-110-banner-promo.webp",
+      "banner_image": "/public/images/models/banners/rz-110-banner.webp",
       "cutout_image": "",
       "share_image": "/public/images/models/share/rz-110.jpg",
-      "hero_image": "/public/images/models/banners/rz-110-banner-promo.webp",
+      "hero_image": "/public/images/models/banners/rz-110-banner.webp",
       "images": [
         "/public/images/rz-110/rz-110-01.webp",
         "/public/images/rz-110/rz-110-02.webp",
@@ -3911,8 +3911,8 @@
       "requested_banner_type": "atemporal",
       "effective_image_type": "atemporal",
       "effective_banner_type": "atemporal",
-      "active_banner": "/public/images/models/banners/rz-110-banner-promo.webp",
-      "display_image": "/public/images/models/banners/rz-110-banner-promo.webp"
+      "active_banner": "/public/images/models/banners/rz-110-banner.webp",
+      "display_image": "/public/images/models/banners/rz-110-banner.webp"
     },
     {
       "slug": "h1",
