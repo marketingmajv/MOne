@@ -152,13 +152,8 @@ def admin_outlet():
         get_all_outlet_items(status=status_filter if status_filter != "all" else None, search=search),
         channel="outlet"
     )
-    # Diretriz 03: Produtos descontinuados na Central não devem aparecer nos painéis admin dos canais
-    from services.product_hierarchy_guard import get_master_channel_rules, find_master_rule
-    m_rules = get_master_channel_rules()
-    items = [
-        i for i in items
-        if not (find_master_rule(slug=i.get("slug") or "", name=i.get("name") or "", rules=m_rules) or {}).get("status") == "discontinued"
-    ]
+    # Diretriz 03: Apenas produtos habilitados para o Outlet na Central (não descontinuados e sync_outlet=True)
+    items = filter_channel_items("outlet", items)
 
     # Estatísticas rápidas (Estoque ativo de pronta entrega)
     active_items = [i for i in items if i.get("status") == "active"] if status_filter == "all" else items
@@ -185,7 +180,10 @@ def admin_outlet():
     }
 
     from services.outlet_specs import get_all_canonical_specs
+    from services.pricing_lock_service import get_channel_admin_lock_context
+    from routes.helpers import current_user
     canonical_models = get_all_canonical_specs()
+    lock_ctx = get_channel_admin_lock_context("outlet", current_user(), items)
 
     return render_template(
         "outlet/admin.html",
@@ -197,6 +195,7 @@ def admin_outlet():
         current_status=status_filter,
         search_query=search,
         canonical_models=canonical_models,
+        **lock_ctx,
     )
 
 
@@ -273,6 +272,8 @@ def save_item():
             "sort_order": request.form.get("sort_order") if request.form.get("sort_order") is not None else (existing.get("sort_order", 0) if existing else 0),
             "notes": request.form.get("notes") if request.form.get("notes") is not None else (existing.get("notes") if existing else ""),
         }
+        from services.pricing_lock_service import enforce_channel_price_lock
+        price_locked_applied = enforce_channel_price_lock("outlet", data, existing)
 
         # Upload de foto principal se enviada via arquivo
         if "main_image_file" in request.files:

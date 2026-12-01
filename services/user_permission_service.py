@@ -93,6 +93,14 @@ ALL_PERMISSIONS = {
         "description": "Catálogo de atacado para revendedores corporativos B2B",
         "default_roles": ["admin", "support"],
     },
+    "pricing_sheet_lock_control": {
+        "category": "comercial",
+        "label": "Trava de Preço Planilha (Beta)",
+        "icon": "🔒",
+        "description": "Liga/desliga a trava de edição manual de preço para itens sincronizados com a planilha (delegação exclusiva Jam/Fauzer)",
+        "default_roles": ["super_admin"],
+        "super_admin_only": True,
+    },
     "showroom": {
         "category": "comercial",
         "label": "Modelos & Showroom",

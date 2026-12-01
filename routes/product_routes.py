@@ -221,6 +221,8 @@ def products():
                 last_sync = r["bling_updated_at"]
                 break
 
+    if request.args.get("show_discontinued") != "1":
+        from services.product_hierarchy_guard import filter_discontinued_products; rows = filter_discontinued_products(rows)
     return render_template("products.html", products=rows, last_sync=last_sync)
 
 

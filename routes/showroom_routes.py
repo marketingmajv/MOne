@@ -305,13 +305,8 @@ def api_toggle_model_banner_type(slug):
 def admin_models_export_xlsx():
     """Gera e faz download da planilha consolidada XLSX de modelos do Showroom."""
     models = get_all_models(include_inactive=True)
-    # Diretriz 03: Produtos descontinuados na Central não devem aparecer nos painéis admin dos canais
-    from services.product_hierarchy_guard import get_master_channel_rules, find_master_rule
-    m_rules = get_master_channel_rules()
-    models = [
-        m for m in models
-        if not (find_master_rule(slug=m.get("slug") or "", name=m.get("modelo") or "", rules=m_rules) or {}).get("status") == "discontinued"
-    ]
+    # Diretriz 03: Apenas produtos habilitados para o Showroom na Central (não descontinuados e sync_showroom=True)
+    models = filter_channel_items("showroom", models)
     buf = export_models_to_xlsx_bytes(models)
     return send_file(
         buf,
@@ -357,13 +352,8 @@ def admin_models_page():
     """Painel de Gestão e Ordenação de Produtos no Mostruário da MAJ."""
     me = current_user()
     models = get_all_models(include_inactive=True)
-    # Diretriz 03: Produtos descontinuados na Central não devem aparecer nos painéis admin dos canais
-    from services.product_hierarchy_guard import get_master_channel_rules, find_master_rule
-    m_rules = get_master_channel_rules()
-    models = [
-        m for m in models
-        if not (find_master_rule(slug=m.get("slug") or "", name=m.get("modelo") or "", rules=m_rules) or {}).get("status") == "discontinued"
-    ]
+    # Diretriz 03: Apenas produtos habilitados para o Showroom na Central (não descontinuados e sync_showroom=True)
+    models = filter_channel_items("showroom", models)
     kiosk_settings = load_kiosk_settings()
     menu_config = load_menu_config()
     promo_banner = load_promo_banner_settings()

@@ -1,0 +1,14 @@
+{% if can_manage_pricing_locks %}
+<div style="display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+  <button type="button" id="btnHeaderPriceLock" onclick="toggleHeaderChannelLock()"
+    class="btn sm"
+    style="border: 1px solid {{ 'rgba(245, 158, 11, 0.5)' if channel_price_locked else 'rgba(16, 185, 129, 0.5)' }}; background: {{ 'rgba(245, 158, 11, 0.14)' if channel_price_locked else 'rgba(16, 185, 129, 0.14)' }}; color: {{ '#d97706' if channel_price_locked else '#059669' }}; font-weight: 700;"
+    title="Alternar trava de edição manual de preço para itens sincronizados com a planilha">
+    <span id="headerPriceLockText">{{ '🔒 Trava Preço: ATIVA' if channel_price_locked else '🔓 Trava Preço: LIVRE' }}</span>
+  </button>
+  <span class="badge" style="background: rgba(124, 58, 237, 0.12); color: #7c3aed; border: 1px solid rgba(124, 58, 237, 0.28); font-size: 0.7rem; font-weight: 700; padding: 3px 8px; border-radius: 999px;">🧪 Beta Restrito</span>
+  {% if current_user and (current_user.username or '')|lower in ['jam', 'fauzer'] %}
+  <a href="{{ url_for('users') }}" style="font-size: 0.74rem; color: var(--muted); text-decoration: underline; white-space: nowrap;" title="Delegar testador em /users">👥 Delegar testador</a>
+  {% endif %}
+</div>
+{% endif %}

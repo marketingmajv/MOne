@@ -29,7 +29,11 @@
     </div>
 
     <!-- Lado Direito: Ações Rápidas & Botão Expandir -->
-    <div style="display: flex; align-items: center; gap: 10px;" @click.stop>
+    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;" @click.stop>
+      <button type="button" class="btn sm" onclick="openPricingAuditModal()" title="Auditar discrepâncias e sincronizar preços da aba Varejopromoção">
+        <span>🔍 Auditoria Planilha</span>
+      </button>
+      {% include "partials/pricing_lock_toggle_btn.html" %}
       <form action="{{ url_for('outlet.sync_outlet') }}" method="POST" style="margin: 0; display: inline-block;">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <button type="submit" class="btn sm" style="background: var(--accent); color: #070b12; font-weight: 700; border: none; display: inline-flex; align-items: center; gap: 6px;" title="Disparar sincronização manual imediatamente">

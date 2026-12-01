@@ -52,7 +52,7 @@ def get_master_channel_rules() -> Dict[str, Dict[str, Dict[str, Any]]]:
 
     with db() as conn:
         rows = conn.execute(
-            "SELECT id, slug, name, sync_outlet, sync_atacado, sync_showroom FROM master_products"
+            "SELECT id, slug, name, status, sync_outlet, sync_atacado, sync_showroom FROM master_products"
         ).fetchall()
 
     for r in rows:
@@ -60,14 +60,16 @@ def get_master_channel_rules() -> Dict[str, Dict[str, Dict[str, Any]]]:
             "id": r[0],
             "slug": r[1],
             "name": r[2],
-            "sync_outlet": r[3],
-            "sync_atacado": r[4],
-            "sync_showroom": r[5],
+            "status": r[3],
+            "sync_outlet": r[4],
+            "sync_atacado": r[5],
+            "sync_showroom": r[6],
         }
         rule = {
             "id": row["id"],
             "slug": _norm_slug(row.get("slug")),
             "name": _norm_text(row.get("name")),
+            "status": _norm_text(row.get("status") or "active"),
             "sync_outlet": True if row.get("sync_outlet") is None else bool(row.get("sync_outlet")),
             "sync_atacado": True if row.get("sync_atacado") is None else bool(row.get("sync_atacado")),
             "sync_showroom": True if row.get("sync_showroom") is None else bool(row.get("sync_showroom")),
@@ -125,9 +127,24 @@ def is_allowed_in_channel(
     if not field:
         return False
     rule = find_master_rule(slug=slug, name=name, rules=rules)
-    if not rule:
+    if not rule or rule.get("status") == "discontinued":
         return False
     return bool(rule.get(field, False))
+
+
+def filter_discontinued_products(rows: List[Any]) -> List[Any]:
+    """Oculta da listagem padrão de /products os modelos marcados como 'discontinued' na Central."""
+    if not rows:
+        return []
+    rules = get_master_channel_rules()
+    filtered = []
+    for r in rows:
+        d = dict(r) if not isinstance(r, dict) else r
+        rule = find_master_rule(slug=d.get("slug") or "", name=d.get("name") or "", rules=rules)
+        if rule and rule.get("status") == "discontinued":
+            continue
+        filtered.append(r)
+    return filtered
 
 
 def filter_channel_items(channel: str, items: List[Dict[str, Any]]) -> List[Dict[str, Any]]:

@@ -15,9 +15,6 @@
   <a href="{{ url_for('outlet.view_spreadsheet') }}" target="_blank" class="btn" title="Visualizar a planilha CSV oficial do Outlet" style="display: inline-flex; align-items: center; gap: 6px; text-decoration: none;">
     <span>📊 Ver Planilha</span>
   </a>
-  <button type="button" class="btn" onclick="openPricingAuditModal()" title="Auditar discrepâncias e sincronizar preços da aba Varejopromoção">
-    <span>🔍 Auditoria Planilha</span>
-  </button>
   <form action="{{ url_for('outlet.sync_outlet') }}" method="POST" style="display: inline-block;">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <button type="submit" class="btn" title="Ressincronizar CSV e fotos do disco">
@@ -175,6 +172,7 @@
               -{{ item.discount_percent }}%
             </span>
             {% endif %}
+            {% include "partials/item_price_lock_pill.html" %}
           </td>
           <td>
             <div style="font-size: 0.8rem; font-weight: 600; color: var(--text);">
@@ -487,6 +485,11 @@
 <script>
   window.OUTLET_ITEMS_LIST = {{ items|tojson }};
   window.CANONICAL_MODELS = {{ (canonical_models or {})|tojson }};
+  window.CURRENT_CHANNEL = 'outlet';
+  window.CHANNEL_PRICE_LOCKED = {{ (channel_price_locked if channel_price_locked is defined else true)|tojson }};
+  window.SYNCED_SHEET_MODELS = {{ (synced_sheet_models or [])|tojson }};
+  window.ITEM_LOCK_MODES = {{ (item_lock_modes or {})|tojson }};
+  window.CAN_MANAGE_PRICING_LOCKS = {{ (can_manage_pricing_locks|default(false))|tojson }};
 </script>
 <script src="{{ url_for('static', filename='js/outlet-admin-specs.js') }}"></script>
 <script src="{{ url_for('static', filename='js/outlet-admin.js') }}"></script>

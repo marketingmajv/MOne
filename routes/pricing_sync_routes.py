@@ -39,11 +39,68 @@ def api_pricing_sheet_audit():
     """Retorna auditoria comparando preços atuais de Outlet e Atacado com a planilha oficial."""
     try:
         from services.pricing_sheet_sync_service import audit_channels_vs_pricing_sheet
+        from services.pricing_lock_service import get_lock_status_summary
+        from services.user_permission_service import user_has_permission_check
         report = audit_channels_vs_pricing_sheet()
-        return jsonify({"ok": True, "report": report})
+        locks = get_lock_status_summary()
+        can_manage_locks = user_has_permission_check(current_user(), "pricing_sheet_lock_control")
+        return jsonify({"ok": True, "report": report, "locks": locks, "can_manage_locks": can_manage_locks})
     except Exception as e:
         logger.exception("Erro ao auditar planilha de preços: %s", e)
         return jsonify({"ok": False, "error": str(e)}), 500
+
+
+@pricing_sync_bp.route("/api/admin/pricing-sheet/locks", methods=["GET", "POST"])
+@login_required
+@roles_required("admin", "support", "finance")
+def api_pricing_sheet_locks():
+    """Consulta ou alterna a trava de edição manual de preço (Beta Restrito: pricing_sheet_lock_control)."""
+    from services.pricing_lock_service import get_lock_status_summary, set_channel_price_lock
+    from services.user_permission_service import user_has_permission_check
+
+    u = current_user()
+    can_manage = user_has_permission_check(u, "pricing_sheet_lock_control")
+    if request.method == "GET":
+        return jsonify({"ok": True, **get_lock_status_summary(), "can_manage_locks": can_manage})
+
+    if not can_manage:
+        return jsonify({"ok": False, "error": "Recurso em Beta Restrito: permissão exclusiva @jam / @fauzer (ou testador delegado)."}), 403
+
+    payload = request.get_json(silent=True) or {}
+    channel = (payload.get("channel") or "").strip().lower()
+    locked = bool(payload.get("locked", True))
+    if channel not in ("outlet", "atacado"):
+        return jsonify({"ok": False, "error": "Canal inválido (use 'outlet' ou 'atacado')."}), 400
+
+    new_state = set_channel_price_lock(channel, locked)
+    audit("pricing_sheet.lock_toggle", f"Trava de preço manual {channel.upper()} {'ATIVADA' if new_state else 'DESATIVADA'}")
+    return jsonify({"ok": True, "channel": channel, "locked": new_state, **get_lock_status_summary()})
+
+
+@pricing_sync_bp.route("/api/admin/pricing-sheet/item-lock", methods=["POST"])
+@login_required
+@roles_required("admin", "support", "finance")
+def api_pricing_sheet_item_lock():
+    """Define a trava individual de preço de um produto ('inherit' | 'locked' | 'unlocked')."""
+    from services.pricing_lock_service import set_item_price_lock_mode
+    from services.user_permission_service import user_has_permission_check
+
+    u = current_user()
+    if not user_has_permission_check(u, "pricing_sheet_lock_control"):
+        return jsonify({"ok": False, "error": "Recurso em Beta Restrito: permissão exclusiva @jam / @fauzer (ou testador delegado)."}), 403
+
+    payload = request.get_json(silent=True) or {}
+    channel = (payload.get("channel") or "").strip().lower()
+    mode = (payload.get("mode") or "inherit").strip().lower()
+    try:
+        item_id = int(payload.get("item_id"))
+        res = set_item_price_lock_mode(channel, item_id, mode)
+        audit("pricing_sheet.item_lock", f"Trava individual {channel.upper()} {res['name']} (ID={item_id}) -> {mode}")
+        return jsonify({"ok": True, **res})
+    except (TypeError, ValueError) as e:
+        return jsonify({"ok": False, "error": str(e)}), 400
+    except LookupError as e:
+        return jsonify({"ok": False, "error": str(e)}), 404
 
 
 @pricing_sync_bp.route("/api/admin/pricing-sheet/sync", methods=["POST"])

@@ -1,0 +1,12 @@
+{% if can_manage_pricing_locks %}
+{% set _m = (item_lock_modes or {}).get(item.id|string, 'inherit') %}
+<div style="margin-top: 4px;">
+  <button type="button"
+    onclick="cycleItemPriceLock(window.CURRENT_CHANNEL, {{ item.id }}, this)"
+    data-lock-mode="{{ _m }}"
+    title="Trava individual de preço (clique para alternar: Seguir Canal / Sempre Livre / Sempre Travado)"
+    style="min-height: 0; height: auto; line-height: 1.15; padding: 2px 8px; border-radius: 999px; font-size: 0.68rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; border: 1px solid {{ 'rgba(245,158,11,0.45)' if _m == 'locked' else ('rgba(16,185,129,0.45)' if _m == 'unlocked' else 'var(--line)') }}; background: {{ 'rgba(245,158,11,0.14)' if _m == 'locked' else ('rgba(16,185,129,0.14)' if _m == 'unlocked' else 'var(--panel2)') }}; color: {{ '#d97706' if _m == 'locked' else ('#059669' if _m == 'unlocked' else 'var(--muted)') }};">
+    {{ '🔒 Travado' if _m == 'locked' else ('🔓 Livre' if _m == 'unlocked' else '🔗 Link Planilha') }}
+  </button>
+</div>
+{% endif %}

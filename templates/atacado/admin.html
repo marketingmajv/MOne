@@ -29,6 +29,7 @@
         style="background: rgba(245, 158, 11, 0.14); color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.35); font-weight: 700;">
         🔍 Auditoria Planilha de Preços
       </button>
+      {% include "partials/pricing_lock_toggle_btn.html" %}
       <form action="{{ url_for('atacado.admin_atacado_sync') }}" method="POST" style="margin: 0;">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <button type="submit" class="btn"
@@ -277,6 +278,7 @@
                 Sob consulta
                 {% endif %}
               </strong>
+              {% include "partials/item_price_lock_pill.html" %}
             </td>
             <td style="padding: 9px 10px; white-space: nowrap;">
               {% if item.price_atacado_plus > 0 %}
@@ -410,6 +412,11 @@
     }
   }
   window.toggleAtacadoBestSeller = toggleAtacadoBestSeller;
+  window.CURRENT_CHANNEL = 'atacado';
+  window.CHANNEL_PRICE_LOCKED = {{ (channel_price_locked if channel_price_locked is defined else true)|tojson }};
+  window.SYNCED_SHEET_MODELS = {{ (synced_sheet_models or [])|tojson }};
+  window.ITEM_LOCK_MODES = {{ (item_lock_modes or {})|tojson }};
+  window.CAN_MANAGE_PRICING_LOCKS = {{ (can_manage_pricing_locks|default(false))|tojson }};
 </script>
 <script src="{{ url_for('static', filename='js/pricing-sheet-audit.js') }}"></script>
 {% include "partials/pricing_sheet_audit_modal.html" %}

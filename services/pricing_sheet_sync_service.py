@@ -212,17 +212,19 @@ def sync_outlet_prices_from_sheet(wb: Optional[openpyxl.Workbook] = None) -> Dic
     Mantém intactos estoque, fotos, textos e demais modelos fora da aba.
     """
     from services.outlet_service import ensure_outlet_schema, set_outlet_setting
+    from services.pricing_lock_service import get_item_lock_mode
 
     ensure_outlet_schema()
     sheet_items = parse_varejo_promocao_sheet(wb)
 
     updated: List[Dict[str, Any]] = []
     unchanged: List[str] = []
+    skipped_unlocked: List[str] = []
     missing_in_db: List[Dict[str, Any]] = []
 
     with db() as conn:
         is_pg = hasattr(conn, "conn") or type(conn).__name__ == "PGConnWrapper"
-        db_rows = [dict(r) for r in conn.execute("SELECT id, name, slug, price_outlet, installment_12, installment_18 FROM outlet_items").fetchall()]
+        db_rows = [dict(r) for r in conn.execute("SELECT id, name, slug, price_outlet, installment_12, installment_18, specs_json FROM outlet_items").fetchall()]
         by_key: Dict[str, Dict[str, Any]] = {}
         for r in db_rows:
             by_key[_norm_text(r["name"])] = r
@@ -233,6 +235,9 @@ def sync_outlet_prices_from_sheet(wb: Optional[openpyxl.Workbook] = None) -> Dic
             db_item = by_key.get(_norm_text(canon))
             if not db_item:
                 missing_in_db.append(sdata)
+                continue
+            if get_item_lock_mode(db_item) == "unlocked":
+                skipped_unlocked.append(db_item["name"])
                 continue
 
             old_pix = round(float(db_item.get("price_outlet") or 0), 2)
@@ -282,6 +287,7 @@ def sync_outlet_prices_from_sheet(wb: Optional[openpyxl.Workbook] = None) -> Dic
         "updated_count": len(updated),
         "updated": updated,
         "unchanged_count": len(unchanged),
+        "skipped_unlocked": skipped_unlocked,
         "missing_in_db": missing_in_db,
         "synced_at": now_str,
     }

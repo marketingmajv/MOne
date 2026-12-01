@@ -638,8 +638,10 @@ def sync_atacado_catalog() -> Dict[str, Any]:
             category_val = "Atacado CNPJ"
             if existing:
                 e_dict = dict(existing)
-                # Regra 01: produto fora da planilha mantém o preço atual do canal
-                if not pinfo and float(e_dict.get("price_outlet") or 0) > 0:
+                from services.pricing_lock_service import get_item_lock_mode
+                is_manual_unlocked = get_item_lock_mode(e_dict) == "unlocked"
+                # Regra 01 / Modo Livre: produto fora da planilha ou em modo 'unlocked' mantém o preço atual do canal
+                if (not pinfo or is_manual_unlocked) and float(e_dict.get("price_outlet") or 0) > 0:
                     price_atacado = float(e_dict["price_outlet"])
                     p_sugerido_varejo = float(e_dict.get("price_original") or p_sugerido_varejo)
                     price_atacado_plus = float(e_dict.get("price_atacado_plus") or 0)

@@ -96,7 +96,28 @@
       const data = await res.json();
       if (!data.ok) throw new Error(data.error || 'Erro ao auditar');
       const r = data.report;
+      const locks = data.locks || {};
+      const canLocks = Boolean(data.can_manage_locks);
+      const lockBanner = canLocks ? `
+        <div style="margin-bottom:14px;padding:12px 14px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+          <div>
+            <span style="font-weight:700;color:var(--text);">🔒 Trava de Edição Manual (Itens da Planilha)</span>
+            <span style="margin-left:6px;padding:2px 8px;border-radius:999px;font-size:0.7rem;font-weight:700;background:rgba(139,92,246,0.18);color:#c4b5fd;">🧪 Beta Restrito</span>
+            <div style="font-size:0.76rem;color:var(--muted);margin-top:2px;">Quando ativa, impede alterar preço principal no painel para modelos presentes na planilha.</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn" onclick="toggleChannelPriceLock('outlet', ${!locks.outlet_locked})"
+              style="font-weight:700;border:1px solid ${locks.outlet_locked ? 'rgba(245,158,11,0.45)' : 'rgba(16,185,129,0.45)'};color:${locks.outlet_locked ? '#f59e0b' : '#10b981'};">
+              ${locks.outlet_locked ? '🔒 Outlet: TRAVADO' : '🔓 Outlet: LIBERADO'}
+            </button>
+            <button type="button" class="btn" onclick="toggleChannelPriceLock('atacado', ${!locks.atacado_locked})"
+              style="font-weight:700;border:1px solid ${locks.atacado_locked ? 'rgba(245,158,11,0.45)' : 'rgba(16,185,129,0.45)'};color:${locks.atacado_locked ? '#f59e0b' : '#10b981'};">
+              ${locks.atacado_locked ? '🔒 Atacado: TRAVADO' : '🔓 Atacado: LIBERADO'}
+            </button>
+          </div>
+        </div>` : '';
       body.innerHTML = `
+        ${lockBanner}
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:18px;">
           <div style="padding:14px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);">
             <div style="font-size:0.74rem;color:var(--muted);font-weight:700;text-transform:uppercase;">Outlet (Varejopromoção)</div>
@@ -171,4 +192,136 @@
       }
     }
   };
+
+  window.toggleChannelPriceLock = async function (channel, locked) {
+    try {
+      const csrf = document.querySelector('input[name="csrf_token"]')?.value || '';
+      const res = await fetch('/api/admin/pricing-sheet/locks', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrf },
+        body: JSON.stringify({ channel, locked: Boolean(locked) }),
+      });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || 'Sem permissão');
+      if (window.CURRENT_CHANNEL === channel) {
+        window.CHANNEL_PRICE_LOCKED = Boolean(data.locked);
+        const btn = document.getElementById('btnHeaderPriceLock');
+        const txt = document.getElementById('headerPriceLockText');
+        if (txt) txt.textContent = data.locked ? '🔒 Trava Preço: ATIVA' : '🔓 Trava Preço: LIVRE';
+        if (btn) {
+          btn.style.color = data.locked ? '#f59e0b' : '#10b981';
+          btn.style.borderColor = data.locked ? 'rgba(245, 158, 11, 0.45)' : 'rgba(16, 185, 129, 0.45)';
+          btn.style.background = data.locked ? 'rgba(245, 158, 11, 0.12)' : 'rgba(16, 185, 129, 0.12)';
+        }
+        applyPriceInputLockUI();
+      }
+      const modal = document.getElementById('pricingAuditModal');
+      if (modal && modal.style.display === 'flex') await loadPricingAudit();
+    } catch (err) {
+      alert('Erro ao alternar trava: ' + err.message);
+    }
+  };
+
+  window.toggleHeaderChannelLock = function () {
+    if (!window.CURRENT_CHANNEL) return;
+    window.toggleChannelPriceLock(window.CURRENT_CHANNEL, !window.CHANNEL_PRICE_LOCKED);
+  };
+
+  function styleLockPill(btn, mode) {
+    if (!btn) return;
+    btn.dataset.lockMode = mode;
+    if (mode === 'locked') {
+      btn.textContent = '🔒 Travado';
+      btn.style.borderColor = 'rgba(245,158,11,0.45)';
+      btn.style.background = 'rgba(245,158,11,0.14)';
+      btn.style.color = '#d97706';
+    } else if (mode === 'unlocked') {
+      btn.textContent = '🔓 Livre';
+      btn.style.borderColor = 'rgba(16,185,129,0.45)';
+      btn.style.background = 'rgba(16,185,129,0.14)';
+      btn.style.color = '#059669';
+    } else {
+      btn.textContent = '🔗 Link Planilha';
+      btn.style.borderColor = 'var(--line)';
+      btn.style.background = 'var(--panel2)';
+      btn.style.color = 'var(--muted)';
+    }
+  }
+
+  window.cycleItemPriceLock = async function (channel, itemId, btn) {
+    const cur = (btn?.dataset?.lockMode || (window.ITEM_LOCK_MODES && window.ITEM_LOCK_MODES[String(itemId)]) || 'inherit');
+    const next = cur === 'inherit' ? 'unlocked' : (cur === 'unlocked' ? 'locked' : 'inherit');
+    try {
+      const csrf = document.querySelector('input[name="csrf_token"]')?.value || '';
+      const res = await fetch('/api/admin/pricing-sheet/item-lock', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrf },
+        body: JSON.stringify({ channel, item_id: itemId, mode: next }),
+      });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || 'Sem permissão');
+      window.ITEM_LOCK_MODES = window.ITEM_LOCK_MODES || {};
+      window.ITEM_LOCK_MODES[String(itemId)] = data.mode;
+      document.querySelectorAll(`button[onclick*="cycleItemPriceLock"][onclick*="${itemId}"]`).forEach((el) => styleLockPill(el, data.mode));
+      styleLockPill(btn, data.mode);
+      applyPriceInputLockUI();
+    } catch (err) {
+      alert('Erro ao alternar trava individual: ' + err.message);
+    }
+  };
+
+  function getActiveModalItemId() {
+    const oId = document.getElementById('outlet_form_id')?.value;
+    if (oId) return String(oId);
+    const aName = document.querySelector('input[x-model="form.name"]')?.value;
+    if (aName && Array.isArray(window.ATACADO_ITEMS_LIST)) {
+      const found = window.ATACADO_ITEMS_LIST.find((x) => (x.name || '').toUpperCase() === aName.trim().toUpperCase());
+      if (found) return String(found.id);
+    }
+    return '';
+  }
+
+  function applyPriceInputLockUI() {
+    const synced = Array.isArray(window.SYNCED_SHEET_MODELS) ? window.SYNCED_SHEET_MODELS.map((s) => s.toUpperCase()) : [];
+    const nameEl = document.getElementById('outlet_form_name') || document.querySelector('#atacadoModal input[name="name"], input[x-model="form.name"]');
+    const modelName = (nameEl?.value || '').trim().toUpperCase();
+    const itemId = getActiveModalItemId();
+    const itemMode = (itemId && window.ITEM_LOCK_MODES && window.ITEM_LOCK_MODES[itemId]) || 'inherit';
+
+    let shouldLock = false;
+    if (itemMode === 'locked') shouldLock = true;
+    else if (itemMode === 'unlocked') shouldLock = false;
+    else shouldLock = Boolean(window.CHANNEL_PRICE_LOCKED) && Boolean(modelName) && synced.includes(modelName);
+
+    const ids = ['outlet_form_price_outlet', 'outlet_form_installment_12', 'outlet_form_installment_18'];
+    ids.forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.readOnly = shouldLock;
+      el.style.opacity = shouldLock ? '0.65' : '1';
+      el.title = shouldLock ? '🔒 Preço protegido pela trava (clique na pílula individual para liberar)' : '';
+    });
+    document.querySelectorAll('input[x-model="form.price_outlet"], input[x-model="form.price_atacado_plus"], input[x-model="form.installment_12"], input[x-model="form.installment_18"]').forEach((el) => {
+      el.readOnly = shouldLock;
+      el.style.opacity = shouldLock ? '0.65' : '1';
+      el.title = shouldLock ? '🔒 Preço protegido pela trava (clique na pílula individual para liberar)' : '';
+    });
+
+    // Renderizar pílula individual dentro do modal de edição do Outlet (se permitido)
+    const priceInput = document.getElementById('outlet_form_price_outlet');
+    if (priceInput && window.CAN_MANAGE_PRICING_LOCKS && itemId) {
+      let badge = document.getElementById('modalItemPriceLockBtn');
+      if (!badge) {
+        badge = document.createElement('button');
+        badge.type = 'button';
+        badge.id = 'modalItemPriceLockBtn';
+        badge.style.cssText = 'margin-top:4px;min-height:0;height:auto;line-height:1.15;padding:2px 8px;border-radius:999px;font-size:0.68rem;font-weight:700;cursor:pointer;border:1px solid var(--line);display:inline-flex;align-items:center;gap:4px;';
+        priceInput.parentElement.appendChild(badge);
+      }
+      badge.onclick = () => window.cycleItemPriceLock(window.CURRENT_CHANNEL || 'outlet', Number(itemId), badge);
+      styleLockPill(badge, itemMode);
+    }
+  }
+
+  document.addEventListener('click', () => setTimeout(applyPriceInputLockUI, 60));
 })();

@@ -265,13 +265,8 @@ def admin_atacado():
 
     items = get_all_atacado_items(status=status_filter if status_filter != "all" else None, search=search)
     items = enrich_items_with_effective_thumbs(enrich_atacado_items(items), channel="atacado")
-    # Diretriz 03: Produtos descontinuados na Central não devem aparecer nos painéis admin dos canais
-    from services.product_hierarchy_guard import get_master_channel_rules, find_master_rule
-    m_rules = get_master_channel_rules()
-    items = [
-        i for i in items
-        if not (find_master_rule(slug=i.get("slug") or "", name=i.get("name") or "", rules=m_rules) or {}).get("status") == "discontinued"
-    ]
+    # Diretriz 03: Apenas produtos habilitados para o Atacado na Central (não descontinuados e sync_atacado=True)
+    items = filter_channel_items("atacado", items)
     
     total_qty = sum(int(i.get("stock_qty") or 0) for i in items)
     total_potential_revenue = sum(float(i.get("price_outlet") or 0) * int(i.get("stock_qty") or 0) for i in items)
@@ -286,6 +281,10 @@ def admin_atacado():
         "atacado_min_qty_text": get_atacado_setting("atacado_min_qty_text", "Valor a partir de 3 unidades")
     }
 
+    from services.pricing_lock_service import get_channel_admin_lock_context
+    from routes.helpers import current_user
+    lock_ctx = get_channel_admin_lock_context("atacado", current_user(), items)
+
     return render_template(
         "atacado/admin.html",
         items=items,
@@ -293,7 +292,8 @@ def admin_atacado():
         total_qty=total_qty,
         total_revenue=total_potential_revenue,
         status_filter=status_filter,
-        search=search
+        search=search,
+        **lock_ctx,
     )
 
 
@@ -391,6 +391,9 @@ def admin_atacado_save():
                 return jsonify({"success": False, "error": msg_hier}), 403
             flash(msg_hier, "warning")
             return redirect(url_for("atacado.admin_atacado"))
+
+        from services.pricing_lock_service import enforce_channel_price_lock
+        enforce_channel_price_lock("atacado", data, existing_item)
 
         saved_id = save_atacado_item(data, item_id=item_id)
         audit("save_atacado_item", f"Item Atacado ID={saved_id} ({data['name']}) salvo e sincronizado com base canônica")
