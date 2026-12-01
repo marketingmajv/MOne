@@ -490,28 +490,11 @@ def sync_atacado_catalog() -> Dict[str, Any]:
     """
     ensure_atacado_schema()
     
-    # 1. Carregar Preços Atacado
-    prices_url = f"https://docs.google.com/spreadsheets/d/{PRICES_SHEET_ID}/export?format=csv&gid={PRICES_GID}"
+    # 1. Carregar Preços Atacado (leitura dinâmica por cabeçalho na aba 'Atacado')
     wholesale_prices = {}
     try:
-        req = urllib.request.Request(prices_url, headers={"User-Agent": "Mozilla/5.0"})
-        with urllib.request.urlopen(req) as resp:
-            content = resp.read().decode("utf-8")
-        reader = csv.reader(io.StringIO(content))
-        rows = [r for r in reader if any(r)]
-        for r in rows[2:]:
-            if len(r) >= 3 and r[0].strip():
-                model = normalize_model_name(r[0].strip())
-                wholesale_prices[model] = {
-                    "atacado": parse_price_str(r[1]),
-                    "atacado_plus": parse_price_str(r[2]),
-                    "sugerido_varejo": parse_price_str(r[4]) if len(r) > 4 else 0.0,
-                    "varejo_12x": parse_price_str(r[5]) if len(r) > 5 else 0.0,
-                    "varejo_12x_parc": parse_price_str(r[6]) if len(r) > 6 else 0.0,
-                    "varejo_18x_parc": parse_price_str(r[7]) if len(r) > 7 else 0.0,
-                    "peso": r[8].strip() if len(r) > 8 else "",
-                    "dimensoes": r[9].strip() if len(r) > 9 else ""
-                }
+        from services.pricing_sheet_sync_service import parse_atacado_sheet
+        wholesale_prices = parse_atacado_sheet()
     except Exception as e:
         logger.error("Erro ao carregar planilha de preços de atacado: %s", e)
 
@@ -646,7 +629,7 @@ def sync_atacado_catalog() -> Dict[str, Any]:
             specs_obj.pop("Cores Disponíveis", None)
 
             # Verificar se produto já existe no banco atacado
-            existing = run_exec(conn, "SELECT id, image_main, images_gallery, show_on_demand, is_best_seller, specs_json, badge, description, notes, category FROM atacado_items WHERE name = ?", (model,)).fetchone()
+            existing = run_exec(conn, "SELECT id, image_main, images_gallery, show_on_demand, is_best_seller, specs_json, badge, description, notes, category, price_outlet, price_original, price_atacado_plus, installment_12, installment_18 FROM atacado_items WHERE name = ?", (model,)).fetchone()
             show_on_demand_val = False
             is_best_seller_val = False
             badge_val = "VENDA ATACADO CNPJ"
@@ -655,6 +638,13 @@ def sync_atacado_catalog() -> Dict[str, Any]:
             category_val = "Atacado CNPJ"
             if existing:
                 e_dict = dict(existing)
+                # Regra 01: produto fora da planilha mantém o preço atual do canal
+                if not pinfo and float(e_dict.get("price_outlet") or 0) > 0:
+                    price_atacado = float(e_dict["price_outlet"])
+                    p_sugerido_varejo = float(e_dict.get("price_original") or p_sugerido_varejo)
+                    price_atacado_plus = float(e_dict.get("price_atacado_plus") or 0)
+                    p12 = float(e_dict.get("installment_12") or p12)
+                    p18 = float(e_dict.get("installment_18") or p18)
                 show_on_demand_val = bool(e_dict.get("show_on_demand"))
                 is_best_seller_val = bool(e_dict.get("is_best_seller"))
                 if e_dict.get("image_main"):

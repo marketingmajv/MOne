@@ -208,7 +208,14 @@ def sync_outlet_from_csv(csv_content_or_path: Optional[str] = None) -> Dict[str,
         if not main_img:
             slug_img = re.sub(r"[^\w]", "-", model_name.lower())
             slug_img = re.sub(r"-+", "-", slug_img).strip("-")
-            main_img = f"https://raw.githubusercontent.com/marketingmajv/MOne/main/public/images/{slug_img}/{slug_img}-01.jpg"
+            banner_path = BASE_DIR / "public" / "images" / "models" / "banners" / f"{slug_img}-banner.webp"
+            webp_path = BASE_DIR / "public" / "images" / slug_img / f"{slug_img}-01.webp"
+            if banner_path.exists():
+                main_img = f"/public/images/models/banners/{slug_img}-banner.webp"
+            elif webp_path.exists():
+                main_img = f"/public/images/{slug_img}/{slug_img}-01.webp"
+            else:
+                main_img = f"https://raw.githubusercontent.com/marketingmajv/MOne/main/public/images/{slug_img}/{slug_img}-01.webp"
 
         inst_text = ""
         if inst12_val > 0:

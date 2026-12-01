@@ -31,6 +31,7 @@ from routes.document_center_routes import document_center_bp
 from routes.data_sources_routes import data_sources_bp
 from routes.outlet_routes import outlet_bp
 from routes.atacado_routes import atacado_bp
+from routes.pricing_sync_routes import pricing_sync_bp
 from routes.fiscal_pricing_routes import fiscal_pricing_bp
 from routes.freight_data_source_routes import freight_data_source_bp
 from routes.showroom_routes import showroom_bp
@@ -85,6 +86,7 @@ ALL_BLUEPRINTS = [
     mpay_bp,
     outlet_bp,
     atacado_bp,
+    pricing_sync_bp,
     showroom_bp,
     implementation_plan_bp,
     botconversa_bp,

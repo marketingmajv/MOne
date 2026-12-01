@@ -397,13 +397,15 @@ def sync_outlet():
     """Dispara a sincronização entre a tabela CSV e o banco de dados Supabase."""
     try:
         from services.outlet_service import sync_outlet_from_csv
+        from services.pricing_sheet_sync_service import sync_outlet_prices_from_sheet
         result = sync_outlet_from_csv()
+        sheet_res = sync_outlet_prices_from_sheet()
         audit(
             "sync_outlet_catalog",
-            f"Sincronização manual do catálogo de Outlet: {result.get('synced_count', 0)} modelos, estoque {result.get('total_stock', 0)}"
+            f"Sincronização manual do catálogo de Outlet: {result.get('synced_count', 0)} modelos, estoque {result.get('total_stock', 0)} | Planilha Varejopromoção: {sheet_res.get('updated_count', 0)} preço(s) atualizado(s)"
         )
         flash(
-            f"Catálogo do Outlet sincronizado com sucesso! {result.get('synced_count', 0)} modelos atualizados ({result.get('total_stock', 0)} veículos em estoque).",
+            f"Catálogo do Outlet sincronizado com sucesso! {result.get('synced_count', 0)} modelos atualizados ({result.get('total_stock', 0)} veículos em estoque). Planilha Varejopromoção: {sheet_res.get('updated_count', 0)} preço(s) atualizado(s).",
             "success"
         )
     except Exception as e:
@@ -464,17 +466,20 @@ def cron_sync_outlet():
             return jsonify({"status": "error", "message": "Não autorizado"}), 401
     try:
         from services.outlet_service import sync_outlet_from_csv
+        from services.pricing_sheet_sync_service import sync_outlet_prices_from_sheet
         result = sync_outlet_from_csv()
-        logger.info("[Vercel Cron Outlet] Sincronização horária executada com sucesso: %s", result)
+        sheet_res = sync_outlet_prices_from_sheet()
+        logger.info("[Vercel Cron Outlet] Sincronização horária executada com sucesso: %s | sheet=%s", result, sheet_res)
         audit(
             "cron_sync_outlet",
-            f"Sincronização automática horária do Outlet: {result.get('synced_count', 0)} modelos, estoque {result.get('total_stock', 0)}"
+            f"Sincronização automática horária do Outlet: {result.get('synced_count', 0)} modelos, estoque {result.get('total_stock', 0)} | Planilha: {sheet_res.get('updated_count', 0)} preço(s) atualizado(s)"
         )
         return jsonify({
             "status": "success",
             "message": "Outlet sincronizado com sucesso",
             "synced_count": result.get("synced_count", 0),
-            "total_stock": result.get("total_stock", 0)
+            "total_stock": result.get("total_stock", 0),
+            "sheet_updated_count": sheet_res.get("updated_count", 0),
         }), 200
     except Exception as e:
         logger.exception("[Vercel Cron Outlet] Erro na sincronização horária: %s", e)

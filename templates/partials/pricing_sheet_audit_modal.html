@@ -1,0 +1,32 @@
+<!-- Modal Compartilhado: Auditoria & Sincronização da Planilha Oficial de Preços -->
+<div id="pricingAuditModal" class="modal" style="display: none; position: fixed; inset: 0; z-index: 9999; background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(8px); align-items: center; justify-content: center; padding: 16px;">
+  <div class="modal-card" style="width: 100%; max-width: 960px; max-height: 90vh; display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; overflow: hidden;">
+    <div class="modal-head" style="padding: 18px 22px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; gap: 12px;">
+      <div>
+        <h3 style="margin: 0; font-size: 1.15rem; font-weight: 800; color: var(--text);">🔍 Auditoria: Planilha de Preços vs Canais</h3>
+        <p style="margin: 4px 0 0; font-size: 0.82rem; color: var(--muted);">Comparação ao vivo entre a planilha oficial (abas <strong>Varejopromoção</strong> e <strong>Atacado</strong>) e o banco de dados.</p>
+      </div>
+      <button type="button" class="modal-close-btn" onclick="closePricingAuditModal()" aria-label="Fechar modal" style="padding: 0; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; border-radius: 8px; border: 1px solid var(--line); background: var(--panel2); color: var(--text); cursor: pointer;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <div id="pricingAuditBody" style="padding: 20px 22px; overflow-y: auto; flex: 1; color: var(--text);">
+      <div style="text-align: center; padding: 40px 16px; color: var(--muted);">Carregando auditoria da planilha Google Sheets...</div>
+    </div>
+
+    <div style="padding: 14px 22px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; background: var(--panel2);">
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <a href="https://docs.google.com/spreadsheets/d/1xtZaD2vxOj1NwvQ3CFBJJcONh_TL5AtVKjftNJPUIAc/edit" target="_blank" rel="noopener noreferrer" class="btn" style="text-decoration: none;">📊 Abrir Planilha</a>
+        <button type="button" class="btn" onclick="togglePricingAppsScript()">⚙️ Ver Script Auto-Sync (onEdit)</button>
+      </div>
+      <div style="display: flex; gap: 8px;">
+        <button type="button" class="btn" onclick="closePricingAuditModal()">Fechar</button>
+        <button type="button" id="btnSyncPricingSheetNow" class="btn primary" onclick="runPricingSheetSync('all')">⚡ Sincronizar Planilha Agora</button>
+      </div>
+    </div>
+  </div>
+</div>

@@ -36,6 +36,10 @@
     {
       "path": "/cron/prospector-sync",
       "schedule": "0 9 * * *"
+    },
+    {
+      "path": "/cron/pricing-sheet-sync",
+      "schedule": "0 * * * *"
     }
   ]
 }
