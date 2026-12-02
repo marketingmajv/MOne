@@ -1,0 +1,188 @@
+<!-- Banner + Modal de Diagnóstico de Discrepâncias Planilha x Canais (Beta Restrito) -->
+<div x-data="pricingSheetAlertWidget()" x-init="loadSummary(false)" style="margin-bottom: 16px;">
+  <template x-if="loaded && data.has_alerts">
+    <div @click="openModal()" role="button" tabindex="0" @keydown.enter="openModal()"
+         style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 16px; border-radius: 12px; background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.45); cursor: pointer; transition: background 0.15s ease;"
+         onmouseover="this.style.background='rgba(245, 158, 11, 0.18)'" onmouseout="this.style.background='rgba(245, 158, 11, 0.12)'">
+      <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+        <span style="font-size: 1.15rem;">⚠️</span>
+        <div>
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <strong style="color: #fbbf24; font-size: 0.9rem;">
+              Planilha de Preços com <span x-text="data.total_alerts"></span> discrepância(s) em produção
+            </strong>
+            <span style="font-size: 0.68rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: rgba(168, 85, 247, 0.18); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.35);">
+              🧪 Beta Restrito
+            </span>
+            {% if (me.username or '')|lower in ['jam', 'fauzer'] %}
+            <a href="{{ url_for('users') }}" @click.stop style="font-size: 0.72rem; color: #38bdf8; text-decoration: underline; font-weight: 700;">
+              👥 Delegar testador
+            </a>
+            {% endif %}
+          </div>
+          <div style="font-size: 0.78rem; color: var(--muted, #94a3b8); margin-top: 2px;">
+            <span x-show="data.counts?.price_diff > 0" x-text="data.counts.price_diff + ' preço(s) divergente(s)'"></span>
+            <span x-show="data.counts?.price_diff > 0 && (data.counts?.missing_in_db > 0 || data.counts?.not_in_sheet > 0)"> • </span>
+            <span x-show="data.counts?.missing_in_db > 0" x-text="data.counts.missing_in_db + ' novo(s) na planilha'"></span>
+            <span x-show="data.counts?.missing_in_db > 0 && data.counts?.not_in_sheet > 0"> • </span>
+            <span x-show="data.counts?.not_in_sheet > 0" x-text="data.counts.not_in_sheet + ' ausente(s) na planilha'"></span>
+            <span style="color: var(--text, #f8fafc); font-weight: 700; margin-left: 6px;">— Clique para ver detalhes e como resolver</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 8px;" @click.stop>
+        <button type="button" class="btn sm" @click="loadSummary(true)" :disabled="loading"
+                title="Revalidar planilha agora sem cache" style="font-weight: 700;">
+          <span x-text="loading ? '⏳ Checando...' : '🔄 Rechecar'"></span>
+        </button>
+        <button type="button" class="btn sm primary" @click="openModal()" style="font-weight: 800;">
+          🔍 Ver Diagnóstico
+        </button>
+      </div>
+    </div>
+  </template>
+
+  <template x-teleport="body">
+    <div x-show="modalOpen" x-cloak class="modal show" @keydown.escape.window="modalOpen = false"
+         style="background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(8px); z-index: 9999;">
+      <div class="modal-card"
+           style="width: min(980px, 95vw); max-height: 88vh; display: flex; flex-direction: column; background: var(--panel, #0f172a); border: 1px solid var(--line, #334155); border-radius: 16px; overflow: hidden;">
+        <div class="modal-head" style="display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; border-bottom: 1px solid var(--line, #334155);">
+          <div>
+            <h3 style="margin: 0; color: var(--text, #f8fafc); font-size: 1.05rem; font-weight: 800; display: flex; align-items: center; gap: 8px;">
+              <span>⚠️ Diagnóstico: Planilha de Preços × Canais</span>
+              <span style="font-size: 0.68rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: rgba(168, 85, 247, 0.18); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.35);">🧪 Beta Restrito</span>
+            </h3>
+            <p style="margin: 4px 0 0; color: var(--muted, #94a3b8); font-size: 0.78rem;">
+              Última auditoria: <strong style="color: var(--text, #f8fafc);" x-text="data.audited_at || '—'"></strong>
+              <span x-show="data.cached" style="margin-left: 6px; opacity: 0.8;">(cache 10 min)</span>
+            </p>
+          </div>
+          <button type="button" class="modal-close-btn" @click="modalOpen = false" aria-label="Fechar"
+                  style="padding: 0; display: flex; align-items: center; justify-content: center;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+
+        <div style="padding: 16px 20px; overflow-y: auto; flex: 1;">
+          <template x-if="!data.alerts || data.alerts.length === 0">
+            <div style="padding: 28px; text-align: center; color: #34d399; font-weight: 700;">
+              ✅ Nenhuma discrepância encontrada! Canais 100% alinhados com a planilha.
+            </div>
+          </template>
+
+          <template x-if="data.alerts && data.alerts.length > 0">
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+              <template x-for="(a, idx) in data.alerts" :key="idx">
+                <div style="padding: 12px 14px; border-radius: 10px; background: var(--panel2, #1e293b); border: 1px solid var(--line, #334155); display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; flex-wrap: wrap;">
+                  <div style="flex: 1; min-width: 240px;">
+                    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                      <span style="font-size: 0.7rem; font-weight: 800; padding: 2px 7px; border-radius: 6px; background: rgba(56, 189, 248, 0.14); color: #38bdf8;" x-text="a.channel_label"></span>
+                      <strong style="color: var(--text, #f8fafc); font-size: 0.92rem;" x-text="a.model"></strong>
+                      <span style="font-size: 0.7rem; font-weight: 800; padding: 2px 7px; border-radius: 6px;"
+                            :style="a.type === 'price_diff' ? 'background: rgba(245,158,11,0.18); color: #fbbf24;' : (a.type === 'missing_in_db' ? 'background: rgba(244,63,94,0.18); color: #fb7185;' : 'background: rgba(148,163,184,0.18); color: #cbd5e1;')"
+                            x-text="a.type_label"></span>
+                    </div>
+                    <div style="font-size: 0.8rem; color: var(--muted, #94a3b8); margin-top: 6px;">
+                      <span>Banco: <strong style="color: var(--text, #f8fafc);" x-text="formatMoney(a.db_price)"></strong></span>
+                      <span style="margin: 0 6px;">→</span>
+                      <span>Planilha: <strong style="color: #34d399;" x-text="formatMoney(a.sheet_price)"></strong></span>
+                    </div>
+                    <div style="font-size: 0.78rem; color: var(--text, #f8fafc); margin-top: 6px; line-height: 1.4;" x-text="a.action_hint"></div>
+                  </div>
+                  <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 6px;">
+                    <span style="font-size: 0.72rem; font-weight: 800; padding: 4px 10px; border-radius: 999px; white-space: nowrap;"
+                          :style="a.resolution === 'admin_sync' ? 'background: rgba(16,185,129,0.16); color: #34d399; border: 1px solid rgba(16,185,129,0.35);' : (a.resolution === 'admin_central' ? 'background: rgba(56,189,248,0.16); color: #38bdf8; border: 1px solid rgba(56,189,248,0.35);' : 'background: rgba(245,158,11,0.16); color: #fbbf24; border: 1px solid rgba(245,158,11,0.35);')"
+                          x-text="a.resolution_badge"></span>
+                    <template x-if="a.action_url">
+                      <a :href="a.action_url" class="btn sm" style="text-decoration: none; font-weight: 700;">
+                        Abrir Painel ↗
+                      </a>
+                    </template>
+                  </div>
+                </div>
+              </template>
+            </div>
+          </template>
+        </div>
+
+        <div style="padding: 14px 20px; border-top: 1px solid var(--line, #334155); display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <a :href="data.sheet_url || '#'" target="_blank" rel="noopener noreferrer" class="btn" style="text-decoration: none;">
+              📊 Abrir Planilha
+            </a>
+            <button type="button" class="btn" @click="loadSummary(true)" :disabled="loading">
+              <span x-text="loading ? '⏳ Rechecando...' : '🔄 Rechecar Agora'"></span>
+            </button>
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button type="button" class="btn" @click="modalOpen = false">Fechar</button>
+            <button type="button" class="btn primary" @click="syncNow()" :disabled="syncing" x-show="data.counts?.price_diff > 0">
+              <span x-text="syncing ? '⏳ Sincronizando...' : '⚡ Sincronizar Preços Agora'"></span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </template>
+</div>
+
+<script>
+  function pricingSheetAlertWidget() {
+    return {
+      loaded: false,
+      loading: false,
+      syncing: false,
+      modalOpen: false,
+      data: { has_alerts: false, total_alerts: 0, counts: {}, alerts: [] },
+      formatMoney(v) {
+        if (v === null || v === undefined || v === '') return '—';
+        return Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+      },
+      async loadSummary(force) {
+        this.loading = true;
+        try {
+          const resp = await fetch('/api/admin/pricing-sheet/alert-summary' + (force ? '?force=1' : ''));
+          if (resp.ok) {
+            const json = await resp.json();
+            if (json && json.ok) this.data = json;
+          }
+        } catch (e) {
+          console.warn('Pricing alert check error:', e);
+        } finally {
+          this.loaded = true;
+          this.loading = false;
+        }
+      },
+      openModal() {
+        this.modalOpen = true;
+      },
+      async syncNow() {
+        this.syncing = true;
+        try {
+          const csrf = document.querySelector('input[name="csrf_token"]')?.value || '';
+          const resp = await fetch('/api/admin/pricing-sheet/sync', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrf },
+            body: JSON.stringify({ channel: 'all' })
+          });
+          const res = await resp.json();
+          if (resp.ok && res.ok) {
+            await this.loadSummary(true);
+            window.location.reload();
+          } else {
+            alert(res.error || 'Erro ao sincronizar preços.');
+          }
+        } catch (e) {
+          alert('Erro de rede ao sincronizar preços.');
+        } finally {
+          this.syncing = false;
+        }
+      }
+    };
+  }
+</script>

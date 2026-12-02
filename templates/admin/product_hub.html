@@ -69,6 +69,8 @@
     </div>
   </div>
 
+  {% if can_pricing_alert %}{% include 'components/pricing_alert_banner_modal.html' %}{% endif %}
+
   <!-- Banner de Hierarquia dos Canais -->
   <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 16px; margin-bottom: 18px; border-radius: 10px; background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.28);">
     <div style="font-size: 0.82rem; color: var(--text, #f8fafc); line-height: 1.45;">

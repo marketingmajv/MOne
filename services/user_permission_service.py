@@ -101,6 +101,14 @@ ALL_PERMISSIONS = {
         "default_roles": ["super_admin"],
         "super_admin_only": True,
     },
+    "pricing_sheet_alert_modal": {
+        "category": "comercial",
+        "label": "Alerta Planilha de Preços (Beta)",
+        "icon": "🧪",
+        "description": "Exibe banner de alerta de discrepâncias entre a Planilha de Preços e os canais com modal de diagnóstico (delegação exclusiva Jam/Fauzer)",
+        "default_roles": ["super_admin"],
+        "super_admin_only": True,
+    },
     "showroom": {
         "category": "comercial",
         "label": "Modelos & Showroom",

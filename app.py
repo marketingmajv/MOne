@@ -235,6 +235,7 @@ def inject_globals():
         "original_admin_id": orig_admin_id,
         "is_high_load": telemetry.is_high_load(),
         "can_telemetry_live": user_has_permission(u, "infra_telemetry_live") if u else False,
+        "can_pricing_alert": user_has_permission(u, "pricing_sheet_alert_modal") if u else False,
     }
 
 

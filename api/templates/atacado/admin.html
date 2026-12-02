@@ -107,6 +107,9 @@
     </div>
   </div>
 
+  <!-- Banner de Alerta Planilha de Preços -->
+  {% if can_pricing_alert %}{% include 'components/pricing_alert_banner_modal.html' %}{% endif %}
+
   <!-- Cards de Indicadores do Atacado -->
   <div
     style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px;">

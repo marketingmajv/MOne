@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import logging
 import os
+import time
 
 from flask import Blueprint, jsonify, request
 
@@ -16,6 +17,119 @@ from routes.helpers import audit, current_user, login_required, roles_required
 logger = logging.getLogger(__name__)
 
 pricing_sync_bp = Blueprint("pricing_sync", __name__)
+
+_ALERT_CACHE: dict = {"ts": 0.0, "data": None}
+_ALERT_TTL_SECONDS = 600  # 10 minutos
+
+
+def _invalidate_alert_cache() -> None:
+    _ALERT_CACHE["ts"] = 0.0
+    _ALERT_CACHE["data"] = None
+
+
+def _build_alert_summary(force: bool = False) -> dict:
+    """Compara Planilha de Preços x Canais (cache 10 min) e classifica se resolve no Admin ou Código."""
+    now_ts = time.time()
+    if not force and _ALERT_CACHE["data"] is not None and (now_ts - _ALERT_CACHE["ts"]) < _ALERT_TTL_SECONDS:
+        return {**_ALERT_CACHE["data"], "cached": True}
+
+    from database import db
+    from services.pricing_sheet_sync_service import (
+        _norm_text,
+        audit_channels_vs_pricing_sheet,
+        normalize_outlet_model_name,
+    )
+
+    report = audit_channels_vs_pricing_sheet()
+    master_keys = set()
+    with db() as conn:
+        for r in conn.execute("SELECT slug, name FROM master_products").fetchall():
+            d = dict(r)
+            master_keys.add(_norm_text(d.get("name") or ""))
+            master_keys.add(_norm_text((d.get("slug") or "").replace("-", " ")))
+            master_keys.add(_norm_text(normalize_outlet_model_name(d.get("name") or "")))
+
+    alerts = []
+    for channel_key, channel_label in (("outlet", "Varejo / Outlet"), ("atacado", "Atacado CNPJ")):
+        ch_data = report.get(channel_key) or {}
+        for item in ch_data.get("items") or []:
+            st = item.get("status")
+            if st == "ok":
+                continue
+            if channel_key == "atacado" and st == "price_diff":
+                if item.get("db_price") == item.get("sheet_price") and (item.get("sheet_plus") or 0) == 0:
+                    continue
+
+            model_name = item.get("model") or item.get("canonical") or ""
+            in_master = _norm_text(model_name) in master_keys or _norm_text(item.get("canonical") or "") in master_keys
+
+            if st == "price_diff":
+                alerts.append({
+                    "channel": channel_key,
+                    "channel_label": channel_label,
+                    "model": model_name,
+                    "type": "price_diff",
+                    "type_label": "Preço Divergente",
+                    "db_price": item.get("db_price"),
+                    "sheet_price": item.get("sheet_price"),
+                    "db_p12": item.get("db_p12"),
+                    "sheet_p12": item.get("sheet_p12"),
+                    "resolution": "admin_sync",
+                    "resolution_badge": "✅ Resolve pelo Admin (1 clique)",
+                    "action_hint": "Preço na planilha difere do banco. Clique em 'Sincronizar Preços Agora' para atualizar.",
+                    "action_url": None,
+                })
+            elif st == "missing_in_db":
+                alerts.append({
+                    "channel": channel_key,
+                    "channel_label": channel_label,
+                    "model": model_name,
+                    "type": "missing_in_db",
+                    "type_label": "Novo na Planilha",
+                    "db_price": None,
+                    "sheet_price": item.get("sheet_price"),
+                    "resolution": "admin_central" if in_master else "hybrid_code",
+                    "resolution_badge": "⚙️ Resolve pelo Admin" if in_master else "⚙️ Admin + 💻 Código (fotos/ficha)",
+                    "action_hint": (
+                        "Já cadastrado na Central de Produtos. Ative o canal correspondente em /admin/central-produtos e sincronize."
+                        if in_master
+                        else "Modelo inédito no App. Cadastre na Central de Produtos; se precisar de fotos de estúdio/cutout, adicione via código."
+                    ),
+                    "action_url": "/admin/central-produtos",
+                })
+            elif st == "not_in_sheet":
+                alerts.append({
+                    "channel": channel_key,
+                    "channel_label": channel_label,
+                    "model": model_name,
+                    "type": "not_in_sheet",
+                    "type_label": "Ausente na Planilha",
+                    "db_price": item.get("db_price"),
+                    "sheet_price": None,
+                    "resolution": "admin_or_sheet",
+                    "resolution_badge": "⚠️ Admin ou Planilha",
+                    "action_hint": "Produto no App sem linha correspondente na aba da planilha. Oculte no Admin ou adicione na planilha.",
+                    "action_url": "/admin/outlet" if channel_key == "outlet" else "/admin/atacado",
+                })
+
+    counts = {
+        "price_diff": sum(1 for a in alerts if a["type"] == "price_diff"),
+        "missing_in_db": sum(1 for a in alerts if a["type"] == "missing_in_db"),
+        "not_in_sheet": sum(1 for a in alerts if a["type"] == "not_in_sheet"),
+    }
+    payload = {
+        "ok": True,
+        "has_alerts": len(alerts) > 0,
+        "total_alerts": len(alerts),
+        "counts": counts,
+        "audited_at": report.get("audited_at"),
+        "sheet_url": report.get("sheet_url"),
+        "alerts": alerts,
+        "cached": False,
+    }
+    _ALERT_CACHE["ts"] = now_ts
+    _ALERT_CACHE["data"] = payload
+    return payload
 
 
 def _is_authorized_automation() -> bool:
@@ -30,6 +144,23 @@ def _is_authorized_automation() -> bool:
         return True
     u = current_user()
     return bool(u and u.get("role") in ("admin", "support", "finance"))
+
+
+@pricing_sync_bp.route("/api/admin/pricing-sheet/alert-summary", methods=["GET"])
+@login_required
+@roles_required("admin", "support", "finance")
+def api_pricing_sheet_alert_summary():
+    """Resumo em cache (10 min) das discrepâncias entre Planilha de Preços e Canais (Beta Restrito)."""
+    from services.user_permission_service import user_has_permission_check
+
+    if not user_has_permission_check(current_user(), "pricing_sheet_alert_modal"):
+        return jsonify({"ok": False, "error": "Recurso em Beta Restrito: permissão exclusiva @jam / @fauzer (ou testador delegado)."}), 403
+    try:
+        force = request.args.get("force", "").lower() in ("1", "true", "yes")
+        return jsonify(_build_alert_summary(force=force))
+    except Exception as e:
+        logger.exception("Erro ao gerar resumo de alerta da planilha: %s", e)
+        return jsonify({"ok": False, "error": str(e)}), 500
 
 
 @pricing_sync_bp.route("/api/admin/pricing-sheet/audit", methods=["GET"])
@@ -118,6 +249,7 @@ def api_pricing_sheet_sync():
         if target in ("all", "atacado"):
             from services.atacado_service import sync_atacado_catalog
             results["atacado"] = sync_atacado_catalog()
+        _invalidate_alert_cache()
         audit("pricing_sheet.manual_sync", f"Sincronização manual planilha oficial (canal={target})")
         return jsonify({"ok": True, "channel": target, "results": results})
     except Exception as e:
@@ -150,6 +282,7 @@ def webhook_pricing_sheet_sync():
             from services.atacado_service import sync_atacado_catalog
             results["atacado"] = sync_atacado_catalog()
 
+        _invalidate_alert_cache()
         audit("pricing_sheet.webhook_sync", f"Sync automático via planilha ({sheet_name or 'ambas'}) por {editor}")
         return jsonify({"ok": True, "sheet": sheet_name or "all", "results": results})
     except Exception as e:
@@ -171,6 +304,7 @@ def cron_pricing_sheet_sync():
 
         outlet_res = sync_outlet_prices_from_sheet()
         atacado_res = sync_atacado_catalog()
+        _invalidate_alert_cache()
         audit(
             "pricing_sheet.cron_sync",
             f"Cron 24/7 executado: Outlet {outlet_res.get('updated_count', 0)} atualizado(s) | Atacado {atacado_res.get('total_models', 0)} modelo(s)",
