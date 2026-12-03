@@ -108,7 +108,7 @@
   </div>
 
   <!-- Banner de Alerta Planilha de Preços -->
-  {% if can_pricing_alert %}{% include 'components/pricing_alert_banner_modal.html' %}{% endif %}
+  {% if can_pricing_alert %}{% set pricing_alert_channel = 'atacado' %}{% include 'components/pricing_alert_banner_modal.html' %}{% endif %}
 
   <!-- Cards de Indicadores do Atacado -->
   <div

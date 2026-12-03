@@ -27,109 +27,128 @@ def _invalidate_alert_cache() -> None:
     _ALERT_CACHE["data"] = None
 
 
-def _build_alert_summary(force: bool = False) -> dict:
+def _build_alert_summary(force: bool = False, channel: str = "all") -> dict:
     """Compara Planilha de Preços x Canais (cache 10 min) e classifica se resolve no Admin ou Código."""
     now_ts = time.time()
     if not force and _ALERT_CACHE["data"] is not None and (now_ts - _ALERT_CACHE["ts"]) < _ALERT_TTL_SECONDS:
-        return {**_ALERT_CACHE["data"], "cached": True}
+        base_payload = {**_ALERT_CACHE["data"], "cached": True}
+    else:
+        base_payload = None
 
-    from database import db
-    from services.pricing_sheet_sync_service import (
-        _norm_text,
-        audit_channels_vs_pricing_sheet,
-        normalize_outlet_model_name,
-    )
+    if base_payload is None:
 
-    report = audit_channels_vs_pricing_sheet()
-    master_keys = set()
-    with db() as conn:
-        for r in conn.execute("SELECT slug, name FROM master_products").fetchall():
-            d = dict(r)
-            master_keys.add(_norm_text(d.get("name") or ""))
-            master_keys.add(_norm_text((d.get("slug") or "").replace("-", " ")))
-            master_keys.add(_norm_text(normalize_outlet_model_name(d.get("name") or "")))
+        from database import db
+        from services.pricing_sheet_sync_service import (
+            _norm_text,
+            audit_channels_vs_pricing_sheet,
+            normalize_outlet_model_name,
+        )
 
-    alerts = []
-    for channel_key, channel_label in (("outlet", "Varejo / Outlet"), ("atacado", "Atacado CNPJ")):
-        ch_data = report.get(channel_key) or {}
-        for item in ch_data.get("items") or []:
-            st = item.get("status")
-            if st == "ok":
-                continue
-            if channel_key == "atacado" and st == "price_diff":
-                if item.get("db_price") == item.get("sheet_price") and (item.get("sheet_plus") or 0) == 0:
+        report = audit_channels_vs_pricing_sheet()
+        master_keys = set()
+        with db() as conn:
+            for r in conn.execute("SELECT slug, name FROM master_products").fetchall():
+                d = dict(r)
+                master_keys.add(_norm_text(d.get("name") or ""))
+                master_keys.add(_norm_text((d.get("slug") or "").replace("-", " ")))
+                master_keys.add(_norm_text(normalize_outlet_model_name(d.get("name") or "")))
+
+        alerts = []
+        for channel_key, channel_label in (("outlet", "Varejo / Outlet"), ("atacado", "Atacado CNPJ")):
+            ch_data = report.get(channel_key) or {}
+            for item in ch_data.get("items") or []:
+                st = item.get("status")
+                if st == "ok":
                     continue
+                if channel_key == "atacado" and st == "price_diff":
+                    if item.get("db_price") == item.get("sheet_price") and (item.get("sheet_plus") or 0) == 0:
+                        continue
 
-            model_name = item.get("model") or item.get("canonical") or ""
-            in_master = _norm_text(model_name) in master_keys or _norm_text(item.get("canonical") or "") in master_keys
+                model_name = item.get("model") or item.get("canonical") or ""
+                in_master = _norm_text(model_name) in master_keys or _norm_text(item.get("canonical") or "") in master_keys
 
-            if st == "price_diff":
-                alerts.append({
-                    "channel": channel_key,
-                    "channel_label": channel_label,
-                    "model": model_name,
-                    "type": "price_diff",
-                    "type_label": "Preço Divergente",
-                    "db_price": item.get("db_price"),
-                    "sheet_price": item.get("sheet_price"),
-                    "db_p12": item.get("db_p12"),
-                    "sheet_p12": item.get("sheet_p12"),
-                    "resolution": "admin_sync",
-                    "resolution_badge": "✅ Resolve pelo Admin (1 clique)",
-                    "action_hint": "Preço na planilha difere do banco. Clique em 'Sincronizar Preços Agora' para atualizar.",
-                    "action_url": None,
-                })
-            elif st == "missing_in_db":
-                alerts.append({
-                    "channel": channel_key,
-                    "channel_label": channel_label,
-                    "model": model_name,
-                    "type": "missing_in_db",
-                    "type_label": "Novo na Planilha",
-                    "db_price": None,
-                    "sheet_price": item.get("sheet_price"),
-                    "resolution": "admin_central" if in_master else "hybrid_code",
-                    "resolution_badge": "⚙️ Resolve pelo Admin" if in_master else "⚙️ Admin + 💻 Código (fotos/ficha)",
-                    "action_hint": (
-                        "Já cadastrado na Central de Produtos. Ative o canal correspondente em /admin/central-produtos e sincronize."
-                        if in_master
-                        else "Modelo inédito no App. Cadastre na Central de Produtos; se precisar de fotos de estúdio/cutout, adicione via código."
-                    ),
-                    "action_url": "/admin/central-produtos",
-                })
-            elif st == "not_in_sheet":
-                alerts.append({
-                    "channel": channel_key,
-                    "channel_label": channel_label,
-                    "model": model_name,
-                    "type": "not_in_sheet",
-                    "type_label": "Ausente na Planilha",
-                    "db_price": item.get("db_price"),
-                    "sheet_price": None,
-                    "resolution": "admin_or_sheet",
-                    "resolution_badge": "⚠️ Admin ou Planilha",
-                    "action_hint": "Produto no App sem linha correspondente na aba da planilha. Oculte no Admin ou adicione na planilha.",
-                    "action_url": "/admin/outlet" if channel_key == "outlet" else "/admin/atacado",
-                })
+                if st == "price_diff":
+                    alerts.append({
+                        "channel": channel_key,
+                        "channel_label": channel_label,
+                        "model": model_name,
+                        "type": "price_diff",
+                        "type_label": "Preço Divergente",
+                        "db_price": item.get("db_price"),
+                        "sheet_price": item.get("sheet_price"),
+                        "db_p12": item.get("db_p12"),
+                        "sheet_p12": item.get("sheet_p12"),
+                        "resolution": "admin_sync",
+                        "resolution_badge": "✅ Resolve pelo Admin (1 clique)",
+                        "action_hint": "Preço na planilha difere do banco. Clique em 'Sincronizar Preços Agora' para atualizar.",
+                        "action_url": None,
+                    })
+                elif st == "missing_in_db":
+                    alerts.append({
+                        "channel": channel_key,
+                        "channel_label": channel_label,
+                        "model": model_name,
+                        "type": "missing_in_db",
+                        "type_label": "Novo na Planilha",
+                        "db_price": None,
+                        "sheet_price": item.get("sheet_price"),
+                        "resolution": "admin_central" if in_master else "hybrid_code",
+                        "resolution_badge": "⚙️ Resolve pelo Admin" if in_master else "⚙️ Admin + 💻 Código (fotos/ficha)",
+                        "action_hint": (
+                            "Já cadastrado na Central de Produtos. Ative o canal correspondente em /admin/central-produtos e sincronize."
+                            if in_master
+                            else "Modelo inédito no App. Cadastre na Central de Produtos; se precisar de fotos de estúdio/cutout, adicione via código."
+                        ),
+                        "action_url": "/admin/central-produtos",
+                    })
+                elif st == "not_in_sheet":
+                    alerts.append({
+                        "channel": channel_key,
+                        "channel_label": channel_label,
+                        "model": model_name,
+                        "type": "not_in_sheet",
+                        "type_label": "Ausente na Planilha",
+                        "db_price": item.get("db_price"),
+                        "sheet_price": None,
+                        "resolution": "admin_or_sheet",
+                        "resolution_badge": "⚠️ Admin ou Planilha",
+                        "action_hint": "Produto no App sem linha correspondente na aba da planilha. Oculte no Admin ou adicione na planilha.",
+                        "action_url": "/admin/outlet" if channel_key == "outlet" else "/admin/atacado",
+                    })
 
-    counts = {
-        "price_diff": sum(1 for a in alerts if a["type"] == "price_diff"),
-        "missing_in_db": sum(1 for a in alerts if a["type"] == "missing_in_db"),
-        "not_in_sheet": sum(1 for a in alerts if a["type"] == "not_in_sheet"),
-    }
-    payload = {
-        "ok": True,
-        "has_alerts": len(alerts) > 0,
-        "total_alerts": len(alerts),
-        "counts": counts,
-        "audited_at": report.get("audited_at"),
-        "sheet_url": report.get("sheet_url"),
-        "alerts": alerts,
-        "cached": False,
-    }
-    _ALERT_CACHE["ts"] = now_ts
-    _ALERT_CACHE["data"] = payload
-    return payload
+        counts = {
+            "price_diff": sum(1 for a in alerts if a["type"] == "price_diff"),
+            "missing_in_db": sum(1 for a in alerts if a["type"] == "missing_in_db"),
+            "not_in_sheet": sum(1 for a in alerts if a["type"] == "not_in_sheet"),
+        }
+        base_payload = {
+            "ok": True,
+            "has_alerts": len(alerts) > 0,
+            "total_alerts": len(alerts),
+            "counts": counts,
+            "audited_at": report.get("audited_at"),
+            "sheet_url": report.get("sheet_url"),
+            "alerts": alerts,
+            "cached": False,
+        }
+        _ALERT_CACHE["ts"] = now_ts
+        _ALERT_CACHE["data"] = base_payload
+
+    if channel in ("outlet", "atacado"):
+        filtered = [a for a in (base_payload.get("alerts") or []) if a.get("channel") == channel]
+        return {
+            **base_payload,
+            "channel": channel,
+            "has_alerts": len(filtered) > 0,
+            "total_alerts": len(filtered),
+            "counts": {
+                "price_diff": sum(1 for a in filtered if a["type"] == "price_diff"),
+                "missing_in_db": sum(1 for a in filtered if a["type"] == "missing_in_db"),
+                "not_in_sheet": sum(1 for a in filtered if a["type"] == "not_in_sheet"),
+            },
+            "alerts": filtered,
+        }
+    return {**base_payload, "channel": "all"}
 
 
 def _is_authorized_automation() -> bool:
@@ -157,7 +176,10 @@ def api_pricing_sheet_alert_summary():
         return jsonify({"ok": False, "error": "Recurso em Beta Restrito: permissão exclusiva @jam / @fauzer (ou testador delegado)."}), 403
     try:
         force = request.args.get("force", "").lower() in ("1", "true", "yes")
-        return jsonify(_build_alert_summary(force=force))
+        channel = (request.args.get("channel") or "all").strip().lower()
+        if channel not in ("all", "outlet", "atacado"):
+            channel = "all"
+        return jsonify(_build_alert_summary(force=force, channel=channel))
     except Exception as e:
         logger.exception("Erro ao gerar resumo de alerta da planilha: %s", e)
         return jsonify({"ok": False, "error": str(e)}), 500
