@@ -15,7 +15,8 @@
 {% set can_product_hub = me and user_has_permission(me, 'product_hub') %}
 {% set can_prospector = me and user_has_permission(me, 'prospector') %}
 {% set can_radar = me and user_has_permission(me, 'radar') %}
-{% set has_comercial = can_sales or can_custom_catalogs or can_outlet or can_atacado or can_showroom or can_product_hub or can_prospector or can_radar %}
+{% set can_workshop_schedule = me and user_has_permission(me, 'workshop_schedule') %}
+{% set has_comercial = can_sales or can_custom_catalogs or can_outlet or can_atacado or can_showroom or can_product_hub or can_prospector or can_radar or can_workshop_schedule %}
 
 {% set can_stock = me and user_has_permission(me, 'stock') %}
 {% set can_freight = me and user_has_permission(me, 'freight') %}
@@ -152,6 +153,15 @@
           <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/>
         </svg>
         <span>Vendas</span>
+      </a>
+      {% endif %}
+
+      {% if can_workshop_schedule %}
+      <a href="{{ url_for('workshop_schedule.agenda_montagens_page') }}" class="nav-item {{ 'active' if 'agenda-montagens' in request.path else '' }}" title="Agenda de Montagens, Revisões e Entregas">
+        <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+        </svg>
+        <span>Agenda Montagens</span>
       </a>
       {% endif %}
 

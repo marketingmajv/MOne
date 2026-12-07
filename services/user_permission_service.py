@@ -116,6 +116,14 @@ ALL_PERMISSIONS = {
         "description": "Gestão de modelos e painel de vitrine Modo TV",
         "default_roles": ["admin", "support", "sales"],
     },
+    "workshop_schedule": {
+        "category": "comercial",
+        "label": "Agenda de Montagens (Beta)",
+        "icon": "🔧",
+        "description": "Agendamento e controle de montagens, revisões, entregas e cotas por funcionário (delegação exclusiva Jam/Fauzer)",
+        "default_roles": ["super_admin"],
+        "super_admin_only": True,
+    },
     "product_hub": {
         "category": "comercial",
         "label": "Central de Produtos Mestre",
