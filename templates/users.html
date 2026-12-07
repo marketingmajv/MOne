@@ -8,119 +8,283 @@
   {% endif %}
 {% endblock %}
 {% block content %}
-<div class="panel table-wrap">
-  <table>
-    <thead>
-      <tr>
-        <th>Nome</th>
-        <th>Usuário</th>
-        <th>WhatsApp</th>
-        <th>Perfil / Acesso</th>
-        <th>Status</th>
-        {% if me.role in ['admin', 'support'] %}
-          <th>Ações da Diretoria</th>
-        {% endif %}
-      </tr>
-    </thead>
-    <tbody>
-    {% for u in users %}
-      <tr>
-        <td><b>{{ u.name }}</b></td>
-        <td><small class="mono">{{ u.username }}</small></td>
-        <td>
-          {% if u.phone %}
-            <span class="mono" style="color:var(--accent, #00E599); font-weight:600; font-size:12.5px;">{{ u.phone }}</span>
-          {% else %}
-            <span style="color:var(--muted); font-size:11.5px;">Não informado</span>
-          {% endif %}
-        </td>
-        <td><span class="badge">{{ role_labels.get(u.role, u.role) }}</span></td>
-        <td>
-          {% if u.active %}
-            <span class="status available">Ativo</span>
-          {% else %}
-            <span class="status sold">Inativo</span>
-          {% endif %}
-        </td>
-        {% if me.role in ['admin', 'support'] %}
-          <td>
-            <div class="action-row-compact" style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-              <button class="btn small" onclick="openModal('editUser_{{ u.id }}')">Editar</button>
-              {% if me.role == 'admin' %}
-                <button type="button" class="btn small" style="background:rgba(56,189,248,0.15);border:1px solid #38bdf8;color:#38bdf8;" onclick="openModal('userPerms_{{ u.id }}')">🔐 Permissões</button>
-                {% if u.id != me.id %}
-                  <form method="post" action="{{ url_for('user.impersonate_user', uid=u.id) }}" style="display:inline;">
-                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                    <button type="submit" class="btn small" style="background:rgba(168,85,247,0.15);border:1px solid #a855f7;color:#c084fc;" title="Navegar no M-One como {{ u.name }}">👁️ Espelhar</button>
-                  </form>
-                {% endif %}
-              {% endif %}
-              <form method="post" action="{{ url_for('toggle_user', uid=u.id) }}" style="display:inline;">
-                <button class="btn small {{ 'warn-btn' if u.active else 'good-btn' }}">
-                  {{ 'Desativar' if u.active else 'Ativar' }}
-                </button>
-              </form>
-              <form method="post" action="{{ url_for('reset_user_password', uid=u.id) }}" style="display:inline;" onsubmit="return confirm('Resetar a senha deste usuário para MOne2026!?');">
-                <button class="btn small">Resetar Senha</button>
-              </form>
-              {% if u.id != me.id %}
-                <form method="post" action="{{ url_for('delete_user', uid=u.id) }}" style="display:inline;" onsubmit="return confirm('Tem certeza que deseja EXCLUIR permanentemente o usuário {{ u.name }}? Esta ação não pode ser desfeita.');">
-                  <button class="btn small danger-btn">Excluir</button>
-                </form>
-              {% endif %}
-            </div>
-          </td>
-        {% endif %}
-      </tr>
+<style>
+  .users-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 16px;
+    width: 100%;
+  }
+</style>
 
-      <!-- Edit User Modal for {{ u.name }} -->
-      {% if me.role == 'admin' %}
-      <div class="modal" id="editUser_{{ u.id }}">
-        <div class="modal-card">
-          <div class="modal-head">
-            <h3>Editar Usuário: {{ u.name }}</h3>
-            <button type="button" class="modal-close-btn" onclick="closeModal('editUser_{{ u.id }}')">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-            </button>
+{% macro render_user_card(u) %}
+  {% set parts = (u.name or u.username or 'U').strip().split() %}
+  {% set initials = (parts[0][0] ~ (parts[1][0] if parts|length > 1 else ''))|upper %}
+  <div
+    x-show="matchUser('{{ (u.name or '')|e }}', '{{ (u.username or '')|e }}', '{{ (u.phone or '')|e }}', '{{ u.role }}', {{ 'true' if u.active else 'false' }})"
+    class="panel"
+    style="padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; position: relative;"
+  >
+    <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;">
+      <div style="display: flex; align-items: center; gap: 12px; min-width: 0;">
+        <div style="width: 42px; height: 42px; border-radius: 999px; background: var(--panel2, #1e293b); border: 1px solid var(--line, #2a3244); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; color: #38bdf8; flex-shrink: 0;">
+          {{ initials }}
+        </div>
+        <div style="min-width: 0;">
+          <div style="font-weight: 700; font-size: 14.5px; color: var(--text, #f8fafc); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="{{ u.name }}">
+            {{ u.name }}
           </div>
-          <form method="post" action="{{ url_for('edit_user', uid=u.id) }}" class="form-grid">
-            <label>Nome completo
-              <input name="name" required value="{{ u.name }}" class="form-input">
-            </label>
-            <label>Usuário de acesso
-              <input name="username" required value="{{ u.username }}" class="form-input">
-            </label>
-            <label class="span-2">WhatsApp Comercial
-              <input name="phone" value="{{ u.phone or '' }}" placeholder="Ex.: 27999157162 ou (27) 99915-7162" class="form-input">
-              <small style="color:var(--muted); font-size:0.75rem;">Número utilizado nas abordagens do sistema de prospecção.</small>
-            </label>
-            <label class="span-2">Perfil de acesso
-              <select name="role" class="form-input">
-                <option value="sales" {% if u.role == 'sales' %}selected{% endif %}>Vendas (vendas, estoque, produtos)</option>
-                <option value="stock" {% if u.role == 'stock' %}selected{% endif %}>Estoque (estoque, produtos, importar chassis)</option>
-                <option value="finance" {% if u.role == 'finance' %}selected{% endif %}>Financeiro (vendas, pagamentos, estoque, produtos)</option>
-                <option value="support" {% if u.role == 'support' %}selected{% endif %}>Suporte Técnico (suporte e chamados)</option>
-                <option value="admin" {% if u.role == 'admin' %}selected{% endif %}>Diretoria / Admin (Acesso irrestrito a custos de importação e usuários)</option>
-              </select>
-            </label>
-            <label class="span-2">Nova Senha (deixe em branco para não alterar)
-              <input type="password" name="password" placeholder="Nova senha (opcional)" class="form-input">
-            </label>
-            <div class="form-actions span-2">
-              <button type="button" class="btn" onclick="closeModal('editUser_{{ u.id }}')">Cancelar</button>
-              <button class="btn primary">Salvar Alterações</button>
-            </div>
-          </form>
+          <div class="mono" style="font-size: 12px; color: var(--muted, #94a3b8);">
+            @{{ u.username }}
+          </div>
         </div>
       </div>
-      {% endif %}
+      <span class="badge" style="flex-shrink: 0;">{{ role_labels.get(u.role, u.role) }}</span>
+    </div>
 
-    {% else %}
-      <tr><td colspan="6" class="empty">Nenhum usuário cadastrado.</td></tr>
-    {% endfor %}
-    </tbody>
-  </table>
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border-radius: 8px; background: var(--panel2, #151c2c); border: 1px solid rgba(255,255,255,0.05);">
+      <div style="font-size: 12.5px;">
+        <span style="color: var(--muted, #94a3b8); margin-right: 4px;">WhatsApp:</span>
+        {% if u.phone %}
+          <span class="mono" style="color: var(--accent, #00E599); font-weight: 600;">{{ u.phone }}</span>
+        {% else %}
+          <span style="color: var(--muted, #94a3b8); font-size: 11.5px;">Não informado</span>
+        {% endif %}
+      </div>
+      {% if u.active %}
+        <span class="status available">Ativo</span>
+      {% else %}
+        <span class="status sold">Inativo</span>
+      {% endif %}
+    </div>
+
+    {% if me.role in ['admin', 'support'] %}
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 10px; border-top: 1px solid var(--line, #2a3244); position: relative;">
+        <div style="display: flex; gap: 8px; align-items: center;">
+          {% if me.role == 'admin' %}
+            <button type="button" class="btn small" style="background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.45);color:#38bdf8;" onclick="openModal('userPerms_{{ u.id }}')">
+              🔐 Permissões
+            </button>
+          {% endif %}
+          <button type="button" class="btn small" onclick="openModal('editUser_{{ u.id }}')">
+            ✎ Editar
+          </button>
+        </div>
+
+        <div style="position: relative;" @click.stop>
+          <button
+            type="button"
+            class="btn small"
+            @click="openMenuId = (openMenuId === {{ u.id }} ? null : {{ u.id }})"
+            aria-label="Mais ações para {{ u.name }}"
+            style="padding: 5px 10px; font-weight: 700;"
+          >
+            ⋮ Mais
+          </button>
+
+          <div
+            x-show="openMenuId === {{ u.id }}"
+            x-transition
+            style="position: absolute; right: 0; bottom: calc(100% + 6px); width: 205px; background: var(--panel, #111827); border: 1px solid var(--line, #334155); border-radius: 10px; box-shadow: 0 14px 32px rgba(0,0,0,0.6); padding: 6px; z-index: 60; display: flex; flex-direction: column; gap: 3px;"
+          >
+            {% if me.role == 'admin' and u.id != me.id %}
+              <form method="post" action="{{ url_for('user.impersonate_user', uid=u.id) }}" style="margin: 0;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn small" style="width: 100%; justify-content: flex-start; text-align: left; background: transparent; border: none; color: #c084fc;">
+                  👁️ Espelhar sessão
+                </button>
+              </form>
+            {% endif %}
+
+            <form method="post" action="{{ url_for('toggle_user', uid=u.id) }}" style="margin: 0;">
+              <button type="submit" class="btn small" style="width: 100%; justify-content: flex-start; text-align: left; background: transparent; border: none; color: {{ '#fbbf24' if u.active else '#34d399' }};">
+                {{ '⏸ Desativar usuário' if u.active else '▶ Ativar usuário' }}
+              </button>
+            </form>
+
+            <form method="post" action="{{ url_for('reset_user_password', uid=u.id) }}" style="margin: 0;" onsubmit="return confirm('Resetar a senha deste usuário para MOne2026!?');">
+              <button type="submit" class="btn small" style="width: 100%; justify-content: flex-start; text-align: left; background: transparent; border: none; color: var(--text, #f8fafc);">
+                🔑 Resetar senha
+              </button>
+            </form>
+
+            {% if u.id != me.id %}
+              <div style="height: 1px; background: var(--line, #2a3244); margin: 3px 4px;"></div>
+              <form method="post" action="{{ url_for('delete_user', uid=u.id) }}" style="margin: 0;" onsubmit="return confirm('Tem certeza que deseja EXCLUIR permanentemente o usuário {{ u.name }}? Esta ação não pode ser desfeita.');">
+                <button type="submit" class="btn small" style="width: 100%; justify-content: flex-start; text-align: left; background: transparent; border: none; color: #f87171;">
+                  🗑 Excluir usuário
+                </button>
+              </form>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+{% endmacro %}
+
+<div
+  x-data="{
+    search: '',
+    roleFilter: '',
+    statusFilter: '',
+    openMenuId: null,
+    collapsed: {},
+    toggleCat(cat) {
+      this.collapsed[cat] = !this.collapsed[cat];
+    },
+    matchUser(name, username, phone, role, active) {
+      const q = this.search.trim().toLowerCase();
+      if (q) {
+        const hay = `${name} ${username} ${phone}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      if (this.roleFilter && role !== this.roleFilter) return false;
+      if (this.statusFilter === 'active' && !active) return false;
+      if (this.statusFilter === 'inactive' && active) return false;
+      return true;
+    }
+  }"
+  @click.window="openMenuId = null"
+  style="display: flex; flex-direction: column; gap: 20px;"
+>
+  <!-- Toolbar de Busca e Filtros -->
+  <div class="panel" style="padding: 14px 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;">
+    <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; flex: 1; min-width: 240px;">
+      <input
+        type="text"
+        x-model="search"
+        placeholder="🔍 Buscar nome, @usuário ou WhatsApp..."
+        class="form-input"
+        style="max-width: 280px; flex: 1; min-width: 200px;"
+      >
+      <select x-model="roleFilter" class="form-input" style="max-width: 170px;">
+        <option value="">Todos os perfis</option>
+        <option value="admin">Diretoria / Admin</option>
+        <option value="sales">Vendas</option>
+        <option value="stock">Estoque</option>
+        <option value="finance">Financeiro</option>
+        <option value="support">Suporte Técnico</option>
+      </select>
+      <select x-model="statusFilter" class="form-input" style="max-width: 145px;">
+        <option value="">Todos os status</option>
+        <option value="active">Somente Ativos</option>
+        <option value="inactive">Somente Inativos</option>
+      </select>
+    </div>
+    <span style="font-size: 12.5px; color: var(--muted, #94a3b8); font-weight: 600;">
+      {{ users|length }} colaborador(es)
+    </span>
+  </div>
+
+  <!-- Seções Agrupadas por Categoria -->
+  {% set categories = [
+    ('admin', '🛡️', 'Diretoria & Administração', '#c084fc'),
+    ('sales', '💼', 'Comercial & Vendas', '#38bdf8'),
+    ('stock', '📦', 'Estoque & Logística', '#34d399'),
+    ('finance', '💰', 'Financeiro & Fiscal', '#fbbf24'),
+    ('support', '🎧', 'Suporte Técnico', '#94a3b8')
+  ] %}
+
+  {% for cat_role, cat_icon, cat_title, cat_color in categories %}
+    {% set cat_users = users | selectattr('role', 'equalto', cat_role) | list %}
+    {% if cat_users %}
+      <section
+        x-show="!roleFilter || roleFilter === '{{ cat_role }}'"
+        style="display: flex; flex-direction: column; gap: 12px;"
+      >
+        <button
+          type="button"
+          @click="toggleCat('{{ cat_role }}')"
+          style="display: flex; align-items: center; justify-content: space-between; width: 100%; background: transparent; border: none; border-bottom: 1px solid var(--line, #2a3244); padding: 6px 2px 10px; cursor: pointer; text-align: left;"
+        >
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <span style="font-size: 16px;">{{ cat_icon }}</span>
+            <span style="font-size: 15px; font-weight: 800; color: var(--text, #f8fafc);">{{ cat_title }}</span>
+            <span style="font-size: 11.5px; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: rgba(255,255,255,0.06); color: {{ cat_color }}; border: 1px solid rgba(255,255,255,0.1);">
+              {{ cat_users|length }}
+            </span>
+          </div>
+          <span style="font-size: 12px; color: var(--muted, #94a3b8); font-weight: 600;" x-text="collapsed['{{ cat_role }}'] ? '▸ Expandir' : '▾ Recolher'"></span>
+        </button>
+
+        <div x-show="!collapsed['{{ cat_role }}']">
+          <div class="users-cards-grid">
+            {% for u in cat_users %}
+              {{ render_user_card(u) }}
+            {% endfor %}
+          </div>
+        </div>
+      </section>
+    {% endif %}
+  {% endfor %}
+
+  <!-- Outros perfis não mapeados (fallback seguro) -->
+  {% set known_roles = ['admin', 'sales', 'stock', 'finance', 'support'] %}
+  {% set other_users = [] %}
+  {% for u in users %}
+    {% if u.role not in known_roles %}
+      {% set _ = other_users.append(u) %}
+    {% endif %}
+  {% endfor %}
+  {% if other_users %}
+    <section style="display: flex; flex-direction: column; gap: 12px;">
+      <div style="display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--line, #2a3244); padding: 6px 2px 10px;">
+        <span style="font-size: 15px; font-weight: 800; color: var(--text, #f8fafc);">👤 Outros Perfis</span>
+        <span style="font-size: 11.5px; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: rgba(255,255,255,0.06); color: var(--muted, #94a3b8);">{{ other_users|length }}</span>
+      </div>
+      <div class="users-cards-grid">
+        {% for u in other_users %}
+          {{ render_user_card(u) }}
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
 </div>
+
+<!-- Edit User Modals -->
+{% if me.role == 'admin' %}
+  {% for u in users %}
+    <div class="modal" id="editUser_{{ u.id }}">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h3>Editar Usuário: {{ u.name }}</h3>
+          <button type="button" class="modal-close-btn" onclick="closeModal('editUser_{{ u.id }}')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+        <form method="post" action="{{ url_for('edit_user', uid=u.id) }}" class="form-grid">
+          <label>Nome completo
+            <input name="name" required value="{{ u.name }}" class="form-input">
+          </label>
+          <label>Usuário de acesso
+            <input name="username" required value="{{ u.username }}" class="form-input">
+          </label>
+          <label class="span-2">WhatsApp Comercial
+            <input name="phone" value="{{ u.phone or '' }}" placeholder="Ex.: 27999157162 ou (27) 99915-7162" class="form-input">
+            <small style="color:var(--muted); font-size:0.75rem;">Número utilizado nas abordagens do sistema de prospecção.</small>
+          </label>
+          <label class="span-2">Perfil de acesso
+            <select name="role" class="form-input">
+              <option value="sales" {% if u.role == 'sales' %}selected{% endif %}>Vendas (vendas, estoque, produtos)</option>
+              <option value="stock" {% if u.role == 'stock' %}selected{% endif %}>Estoque (estoque, produtos, importar chassis)</option>
+              <option value="finance" {% if u.role == 'finance' %}selected{% endif %}>Financeiro (vendas, pagamentos, estoque, produtos)</option>
+              <option value="support" {% if u.role == 'support' %}selected{% endif %}>Suporte Técnico (suporte e chamados)</option>
+              <option value="admin" {% if u.role == 'admin' %}selected{% endif %}>Diretoria / Admin (Acesso irrestrito a custos de importação e usuários)</option>
+            </select>
+          </label>
+          <label class="span-2">Nova Senha (deixe em branco para não alterar)
+            <input type="password" name="password" placeholder="Nova senha (opcional)" class="form-input">
+          </label>
+          <div class="form-actions span-2">
+            <button type="button" class="btn" onclick="closeModal('editUser_{{ u.id }}')">Cancelar</button>
+            <button class="btn primary">Salvar Alterações</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  {% endfor %}
+{% endif %}
 
 <!-- New User Modal -->
 <div class="modal" id="newUser">
