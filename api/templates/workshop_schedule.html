@@ -6,7 +6,8 @@
   x-data="workshopScheduleApp($el)"
   x-init="init()"
   data-is-manager="{{ 'true' if is_manager else 'false' }}"
-  class="ws-root"
+  data-workshop-level="{{ workshop_level }}"
+  data-tv-token="{{ tv_token }}"
   style="display: flex; flex-direction: column; gap: 18px;"
 >
   <!-- Toast -->
@@ -28,6 +29,9 @@
         <span style="font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: rgba(168,85,247,0.18); color: #c084fc; border: 1px solid rgba(168,85,247,0.4);">
           🧪 Beta Restrito
         </span>
+        <span x-show="workshopLevel === 'viewer'" style="font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: rgba(148,163,184,0.16); color: #cbd5e1;">
+          👁️ Somente Consulta
+        </span>
         {% if is_super_admin %}
         <a href="{{ url_for('users') }}" style="font-size: 12px; color: #60a5fa; text-decoration: none; font-weight: 600;">
           👥 Delegar testador
@@ -35,7 +39,7 @@
         {% endif %}
       </div>
       <p style="margin: 4px 0 0; font-size: 13px; color: var(--muted, #94a3b8);">
-        Planejamento semanal da oficina, controle de entregas por vendedor e metas configuráveis por funcionário.
+        Controle diário e semanal da oficina, chassi/pedido obrigatórios e níveis de acesso dedicados.
       </p>
     </div>
 
@@ -43,32 +47,36 @@
       <button type="button" class="btn" @click="goToWeek(week.prev_week)">◀ Semana</button>
       <button type="button" class="btn" @click="goToWeek('')" x-text="'📅 ' + (week.label || 'Semana Atual')"></button>
       <button type="button" class="btn" @click="goToWeek(week.next_week)">Semana ▶</button>
+      {% if workshop_level != 'viewer' %}
       <button type="button" class="btn primary" @click="openNewScheduleModal()">+ Novo Agendamento</button>
+      {% endif %}
     </div>
   </div>
 
-  <!-- KPIs -->
-  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px;">
+  <!-- KPIs Diário & Semanal -->
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 12px;">
     <div class="panel" style="padding: 14px 16px;">
-      <div style="font-size: 12px; color: var(--muted, #94a3b8); font-weight: 600;">Montagens na Semana</div>
+      <div style="font-size: 12px; color: var(--muted, #94a3b8); font-weight: 600;">Montagens Hoje (Meta Dia)</div>
       <div style="font-size: 24px; font-weight: 800; color: var(--text, #f8fafc); margin-top: 4px;">
-        <span x-text="kpis.assemblies_week"></span>
-        <span style="font-size: 14px; font-weight: 600; color: var(--muted, #94a3b8);" x-text="'/ ' + kpis.assemblies_quota"></span>
+        <span x-text="kpis.assemblies_today"></span>
+        <span style="font-size: 14px; font-weight: 600; color: var(--muted, #94a3b8);" x-text="'/ ' + kpis.daily_assemblies_quota"></span>
       </div>
-      <div style="margin-top: 8px; height: 6px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden;">
-        <div :style="`width:${quotaPercent(kpis.assemblies_week, kpis.assemblies_quota)}%; background:${quotaColor(kpis.assemblies_week, kpis.assemblies_quota)}; height:100%;`"></div>
+      <div style="margin-top: 6px; height: 5px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden;">
+        <div :style="`width:${quotaPercent(kpis.assemblies_today, kpis.daily_assemblies_quota)}%; background:${quotaColor(kpis.assemblies_today, kpis.daily_assemblies_quota)}; height:100%;`"></div>
       </div>
+      <div style="font-size: 11px; color: var(--muted, #94a3b8); margin-top: 5px;" x-text="'Semana: ' + kpis.assemblies_week + ' / ' + kpis.assemblies_quota"></div>
     </div>
 
     <div class="panel" style="padding: 14px 16px;">
-      <div style="font-size: 12px; color: var(--muted, #94a3b8); font-weight: 600;">Revisões na Semana</div>
+      <div style="font-size: 12px; color: var(--muted, #94a3b8); font-weight: 600;">Revisões Hoje (Meta Dia)</div>
       <div style="font-size: 24px; font-weight: 800; color: var(--text, #f8fafc); margin-top: 4px;">
-        <span x-text="kpis.revisions_week"></span>
-        <span style="font-size: 14px; font-weight: 600; color: var(--muted, #94a3b8);" x-text="'/ ' + kpis.revisions_quota"></span>
+        <span x-text="kpis.revisions_today"></span>
+        <span style="font-size: 14px; font-weight: 600; color: var(--muted, #94a3b8);" x-text="'/ ' + kpis.daily_revisions_quota"></span>
       </div>
-      <div style="margin-top: 8px; height: 6px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden;">
-        <div :style="`width:${quotaPercent(kpis.revisions_week, kpis.revisions_quota)}%; background:${quotaColor(kpis.revisions_week, kpis.revisions_quota)}; height:100%;`"></div>
+      <div style="margin-top: 6px; height: 5px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden;">
+        <div :style="`width:${quotaPercent(kpis.revisions_today, kpis.daily_revisions_quota)}%; background:${quotaColor(kpis.revisions_today, kpis.daily_revisions_quota)}; height:100%;`"></div>
       </div>
+      <div style="font-size: 11px; color: var(--muted, #94a3b8); margin-top: 5px;" x-text="'Semana: ' + kpis.revisions_week + ' / ' + kpis.revisions_quota"></div>
     </div>
 
     <div class="panel" style="padding: 14px 16px;">
@@ -90,14 +98,14 @@
     <button type="button" class="btn" :class="{ 'primary': activeTab === 'calendar' }" @click="activeTab = 'calendar'">🗓️ Agenda da Oficina (Seg–Sáb)</button>
     <button type="button" class="btn" :class="{ 'primary': activeTab === 'sellers' }" @click="activeTab = 'sellers'">👥 Painel por Vendedor</button>
     <template x-if="isManager">
-      <button type="button" class="btn" :class="{ 'primary': activeTab === 'employees' }" @click="activeTab = 'employees'">⚙️ Equipe &amp; Cotas</button>
+      <button type="button" class="btn" :class="{ 'primary': activeTab === 'employees' }" @click="activeTab = 'employees'">⚙️ Equipe, Cotas &amp; Acessos</button>
     </template>
   </div>
 
   <!-- ABA 1: LISTA DE ENTREGAS -->
   <div x-show="activeTab === 'list'" class="panel" style="padding: 18px;">
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 14px;">
-      <input type="text" class="form-input" placeholder="Buscar cliente, modelo, pedido..." x-model="filters.search" @input.debounce.300ms="loadDashboard()">
+      <input type="text" class="form-input" placeholder="Buscar cliente, modelo, pedido, chassi..." x-model="filters.search" @input.debounce.300ms="loadDashboard()">
       <select class="form-input" x-model="filters.service_type" @change="loadDashboard()">
         <option value="">Todos os serviços</option>
         <option value="montagem">Montagem</option>
@@ -127,7 +135,7 @@
           <tr style="border-bottom: 1px solid var(--line, #2a3244); text-align: left; color: var(--muted, #94a3b8);">
             <th style="padding: 10px 8px;">Serviço</th>
             <th style="padding: 10px 8px;">Cliente / Pedido</th>
-            <th style="padding: 10px 8px;">Veículo</th>
+            <th style="padding: 10px 8px;">Veículo / Chassi</th>
             <th style="padding: 10px 8px;">Vendedor</th>
             <th style="padding: 10px 8px;">Funcionário</th>
             <th style="padding: 10px 8px;">Montagem</th>
@@ -138,22 +146,18 @@
         </thead>
         <tbody>
           <template x-if="!loading && items.length === 0">
-            <tr>
-              <td colspan="9" style="padding: 28px; text-align: center; color: var(--muted, #94a3b8);">
-                Nenhum agendamento encontrado para esta semana/filtro.
-              </td>
-            </tr>
+            <tr><td colspan="9" style="padding: 28px; text-align: center; color: var(--muted, #94a3b8);">Nenhum agendamento encontrado.</td></tr>
           </template>
           <template x-for="item in items" :key="item.id">
             <tr style="border-bottom: 1px solid rgba(255,255,255,0.06);">
               <td style="padding: 10px 8px; font-weight: 600; color: var(--text, #f8fafc);" x-text="serviceLabel(item.service_type)"></td>
               <td style="padding: 10px 8px;">
                 <div style="font-weight: 600; color: var(--text, #f8fafc);" x-text="item.customer_name"></div>
-                <div style="font-size: 11.5px; color: var(--muted, #94a3b8);" x-text="(item.order_number ? 'Ped: ' + item.order_number + ' ' : '') + (item.customer_phone || '')"></div>
+                <div style="font-size: 11.5px; color: var(--muted, #94a3b8);" x-text="'Ped: ' + (item.order_number || '—') + (item.customer_phone ? ' • ' + item.customer_phone : '')"></div>
               </td>
               <td style="padding: 10px 8px;">
                 <div style="color: var(--text, #f8fafc); font-weight: 600;" x-text="item.vehicle_model"></div>
-                <div style="font-size: 11px; color: var(--muted, #94a3b8);" x-show="item.chassis" x-text="'Chassi: ' + item.chassis"></div>
+                <div style="font-size: 11px; color: #38bdf8;" class="mono" x-text="'Chassi: ' + (item.chassis || '—')"></div>
               </td>
               <td style="padding: 10px 8px; color: var(--text, #f8fafc);" x-text="item.seller_name"></td>
               <td style="padding: 10px 8px; color: var(--text, #f8fafc);" x-text="item.employee_name"></td>
@@ -165,7 +169,7 @@
               <td style="padding: 10px 8px; text-align: right; white-space: nowrap;">
                 <template x-if="item.can_edit">
                   <div style="display: inline-flex; gap: 6px;">
-                    <button type="button" class="btn" style="padding: 4px 8px; font-size: 12px;" x-show="item.status === 'agendada'" @click="quickUpdateStatus(item, 'em_montagem')" title="Iniciar montagem">▶</button>
+                    <button type="button" class="btn" style="padding: 4px 8px; font-size: 12px;" x-show="item.status === 'agendada'" @click="quickUpdateStatus(item, 'em_montagem')" title="Iniciar">▶</button>
                     <button type="button" class="btn" style="padding: 4px 8px; font-size: 12px;" x-show="item.status !== 'concluida'" @click="quickUpdateStatus(item, 'concluida')" title="Concluir">✓</button>
                     <button type="button" class="btn" style="padding: 4px 8px; font-size: 12px;" @click="openEditScheduleModal(item)" title="Editar">✎</button>
                     <button type="button" class="btn" style="padding: 4px 8px; font-size: 12px; color: #f87171;" @click="deleteScheduleItem(item)" title="Excluir">🗑</button>
@@ -181,26 +185,24 @@
 
   <!-- ABA 2: AGENDA SEMANAL DA OFICINA -->
   <div x-show="activeTab === 'calendar'" style="display: flex; flex-direction: column; gap: 14px;">
-    <!-- Barras de Cota por Funcionário -->
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px;">
       <template x-for="emp in employeeLoad" :key="emp.id">
         <div class="panel" style="padding: 14px 16px;">
           <div style="display: flex; justify-content: space-between; align-items: center;">
             <strong style="color: var(--text, #f8fafc);" x-text="emp.name"></strong>
-            <span style="font-size: 11.5px; color: var(--muted, #94a3b8);" x-text="emp.role_label"></span>
+            <span style="font-size: 11px; color: var(--muted, #94a3b8);" x-text="emp.quota_period === 'daily' ? 'Meta Por Dia' : 'Meta Semanal'"></span>
           </div>
           <div style="margin-top: 8px; font-size: 12.5px; color: var(--text, #f8fafc); display: flex; justify-content: space-between;">
-            <span>Montagens: <strong x-text="emp.assemblies_count + ' / ' + emp.weekly_assembly_quota"></strong></span>
-            <span>Revisões: <strong x-text="emp.revisions_count + ' / ' + emp.weekly_revision_quota"></strong></span>
+            <span>Hoje: <strong x-text="emp.today_assemblies + ' / ' + emp.effective_daily_assembly + 'M'"></strong></span>
+            <span>Semana: <strong x-text="emp.assemblies_count + ' / ' + emp.effective_weekly_assembly + 'M'"></strong></span>
           </div>
           <div style="margin-top: 6px; height: 6px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden;">
-            <div :style="`width:${quotaPercent(emp.assemblies_count, emp.weekly_assembly_quota)}%; background:${quotaColor(emp.assemblies_count, emp.weekly_assembly_quota)}; height:100%;`"></div>
+            <div :style="`width:${quotaPercent(emp.today_assemblies, emp.effective_daily_assembly)}%; background:${quotaColor(emp.today_assemblies, emp.effective_daily_assembly)}; height:100%;`"></div>
           </div>
         </div>
       </template>
     </div>
 
-    <!-- Grade Seg-Sáb -->
     <div class="panel" style="padding: 16px; overflow-x: auto;">
       <table style="width: 100%; border-collapse: collapse; min-width: 860px;">
         <thead>
@@ -209,7 +211,7 @@
             <template x-for="d in week.days" :key="d.date">
               <th style="padding: 10px; text-align: left; color: var(--text, #f8fafc);">
                 <div x-text="d.label + ' (' + d.short + ')'"></div>
-                <div style="font-size: 10.5px; color: #fbbf24;" x-show="d.is_maintenance_day">🔧 Dia de Manutenção</div>
+                <div style="font-size: 10.5px; color: #fbbf24;" x-show="d.is_maintenance_day">🔧 Manutenção</div>
               </th>
             </template>
           </tr>
@@ -222,11 +224,9 @@
                 <td style="padding: 8px; border-left: 1px solid rgba(255,255,255,0.04);">
                   <div style="display: flex; flex-direction: column; gap: 6px;">
                     <template x-for="card in itemsForDayAndEmployee(d.date, emp.id)" :key="card.id">
-                      <div
-                        @click="openEditScheduleModal(card)"
-                        style="padding: 7px 9px; border-radius: 8px; background: var(--panel2, #1a2234); border: 1px solid var(--line, #2a3244); cursor: pointer; font-size: 12px;"
-                      >
+                      <div @click="openEditScheduleModal(card)" style="padding: 7px 9px; border-radius: 8px; background: var(--panel2, #1a2234); border: 1px solid var(--line, #2a3244); cursor: pointer; font-size: 12px;">
                         <div style="font-weight: 700; color: var(--text, #f8fafc);" x-text="card.vehicle_model"></div>
+                        <div style="color: #38bdf8; font-size: 10.5px;" class="mono" x-text="card.chassis"></div>
                         <div style="color: var(--muted, #94a3b8); font-size: 11px;" x-text="card.customer_name + ' • ' + card.seller_name"></div>
                         <div style="margin-top: 4px; display: flex; justify-content: space-between; align-items: center;">
                           <span style="font-size: 10.5px; padding: 1px 6px; border-radius: 999px;" :style="statusBadgeClass(card.effective_status)" x-text="statusLabel(card.effective_status)"></span>
@@ -234,27 +234,14 @@
                         </div>
                       </div>
                     </template>
+                    {% if workshop_level != 'viewer' %}
                     <button type="button" class="btn" style="padding: 3px 6px; font-size: 11px; opacity: 0.7;" @click="openNewScheduleModal(d.date, emp.id)">+ Agendar</button>
+                    {% endif %}
                   </div>
                 </td>
               </template>
             </tr>
           </template>
-          <tr style="vertical-align: top;">
-            <td style="padding: 10px; font-weight: 700; color: var(--muted, #94a3b8);">A definir</td>
-            <template x-for="d in week.days" :key="'un-' + d.date">
-              <td style="padding: 8px; border-left: 1px solid rgba(255,255,255,0.04);">
-                <div style="display: flex; flex-direction: column; gap: 6px;">
-                  <template x-for="card in itemsForDayAndEmployee(d.date, null)" :key="card.id">
-                    <div @click="openEditScheduleModal(card)" style="padding: 7px 9px; border-radius: 8px; background: var(--panel2, #1a2234); border: 1px dashed var(--line, #2a3244); cursor: pointer; font-size: 12px;">
-                      <div style="font-weight: 700; color: var(--text, #f8fafc);" x-text="card.vehicle_model"></div>
-                      <div style="color: var(--muted, #94a3b8); font-size: 11px;" x-text="card.customer_name + ' • ' + card.seller_name"></div>
-                    </div>
-                  </template>
-                </div>
-              </td>
-            </template>
-          </tr>
         </tbody>
       </table>
     </div>
@@ -268,7 +255,7 @@
         <thead>
           <tr style="border-bottom: 1px solid var(--line, #2a3244); text-align: left; color: var(--muted, #94a3b8);">
             <th style="padding: 10px 8px;">Vendedor</th>
-            <th style="padding: 10px 8px;">Total na Semana</th>
+            <th style="padding: 10px 8px;">Total</th>
             <th style="padding: 10px 8px;">Agendadas</th>
             <th style="padding: 10px 8px;">Em Montagem</th>
             <th style="padding: 10px 8px;">Concluídas</th>
@@ -294,204 +281,105 @@
     </div>
   </div>
 
-  <!-- ABA 4: EQUIPE & COTAS (GERÊNCIA) -->
+  <!-- ABA 4: EQUIPE, COTAS & ACESSOS (GERÊNCIA) -->
   <template x-if="isManager">
-    <div x-show="activeTab === 'employees'" class="panel" style="padding: 18px;">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px;">
-        <div>
-          <h3 style="margin: 0; font-size: 16px; color: var(--text, #f8fafc);">Cadastro de Funcionários &amp; Cotas Semanais</h3>
-          <p style="margin: 4px 0 0; font-size: 12.5px; color: var(--muted, #94a3b8);">
-            Defina quantas montagens e revisões cada funcionário realiza por semana. A meta global da oficina é a soma dos ativos.
+    <div x-show="activeTab === 'employees'" style="display: flex; flex-direction: column; gap: 16px;">
+      <!-- Modo TV da Oficina -->
+      <div class="panel" style="padding: 16px 18px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;">
+        <div style="flex: 1; min-width: 240px;">
+          <h3 style="margin: 0; font-size: 15px; color: var(--text, #f8fafc);">📺 Painel Modo TV da Oficina (Mecânicos — Somente Consulta)</h3>
+          <p style="margin: 4px 0 6px; font-size: 12.5px; color: var(--muted, #94a3b8);">
+            Abra este link no tablet/TV da oficina para os mecânicos consultarem suas montagens sem precisar de login individual.
           </p>
+          <code style="font-size: 11.5px; color: #38bdf8; word-break: break-all;" x-text="tvUrl()"></code>
         </div>
-        <button type="button" class="btn primary" @click="openNewEmployeeModal()">+ Novo Funcionário</button>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <a :href="tvUrl()" target="_blank" class="btn">↗ Abrir Painel TV</a>
+          <button type="button" class="btn primary" @click="copyTvUrl()">📋 Copiar Link</button>
+          <button type="button" class="btn" @click="rotateTvToken()">🔄 Novo Token</button>
+        </div>
       </div>
 
-      <div style="overflow-x: auto;">
-        <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
-          <thead>
-            <tr style="border-bottom: 1px solid var(--line, #2a3244); text-align: left; color: var(--muted, #94a3b8);">
-              <th style="padding: 10px 8px;">Nome</th>
-              <th style="padding: 10px 8px;">Função</th>
-              <th style="padding: 10px 8px;">Cota Semanal de Montagens</th>
-              <th style="padding: 10px 8px;">Cota Semanal de Revisões</th>
-              <th style="padding: 10px 8px;">Status</th>
-              <th style="padding: 10px 8px; text-align: right;">Ações</th>
-            </tr>
-          </thead>
-          <tbody>
-            <template x-for="emp in employees" :key="emp.id">
-              <tr style="border-bottom: 1px solid rgba(255,255,255,0.06);">
-                <td style="padding: 10px 8px; font-weight: 700; color: var(--text, #f8fafc);" x-text="emp.name"></td>
-                <td style="padding: 10px 8px; color: var(--muted, #94a3b8);" x-text="emp.role_label"></td>
-                <td style="padding: 10px 8px; font-weight: 700; color: #34d399;" x-text="emp.weekly_assembly_quota + ' / semana'"></td>
-                <td style="padding: 10px 8px; font-weight: 700; color: #60a5fa;" x-text="emp.weekly_revision_quota + ' / semana'"></td>
-                <td style="padding: 10px 8px;">
-                  <span style="padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700;" :style="emp.is_active ? statusBadgeClass('concluida') : statusBadgeClass('cancelada')" x-text="emp.is_active ? 'Ativo' : 'Inativo'"></span>
-                </td>
-                <td style="padding: 10px 8px; text-align: right;">
-                  <button type="button" class="btn" style="padding: 4px 10px; font-size: 12px;" @click="openEditEmployeeModal(emp)">Editar Cotas</button>
-                  <button type="button" class="btn" style="padding: 4px 10px; font-size: 12px;" @click="toggleEmployeeActive(emp)" x-text="emp.is_active ? 'Inativar' : 'Reativar'"></button>
-                </td>
+      <!-- Funcionários & Cotas -->
+      <div class="panel" style="padding: 18px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px;">
+          <div>
+            <h3 style="margin: 0; font-size: 16px; color: var(--text, #f8fafc);">Cadastro de Funcionários &amp; Cotas (Por Dia ou Por Semana)</h3>
+            <p style="margin: 4px 0 0; font-size: 12.5px; color: var(--muted, #94a3b8);">Escolha se a meta de cada funcionário é diária ou semanal.</p>
+          </div>
+          <button type="button" class="btn primary" @click="openNewEmployeeModal()">+ Novo Funcionário</button>
+        </div>
+
+        <div style="overflow-x: auto;">
+          <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
+            <thead>
+              <tr style="border-bottom: 1px solid var(--line, #2a3244); text-align: left; color: var(--muted, #94a3b8);">
+                <th style="padding: 10px 8px;">Nome</th>
+                <th style="padding: 10px 8px;">Modo da Meta</th>
+                <th style="padding: 10px 8px;">Montagens</th>
+                <th style="padding: 10px 8px;">Revisões</th>
+                <th style="padding: 10px 8px;">Status</th>
+                <th style="padding: 10px 8px; text-align: right;">Ações</th>
               </tr>
-            </template>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </template>
-
-  <!-- MODAL DE AGENDAMENTO (Teletransportado para body) -->
-  <template x-teleport="body">
-    <div class="modal" :class="{ 'show': showScheduleModal }">
-      <div class="modal-card" style="max-width: 620px; width: 95%;">
-        <div class="modal-head">
-          <div>
-            <h3 style="margin: 0; color: var(--text, #f8fafc);" x-text="editingScheduleId ? 'Editar Agendamento' : 'Novo Agendamento de Montagem / Entrega'"></h3>
-            <p style="margin: 4px 0 0; font-size: 12.5px; color: var(--muted, #94a3b8);">
-              Informe os dados do cliente, modelo e datas previstas para a oficina.
-            </p>
-          </div>
-          <button type="button" class="modal-close-btn" @click="closeScheduleModal()" aria-label="Fechar">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="18" y1="6" x2="6" y2="18"></line>
-              <line x1="6" y1="6" x2="18" y2="18"></line>
-            </svg>
-          </button>
-        </div>
-
-        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 14px;">
-          <div>
-            <label style="font-size: 12px; color: var(--muted, #94a3b8); display: block; margin-bottom: 4px;">Tipo de Serviço *</label>
-            <select class="form-input" x-model="scheduleForm.service_type">
-              <option value="montagem">Montagem</option>
-              <option value="revisao">Revisão</option>
-              <option value="manutencao">Manutenção</option>
-            </select>
-          </div>
-          <div>
-            <label style="font-size: 12px; color: var(--muted, #94a3b8); display: block; margin-bottom: 4px;">Nº Pedido (opcional)</label>
-            <input type="text" class="form-input" list="ws-orders-list" placeholder="Ex: 10452" x-model="scheduleForm.order_number" @change="applyOrderHint(scheduleForm.order_number)">
-          </div>
-
-          <div>
-            <label style="font-size: 12px; color: var(--muted, #94a3b8); display: block; margin-bottom: 4px;">Nome do Cliente *</label>
-            <input type="text" class="form-input" placeholder="Nome completo" x-model="scheduleForm.customer_name">
-          </div>
-          <div>
-            <label style="font-size: 12px; color: var(--muted, #94a3b8); display: block; margin-bottom: 4px;">Telefone / WhatsApp</label>
-            <input type="text" class="form-input" placeholder="(11) 99999-9999" x-model="scheduleForm.customer_phone">
-          </div>
-
-          <div>
-            <label style="font-size: 12px; color: var(--muted, #94a3b8); display: block; margin-bottom: 4px;">Modelo do Veículo *</label>
-            <input type="text" class="form-input" list="ws-models-list" placeholder="Ex: Max 12" x-model="scheduleForm.vehicle_model">
-          </div>
-          <div>
-            <label style="font-size: 12px; color: var(--muted, #94a3b8); display: block; margin-bottom: 4px;">Chassi (opcional)</label>
-            <input type="text" class="form-input" placeholder="Opcional" x-model="scheduleForm.chassis">
-          </div>
-
-          <div>
-            <label style="font-size: 12px; color: var(--muted, #94a3b8); display: block; margin-bottom: 4px;">Data Prevista Montagem *</label>
-            <input type="date" class="form-input" x-model="scheduleForm.scheduled_assembly_date">
-          </div>
-          <div>
-            <label style="font-size: 12px; color: var(--muted, #94a3b8); display: block; margin-bottom: 4px;">Data Prevista Entrega *</label>
-            <input type="date" class="form-input" x-model="scheduleForm.scheduled_delivery_date">
-          </div>
-
-          <div>
-            <label style="font-size: 12px; color: var(--muted, #94a3b8); display: block; margin-bottom: 4px;">Funcionário Responsável</label>
-            <select class="form-input" x-model="scheduleForm.employee_id">
-              <option value="">A definir</option>
-              <template x-for="emp in activeEmployees" :key="emp.id">
-                <option :value="emp.id" x-text="emp.name + ' (cota ' + emp.weekly_assembly_quota + 'M)'"></option>
+            </thead>
+            <tbody>
+              <template x-for="emp in employees" :key="emp.id">
+                <tr style="border-bottom: 1px solid rgba(255,255,255,0.06);">
+                  <td style="padding: 10px 8px; font-weight: 700; color: var(--text, #f8fafc);" x-text="emp.name + ' (' + emp.role_label + ')'"></td>
+                  <td style="padding: 10px 8px; color: #38bdf8; font-weight: 600;" x-text="emp.quota_period === 'daily' ? 'Por Dia' : 'Por Semana'"></td>
+                  <td style="padding: 10px 8px; font-weight: 700; color: #34d399;" x-text="emp.quota_period === 'daily' ? (emp.daily_assembly_quota + ' / dia (' + emp.effective_weekly_assembly + '/sem)') : (emp.weekly_assembly_quota + ' / sem')"></td>
+                  <td style="padding: 10px 8px; font-weight: 700; color: #60a5fa;" x-text="emp.quota_period === 'daily' ? (emp.daily_revision_quota + ' / dia (' + emp.effective_weekly_revision + '/sem)') : (emp.weekly_revision_quota + ' / sem')"></td>
+                  <td style="padding: 10px 8px;">
+                    <span style="padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700;" :style="emp.is_active ? statusBadgeClass('concluida') : statusBadgeClass('cancelada')" x-text="emp.is_active ? 'Ativo' : 'Inativo'"></span>
+                  </td>
+                  <td style="padding: 10px 8px; text-align: right;">
+                    <button type="button" class="btn" style="padding: 4px 10px; font-size: 12px;" @click="openEditEmployeeModal(emp)">Editar Cotas</button>
+                    <button type="button" class="btn" style="padding: 4px 10px; font-size: 12px;" @click="toggleEmployeeActive(emp)" x-text="emp.is_active ? 'Inativar' : 'Reativar'"></button>
+                  </td>
+                </tr>
               </template>
-            </select>
-          </div>
-          <div>
-            <label style="font-size: 12px; color: var(--muted, #94a3b8); display: block; margin-bottom: 4px;">Status</label>
-            <select class="form-input" x-model="scheduleForm.status" :disabled="!editingScheduleId">
-              <option value="agendada">Agendada</option>
-              <option value="em_montagem">Em montagem</option>
-              <option value="concluida">Concluída</option>
-              <option value="cancelada">Cancelada</option>
-            </select>
-          </div>
-
-          <div style="grid-column: span 2;">
-            <label style="font-size: 12px; color: var(--muted, #94a3b8); display: block; margin-bottom: 4px;">Observações</label>
-            <textarea class="form-input" rows="2" placeholder="Detalhes da montagem, acessórios ou entrega..." x-model="scheduleForm.notes"></textarea>
-          </div>
+            </tbody>
+          </table>
         </div>
+      </div>
 
-        <datalist id="ws-models-list">
-          <template x-for="m in hints.models" :key="m">
-            <option :value="m"></option>
-          </template>
-        </datalist>
-        <datalist id="ws-orders-list">
-          <template x-for="o in hints.recent_orders" :key="o.order_number">
-            <option :value="o.order_number" x-text="o.customer + ' - ' + o.vehicle_model"></option>
-          </template>
-        </datalist>
-
-        <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px;">
-          <button type="button" class="btn" @click="closeScheduleModal()">Cancelar</button>
-          <button type="button" class="btn primary" :disabled="saving" @click="saveSchedule()" x-text="saving ? 'Salvando...' : 'Salvar Agendamento'"></button>
+      <!-- Níveis de Acesso Específicos do Módulo -->
+      <div class="panel" style="padding: 18px;">
+        <h3 style="margin: 0 0 4px; font-size: 16px; color: var(--text, #f8fafc);">🔐 Níveis de Acesso Específicos da Oficina</h3>
+        <p style="margin: 0 0 12px; font-size: 12.5px; color: var(--muted, #94a3b8);">
+          Defina quem tem <strong>Acesso Total</strong> na oficina (ex.: Ricardo), quem é <strong>Vendedor</strong> ou <strong>Somente Consulta</strong>.
+        </p>
+        <div style="overflow-x: auto;">
+          <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
+            <thead>
+              <tr style="border-bottom: 1px solid var(--line, #2a3244); text-align: left; color: var(--muted, #94a3b8);">
+                <th style="padding: 8px;">Colaborador</th>
+                <th style="padding: 8px;">Cargo M-One</th>
+                <th style="padding: 8px;">Nível na Agenda de Montagens</th>
+              </tr>
+            </thead>
+            <tbody>
+              <template x-for="r in accessRules" :key="r.username">
+                <tr style="border-bottom: 1px solid rgba(255,255,255,0.06);">
+                  <td style="padding: 8px; font-weight: 700; color: var(--text, #f8fafc);" x-text="r.name + ' (@' + r.username + ')'"></td>
+                  <td style="padding: 8px; color: var(--muted, #94a3b8);" x-text="r.role"></td>
+                  <td style="padding: 8px;">
+                    <select class="form-input" style="max-width: 260px;" x-model="r.access_level" @change="updateAccessRule(r.username, r.access_level)">
+                      <option value="manager">Acesso Total Oficina</option>
+                      <option value="seller">Vendedor (Agenda Própria)</option>
+                      <option value="viewer">Somente Consulta</option>
+                    </select>
+                  </td>
+                </tr>
+              </template>
+            </tbody>
+          </table>
         </div>
       </div>
     </div>
   </template>
 
-  <!-- MODAL DE FUNCIONÁRIO & COTAS (Teletransportado para body) -->
-  <template x-teleport="body">
-    <div class="modal" :class="{ 'show': showEmployeeModal }">
-      <div class="modal-card" style="max-width: 460px; width: 95%;">
-        <div class="modal-head">
-          <div>
-            <h3 style="margin: 0; color: var(--text, #f8fafc);" x-text="editingEmployeeId ? 'Editar Funcionário e Cotas' : 'Novo Funcionário da Oficina'"></h3>
-            <p style="margin: 4px 0 0; font-size: 12.5px; color: var(--muted, #94a3b8);">
-              Defina a capacidade semanal de serviços para este funcionário.
-            </p>
-          </div>
-          <button type="button" class="modal-close-btn" @click="closeEmployeeModal()" aria-label="Fechar">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="18" y1="6" x2="6" y2="18"></line>
-              <line x1="6" y1="6" x2="18" y2="18"></line>
-            </svg>
-          </button>
-        </div>
-
-        <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 14px;">
-          <div>
-            <label style="font-size: 12px; color: var(--muted, #94a3b8); display: block; margin-bottom: 4px;">Nome do Funcionário *</label>
-            <input type="text" class="form-input" placeholder="Ex: Leandro" x-model="employeeForm.name">
-          </div>
-          <div>
-            <label style="font-size: 12px; color: var(--muted, #94a3b8); display: block; margin-bottom: 4px;">Cargo / Função</label>
-            <input type="text" class="form-input" placeholder="Ex: Mecânico" x-model="employeeForm.role_label">
-          </div>
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-            <div>
-              <label style="font-size: 12px; color: var(--muted, #94a3b8); display: block; margin-bottom: 4px;">Montagens / Semana</label>
-              <input type="number" min="0" class="form-input" x-model.number="employeeForm.weekly_assembly_quota">
-            </div>
-            <div>
-              <label style="font-size: 12px; color: var(--muted, #94a3b8); display: block; margin-bottom: 4px;">Revisões / Semana</label>
-              <input type="number" min="0" class="form-input" x-model.number="employeeForm.weekly_revision_quota">
-            </div>
-          </div>
-        </div>
-
-        <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px;">
-          <button type="button" class="btn" @click="closeEmployeeModal()">Cancelar</button>
-          <button type="button" class="btn primary" :disabled="saving" @click="saveEmployee()" x-text="saving ? 'Salvando...' : 'Salvar Funcionário'"></button>
-        </div>
-      </div>
-    </div>
-  </template>
+  {% include 'workshop_schedule_modals.html' %}
 </div>
 
 <script src="{{ url_for('static', filename='js/workshop-schedule.js') }}"></script>

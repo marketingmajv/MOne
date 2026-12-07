@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="refresh" content="60" />
+  <title>Oficina MAJ • Painel de Montagens (Somente Consulta)</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --panel: #111827;
+      --panel2: #1a2234;
+      --line: #273248;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px 20px;
+      margin-bottom: 18px;
+    }
+    .badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      display: inline-block;
+    }
+    .grid-emp {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+    .emp-col {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .card {
+      background: var(--panel2);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  {% if unauthorized %}
+    <div style="max-width: 480px; margin: 80px auto; background: var(--panel); border: 1px solid #ef4444; border-radius: 14px; padding: 28px; text-align: center;">
+      <h2 style="margin: 0 0 8px; color: #f87171;">🔒 Acesso Não Autorizado</h2>
+      <p style="margin: 0; color: var(--muted); font-size: 14px;">
+        Este painel é exclusivo da Oficina MAJ. Solicite o link atualizado com a gerência em <strong>Agenda Montagens → Equipe &amp; Cotas</strong>.
+      </p>
+    </div>
+  {% else %}
+    <div class="header">
+      <div>
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <h1 style="margin: 0; font-size: 20px;">🔧 Oficina MAJ • Painel de Montagens</h1>
+          <span class="badge" style="background: rgba(16,185,129,0.15); color: #34d399; border: 1px solid rgba(16,185,129,0.35);">👁️ SOMENTE CONSULTA</span>
+        </div>
+        <div style="margin-top: 4px; font-size: 13px; color: var(--muted);">
+          Semana {{ dashboard.week.label }} • Atualização automática a cada 60s
+        </div>
+      </div>
+      <div style="display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px;">
+        <div>Hoje (Montagens): <strong style="color: #38bdf8;">{{ dashboard.kpis.assemblies_today }} / {{ dashboard.kpis.daily_assemblies_quota }}</strong></div>
+        <div>Semana: <strong style="color: #34d399;">{{ dashboard.kpis.assemblies_week }} / {{ dashboard.kpis.assemblies_quota }}</strong></div>
+        <div>Em Montagem: <strong style="color: #fbbf24;">{{ dashboard.kpis.in_progress_count }}</strong></div>
+      </div>
+    </div>
+
+    <div class="grid-emp">
+      {% for emp in dashboard.employee_load %}
+        <div class="emp-col">
+          <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 10px;">
+            <div>
+              <strong style="font-size: 16px;">{{ emp.name }}</strong>
+              <div style="font-size: 12px; color: var(--muted);">{{ emp.role_label }}</div>
+            </div>
+            <div style="text-align: right; font-size: 12px;">
+              <div>Hoje: <strong style="color: #38bdf8;">{{ emp.today_assemblies }}/{{ emp.effective_daily_assembly }}M</strong></div>
+              <div style="color: var(--muted);">Semana: {{ emp.assemblies_count }}/{{ emp.effective_weekly_assembly }}M</div>
+            </div>
+          </div>
+
+          {% set emp_items = dashboard.all_week_items | selectattr('employee_id', 'equalto', emp.id) | rejectattr('status', 'equalto', 'cancelada') | list %}
+          {% if not emp_items %}
+            <p style="color: var(--muted); font-size: 13px; margin-top: 16px;">Nenhum serviço agendado para esta semana.</p>
+          {% endif %}
+          {% for item in emp_items %}
+            <div class="card">
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                <strong style="font-size: 14px;">{{ item.vehicle_model }}</strong>
+                {% if item.effective_status == 'concluida' %}
+                  <span class="badge" style="background: rgba(16,185,129,0.16); color: #34d399;">Concluída</span>
+                {% elif item.effective_status == 'em_montagem' %}
+                  <span class="badge" style="background: rgba(245,158,11,0.16); color: #fbbf24;">Em montagem</span>
+                {% elif item.effective_status == 'atrasada' %}
+                  <span class="badge" style="background: rgba(239,68,68,0.18); color: #f87171;">Atrasada</span>
+                {% else %}
+                  <span class="badge" style="background: rgba(59,130,246,0.16); color: #60a5fa;">Agendada</span>
+                {% endif %}
+              </div>
+              <div style="font-size: 12.5px; color: var(--muted); margin-top: 4px;">
+                Chassi: <strong style="color: var(--text);">{{ item.chassis or '—' }}</strong> • Ped: <strong style="color: var(--text);">{{ item.order_number or '—' }}</strong>
+              </div>
+              <div style="font-size: 12px; color: var(--muted); margin-top: 4px;">
+                Cliente: {{ item.customer_name }} • Vendedor: {{ item.seller_name }}
+              </div>
+              <div style="font-size: 11.5px; color: var(--muted); margin-top: 6px; display: flex; justify-content: space-between;">
+                <span>Montagem: <strong style="color: var(--text);">{{ item.scheduled_assembly_date[8:10] }}/{{ item.scheduled_assembly_date[5:7] }}</strong></span>
+                <span>Entrega: <strong style="color: var(--text);">{{ item.scheduled_delivery_date[8:10] }}/{{ item.scheduled_delivery_date[5:7] }}</strong></span>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+</body>
+</html>

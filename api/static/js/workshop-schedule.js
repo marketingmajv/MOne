@@ -1,23 +1,31 @@
 /**
  * M-One Workshop Schedule Controller (static/js/workshop-schedule.js)
- * Controlador Alpine.js para Agenda de Montagens, Revisões, Entregas e Cotas por Funcionário.
+ * Agenda de Montagens, Cotas Diárias/Semanais, Níveis de Acesso e Modo TV.
  */
 
 function workshopScheduleApp(rootEl) {
   const isManager = rootEl?.dataset?.isManager === "true";
+  const workshopLevel = rootEl?.dataset?.workshopLevel || "seller";
+  const initialTvToken = rootEl?.dataset?.tvToken || "";
 
   return {
     isManager,
+    workshopLevel,
+    tvToken: initialTvToken,
     loading: false,
     saving: false,
     activeTab: "list",
     weekRef: "",
     week: { week_start: "", week_end: "", prev_week: "", next_week: "", label: "", days: [] },
     kpis: {
+      assemblies_today: 0,
+      daily_assemblies_quota: 6,
+      revisions_today: 0,
+      daily_revisions_quota: 2,
       assemblies_week: 0,
-      assemblies_quota: 26,
+      assemblies_quota: 30,
       revisions_week: 0,
-      revisions_quota: 8,
+      revisions_quota: 10,
       in_progress_count: 0,
       pending_deliveries: 0,
       overdue_count: 0,
@@ -27,18 +35,13 @@ function workshopScheduleApp(rootEl) {
     activeEmployees: [],
     employeeLoad: [],
     bySeller: [],
+    accessRules: [],
     items: [],
     allWeekItems: [],
-    hints: { models: [], recent_orders: [] },
-    filters: {
-      search: "",
-      status: "",
-      service_type: "",
-      employee_id: "",
-    },
+    hints: { models: [], recent_orders: [], chassis_list: [] },
+    filters: { search: "", status: "", service_type: "", employee_id: "" },
     toast: { show: false, message: "", type: "success" },
 
-    // Modal de Agendamento
     showScheduleModal: false,
     editingScheduleId: null,
     scheduleForm: {
@@ -55,19 +58,23 @@ function workshopScheduleApp(rootEl) {
       notes: "",
     },
 
-    // Modal de Funcionário / Cota
     showEmployeeModal: false,
     editingEmployeeId: null,
     employeeForm: {
       name: "",
       role_label: "Mecânico",
-      weekly_assembly_quota: 13,
-      weekly_revision_quota: 4,
+      quota_period: "daily",
+      daily_assembly_quota: 3,
+      daily_revision_quota: 1,
+      weekly_assembly_quota: 15,
+      weekly_revision_quota: 5,
       is_active: true,
     },
 
     async init() {
-      await Promise.all([this.loadDashboard(), this.loadHints()]);
+      const tasks = [this.loadDashboard(), this.loadHints()];
+      if (this.isManager) tasks.push(this.loadAccessRules());
+      await Promise.all(tasks);
     },
 
     notify(message, type = "success") {
@@ -75,6 +82,33 @@ function workshopScheduleApp(rootEl) {
       setTimeout(() => {
         this.toast.show = false;
       }, 3500);
+    },
+
+    tvUrl() {
+      return `${window.location.origin}/oficina/tv?token=${encodeURIComponent(this.tvToken)}`;
+    },
+
+    async copyTvUrl() {
+      try {
+        await navigator.clipboard.writeText(this.tvUrl());
+        this.notify("Link do Painel Modo TV copiado!");
+      } catch (e) {
+        this.notify("Copie manualmente o link exibido.", "error");
+      }
+    },
+
+    async rotateTvToken() {
+      if (!confirm("Gerar um novo link para o Modo TV? O link antigo deixará de funcionar.")) return;
+      try {
+        const resp = await fetch("/api/agenda-montagens/tv-token/rotate", { method: "POST" });
+        const data = await resp.json();
+        if (data.status === "success") {
+          this.tvToken = data.tv_token;
+          this.notify("Novo link do Modo TV gerado!");
+        }
+      } catch (e) {
+        this.notify("Erro ao gerar novo token.", "error");
+      }
     },
 
     async loadHints() {
@@ -85,10 +119,41 @@ function workshopScheduleApp(rootEl) {
           this.hints = {
             models: data.models || [],
             recent_orders: data.recent_orders || [],
+            chassis_list: data.chassis_list || [],
           };
         }
       } catch (e) {
         console.debug("Hints fallback:", e);
+      }
+    },
+
+    async loadAccessRules() {
+      try {
+        const resp = await fetch("/api/agenda-montagens/access-rules");
+        const data = await resp.json();
+        if (data.status === "success") {
+          this.accessRules = data.rules || [];
+        }
+      } catch (e) {
+        console.debug("Access rules fallback:", e);
+      }
+    },
+
+    async updateAccessRule(username, accessLevel) {
+      try {
+        const resp = await fetch("/api/agenda-montagens/access-rules", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, access_level: accessLevel }),
+        });
+        const data = await resp.json();
+        if (data.status !== "success") {
+          this.notify(data.message || "Erro ao alterar nível.", "error");
+          return;
+        }
+        this.notify(`Nível de @${username} atualizado!`);
+      } catch (e) {
+        this.notify("Erro ao salvar nível de acesso.", "error");
       }
     },
 
@@ -131,16 +196,16 @@ function workshopScheduleApp(rootEl) {
     applyOrderHint(orderNumber) {
       const match = this.hints.recent_orders.find((o) => o.order_number === orderNumber);
       if (match) {
-        if (match.customer && !this.scheduleForm.customer_name) {
-          this.scheduleForm.customer_name = match.customer;
-        }
-        if (match.vehicle_model && !this.scheduleForm.vehicle_model) {
-          this.scheduleForm.vehicle_model = match.vehicle_model;
-        }
+        if (match.customer && !this.scheduleForm.customer_name) this.scheduleForm.customer_name = match.customer;
+        if (match.vehicle_model && !this.scheduleForm.vehicle_model) this.scheduleForm.vehicle_model = match.vehicle_model;
       }
     },
 
     openNewScheduleModal(prefillDate = "", prefillEmployeeId = "") {
+      if (this.workshopLevel === "viewer") {
+        this.notify("Seu acesso na oficina é somente consulta.", "error");
+        return;
+      }
       const today = new Date().toISOString().slice(0, 10);
       const baseDate = prefillDate || today;
       this.editingScheduleId = null;
@@ -162,7 +227,10 @@ function workshopScheduleApp(rootEl) {
 
     openEditScheduleModal(item) {
       if (!item.can_edit) {
-        this.notify("Você só pode editar seus próprios agendamentos.", "error");
+        this.notify(
+          this.workshopLevel === "viewer" ? "Acesso somente consulta." : "Você só pode editar seus próprios agendamentos.",
+          "error"
+        );
         return;
       }
       this.editingScheduleId = item.id;
@@ -190,23 +258,21 @@ function workshopScheduleApp(rootEl) {
       if (
         !this.scheduleForm.customer_name.trim() ||
         !this.scheduleForm.vehicle_model.trim() ||
+        !this.scheduleForm.order_number.trim() ||
+        !this.scheduleForm.chassis.trim() ||
         !this.scheduleForm.scheduled_assembly_date ||
         !this.scheduleForm.scheduled_delivery_date
       ) {
-        this.notify("Preencha cliente, modelo, data de montagem e entrega.", "error");
+        this.notify("Cliente, modelo, Nº do Pedido, Chassi e datas são obrigatórios.", "error");
         return;
       }
 
       this.saving = true;
       try {
         const isEdit = Boolean(this.editingScheduleId);
-        const url = isEdit
-          ? `/api/agenda-montagens/${this.editingScheduleId}`
-          : "/api/agenda-montagens";
-        const method = isEdit ? "PATCH" : "POST";
-
+        const url = isEdit ? `/api/agenda-montagens/${this.editingScheduleId}` : "/api/agenda-montagens";
         const resp = await fetch(url, {
-          method,
+          method: isEdit ? "PATCH" : "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(this.scheduleForm),
         });
@@ -245,13 +311,9 @@ function workshopScheduleApp(rootEl) {
     },
 
     async deleteScheduleItem(item) {
-      if (!confirm(`Excluir agendamento de ${item.customer_name} (${item.vehicle_model})?`)) {
-        return;
-      }
+      if (!confirm(`Excluir agendamento de ${item.customer_name} (${item.vehicle_model})?`)) return;
       try {
-        const resp = await fetch(`/api/agenda-montagens/${item.id}`, {
-          method: "DELETE",
-        });
+        const resp = await fetch(`/api/agenda-montagens/${item.id}`, { method: "DELETE" });
         const data = await resp.json();
         if (data.status !== "success") {
           this.notify(data.message || "Erro ao excluir.", "error");
@@ -264,14 +326,16 @@ function workshopScheduleApp(rootEl) {
       }
     },
 
-    // Gestão de Funcionários & Cotas
     openNewEmployeeModal() {
       this.editingEmployeeId = null;
       this.employeeForm = {
         name: "",
         role_label: "Mecânico",
-        weekly_assembly_quota: 13,
-        weekly_revision_quota: 4,
+        quota_period: "daily",
+        daily_assembly_quota: 3,
+        daily_revision_quota: 1,
+        weekly_assembly_quota: 15,
+        weekly_revision_quota: 5,
         is_active: true,
       };
       this.showEmployeeModal = true;
@@ -282,6 +346,9 @@ function workshopScheduleApp(rootEl) {
       this.employeeForm = {
         name: emp.name || "",
         role_label: emp.role_label || "Mecânico",
+        quota_period: emp.quota_period || "daily",
+        daily_assembly_quota: Number(emp.daily_assembly_quota || 0),
+        daily_revision_quota: Number(emp.daily_revision_quota || 0),
         weekly_assembly_quota: Number(emp.weekly_assembly_quota || 0),
         weekly_revision_quota: Number(emp.weekly_revision_quota || 0),
         is_active: Boolean(emp.is_active),
@@ -301,13 +368,9 @@ function workshopScheduleApp(rootEl) {
       this.saving = true;
       try {
         const isEdit = Boolean(this.editingEmployeeId);
-        const url = isEdit
-          ? `/api/agenda-montagens/employees/${this.editingEmployeeId}`
-          : "/api/agenda-montagens/employees";
-        const method = isEdit ? "PATCH" : "POST";
-
+        const url = isEdit ? `/api/agenda-montagens/employees/${this.editingEmployeeId}` : "/api/agenda-montagens/employees";
         const resp = await fetch(url, {
-          method,
+          method: isEdit ? "PATCH" : "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(this.employeeForm),
         });
@@ -348,10 +411,8 @@ function workshopScheduleApp(rootEl) {
     itemsForDayAndEmployee(dayIso, empId) {
       return this.allWeekItems.filter((item) => {
         if (item.status === "cancelada") return false;
-        const matchDate = (item.scheduled_assembly_date || "").slice(0, 10) === dayIso;
-        if (!matchDate) return false;
-        if (empId === null) return !item.employee_id;
-        return Number(item.employee_id) === Number(empId);
+        if ((item.scheduled_assembly_date || "").slice(0, 10) !== dayIso) return false;
+        return empId === null ? !item.employee_id : Number(item.employee_id) === Number(empId);
       });
     },
 
@@ -366,27 +427,17 @@ function workshopScheduleApp(rootEl) {
     },
 
     statusLabel(st) {
-      return (
-        {
-          agendada: "Agendada",
-          em_montagem: "Em montagem",
-          concluida: "Concluída",
-          atrasada: "Atrasada",
-          cancelada: "Cancelada",
-        }[st] || st
-      );
+      return { agendada: "Agendada", em_montagem: "Em montagem", concluida: "Concluída", atrasada: "Atrasada", cancelada: "Cancelada" }[st] || st;
     },
 
     statusBadgeClass(st) {
-      return (
-        {
-          agendada: "background: rgba(59,130,246,0.16); color: #60a5fa; border: 1px solid rgba(59,130,246,0.35);",
-          em_montagem: "background: rgba(245,158,11,0.16); color: #fbbf24; border: 1px solid rgba(245,158,11,0.35);",
-          concluida: "background: rgba(16,185,129,0.16); color: #34d399; border: 1px solid rgba(16,185,129,0.35);",
-          atrasada: "background: rgba(239,68,68,0.18); color: #f87171; border: 1px solid rgba(239,68,68,0.4);",
-          cancelada: "background: rgba(148,163,184,0.15); color: #94a3b8; border: 1px solid rgba(148,163,184,0.3);",
-        }[st] || ""
-      );
+      return {
+        agendada: "background: rgba(59,130,246,0.16); color: #60a5fa; border: 1px solid rgba(59,130,246,0.35);",
+        em_montagem: "background: rgba(245,158,11,0.16); color: #fbbf24; border: 1px solid rgba(245,158,11,0.35);",
+        concluida: "background: rgba(16,185,129,0.16); color: #34d399; border: 1px solid rgba(16,185,129,0.35);",
+        atrasada: "background: rgba(239,68,68,0.18); color: #f87171; border: 1px solid rgba(239,68,68,0.4);",
+        cancelada: "background: rgba(148,163,184,0.15); color: #94a3b8; border: 1px solid rgba(148,163,184,0.3);",
+      }[st] || "";
     },
 
     quotaPercent(used, quota) {
@@ -396,10 +447,8 @@ function workshopScheduleApp(rootEl) {
 
     quotaColor(used, quota) {
       if (!quota || quota <= 0) return "#94a3b8";
-      const ratio = used / quota;
-      if (ratio >= 1) return "#ef4444";
-      if (ratio >= 0.8) return "#f59e0b";
-      return "#10b981";
+      const r = used / quota;
+      return r >= 1 ? "#ef4444" : r >= 0.8 ? "#f59e0b" : "#10b981";
     },
   };
 }
