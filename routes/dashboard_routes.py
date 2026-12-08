@@ -37,8 +37,8 @@ def root_index():
     return showroom_models_page()
 
 
-@dashboard_bp.route("/dashboard")
 @dashboard_bp.route("/dashboar")
+@dashboard_bp.route("/dashboard")
 @login_required
 def dashboard():
     me = current_user()

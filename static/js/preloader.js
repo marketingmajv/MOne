@@ -358,6 +358,14 @@
       setProgress(65);
       startTrickle(92);
 
+      // Trava de segurança obrigatória na página de destino (evita loader infinito se CDN/imagem atrasar window.load)
+      clearTimeout(safetyTimeout);
+      safetyTimeout = setTimeout(() => {
+        navigationInFlight = false;
+        isInitialBootPending = false;
+        hide(true);
+      }, 6000);
+
       const onWindowLoaded = () => {
         setProgress(88);
         scheduleCompletionCheck();
@@ -367,6 +375,12 @@
         onWindowLoaded();
       } else {
         window.addEventListener('load', onWindowLoaded, { once: true });
+        // Se DOM já estiver interativo e nenhuma requisição fetch estiver rodando, libera após breve janela
+        setTimeout(() => {
+          if (isInitialBootPending && activeFetches === 0 && document.readyState !== 'loading') {
+            hide(true);
+          }
+        }, 1200);
       }
     } else {
       hide(true);
