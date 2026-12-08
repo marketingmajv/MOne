@@ -20,7 +20,7 @@
             ⚡ CAPAS: PROMO (SHOWROOM ➔ CANAIS)
           </span>
         {% else %}
-          <span style="font-size: 0.72rem; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.35);" title="Herança Automática do Showroom ativa: canais exibindo Capas Atemporais">
+          <span style="font-size: 0.72rem; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: rgba(56, 189, 248, 0.15); color: var(--tone-sky); border: 1px solid rgba(56, 189, 248, 0.35);" title="Herança Automática do Showroom ativa: canais exibindo Capas Atemporais">
             🏛️ CAPAS: ATEMPORAL (SHOWROOM)
           </span>
         {% endif %}
@@ -34,7 +34,7 @@
       <button type="button"
               class="btn"
               onclick="triggerAiProductDetection()"
-              style="background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.4); font-weight: 800; display: flex; align-items: center; gap: 6px;"
+              style="background: rgba(56, 189, 248, 0.15); color: var(--tone-sky); border: 1px solid rgba(56, 189, 248, 0.4); font-weight: 800; display: flex; align-items: center; gap: 6px;"
               title="Vasculha as planilhas conectadas atrás de produtos inéditos com Gemini AI">
         <span>🤖 Detectar Novos Produtos (IA)</span>
       </button>
@@ -74,7 +74,7 @@
   <!-- Banner de Hierarquia dos Canais -->
   <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 16px; margin-bottom: 18px; border-radius: 10px; background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.28);">
     <div style="font-size: 0.82rem; color: var(--text, #f8fafc); line-height: 1.45;">
-      <strong style="color: #38bdf8;">🏛️ Hierarquia de Canais (Topo):</strong>
+      <strong style="color: var(--tone-sky);">🏛️ Hierarquia de Canais (Topo):</strong>
       A Central de Produtos controla <strong>em quais canais cada produto está ativo</strong> (<strong>Showroom</strong>, <strong>Atacado</strong>, <strong>Varejo</strong>).
       Nenhum produto nasce ou vaza sem passar por aqui — clique nos botões abaixo para ativar ou desativar o produto direto nos canais.
     </div>
@@ -96,7 +96,7 @@
 
     <div style="padding: 16px 18px; border-radius: 12px; background: var(--panel, #0f172a); border: 1px solid var(--line, #334155);">
       <small style="color: var(--muted, #94a3b8); font-size: 0.75rem; text-transform: uppercase; font-weight: 700; display: block;">Conexão B2B & B2C</small>
-      <div style="font-size: 1.6rem; font-weight: 800; color: #38bdf8; margin-top: 4px;">{{ kpis.total_synced }}</div>
+      <div style="font-size: 1.6rem; font-weight: 800; color: var(--tone-sky); margin-top: 4px;">{{ kpis.total_synced }}</div>
       <small style="color: var(--muted, #94a3b8); font-size: 0.72rem; margin-top: 4px; display: block;">Atacado + Outlet sincronizados</small>
     </div>
 
@@ -150,17 +150,17 @@
     .hub-chan-link:hover { transform: translateY(-1px); }
     .hub-chan-link[data-channel="showroom"]:hover {
       border-color: rgba(14, 165, 233, 0.6);
-      color: #38bdf8;
+      color: var(--tone-sky);
       background: rgba(14, 165, 233, 0.12);
     }
     .hub-chan-link[data-channel="atacado"]:hover {
       border-color: rgba(16, 185, 129, 0.6);
-      color: #34d399;
+      color: var(--tone-emerald);
       background: rgba(16, 185, 129, 0.12);
     }
     .hub-chan-link[data-channel="outlet"]:hover {
       border-color: rgba(245, 158, 11, 0.6);
-      color: #fbbf24;
+      color: var(--tone-amber);
       background: rgba(245, 158, 11, 0.12);
     }
     .hub-chan-btn {
@@ -254,7 +254,7 @@
             <div style="display: flex; gap: 6px; align-items: center; margin-top: 3px; font-size: 0.72rem;">
               <span style="color: var(--muted, #94a3b8);">{{ p.category }}</span>
               <span style="color: var(--line, #334155);">•</span>
-              <code style="color: #38bdf8; background: rgba(56, 189, 248, 0.1); padding: 1px 5px; border-radius: 4px;">{{ p.slug }}</code>
+              <code style="color: var(--tone-sky); background: rgba(56, 189, 248, 0.1); padding: 1px 5px; border-radius: 4px;">{{ p.slug }}</code>
               {% if p.status == 'inactive' %}
               <span style="font-size: 0.68rem; font-weight: 800; padding: 1px 6px; border-radius: 4px; background: rgba(229,169,59,0.2); color: #e5a93b; border: 1px solid rgba(229,169,59,0.35);" title="Produto cadastrado de forma oculta">🟡 OCULTO</span>
               {% endif %}
@@ -300,11 +300,11 @@
                 </button>
               </form>
               {% if p.status == 'discontinued' %}
-              <button type="button" class="btn sm" onclick="toggleHubDiscontinued({{ p.id }}, false)" style="color: #38bdf8; border-color: rgba(56,189,248,0.35);" title="Reativar produto para a aba Em Linha">
+              <button type="button" class="btn sm" onclick="toggleHubDiscontinued({{ p.id }}, false)" style="color: var(--tone-sky); border-color: rgba(56,189,248,0.35);" title="Reativar produto para a aba Em Linha">
                 ♻️ Reativar
               </button>
               {% else %}
-              <button type="button" class="btn sm" onclick="toggleHubDiscontinued({{ p.id }}, true)" style="color: #f87171; border-color: rgba(248,113,113,0.35);" title="Mover para Descontinuados e desligar dos 3 canais">
+              <button type="button" class="btn sm" onclick="toggleHubDiscontinued({{ p.id }}, true)" style="color: var(--tone-red); border-color: rgba(248,113,113,0.35);" title="Mover para Descontinuados e desligar dos 3 canais">
                 🚫 Descontinuar
               </button>
               {% endif %}

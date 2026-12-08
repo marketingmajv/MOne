@@ -28,7 +28,7 @@
         <!-- Aviso se já foi prospectado por outro vendedor (Prevenção de conflito e ruído na equipe) -->
         <div x-show="leadSelecionado?.prospectado_por_nome && !mesmoVendedor()" class="alert-banner" style="background: rgba(239, 68, 68, 0.12); border-color: rgba(239, 68, 68, 0.35); margin-bottom: 16px; padding: 12px 14px;">
           <div class="alert-banner-text" style="font-size: 12.5px; color: #fca5a5;">
-            <strong style="color: #f87171;">⚠️ Conflito de Carteira / Atendimento:</strong> Este lead já foi acionado por <strong style="color: #fff;" x-text="leadSelecionado?.prospectado_por_nome"></strong> <span x-show="leadSelecionado?.prospectado_em" x-text="`em ${formatarDataLead(leadSelecionado?.prospectado_em)}`"></span>.
+            <strong style="color: var(--tone-red);">⚠️ Conflito de Carteira / Atendimento:</strong> Este lead já foi acionado por <strong style="color: #fff;" x-text="leadSelecionado?.prospectado_por_nome"></strong> <span x-show="leadSelecionado?.prospectado_em" x-text="`em ${formatarDataLead(leadSelecionado?.prospectado_em)}`"></span>.
             <div style="font-size: 11.5px; color: #cbd5e1; margin-top: 4px;">
               Evite ruídos com o cliente e atrito na equipe: alinhe com seu colega antes de enviar nova mensagem. Se optar por prosseguir, sua assinatura substituirá a anterior de forma 100% limpa.
             </div>
@@ -42,7 +42,7 @@
 
         <!-- Se o vendedor não tem WhatsApp cadastrado no perfil -->
         <div x-show="!vendedorPhone" class="alert-banner" style="background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.35); margin-bottom: 16px; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
-          <div class="alert-banner-text" style="font-size: 12.5px; color: #fbbf24;">
+          <div class="alert-banner-text" style="font-size: 12.5px; color: var(--tone-amber);">
             <strong>📱 WhatsApp Comercial Não Cadastrado:</strong> Cadastre seu número no seu perfil para assinar as mensagens de abordagem comercial aos clientes.
           </div>
           <button type="button" class="btn sm" onclick="openProfileModal()" style="background: rgba(0, 229, 153, 0.15); border: 1px solid var(--accent, #00E599); color: var(--accent, #00E599); font-weight: 700; border-radius: 8px; padding: 6px 12px; font-size: 12px; cursor: pointer;">

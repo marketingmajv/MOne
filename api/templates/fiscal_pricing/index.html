@@ -10,7 +10,7 @@
     <div>
       <h1 style="font-size: 1.6rem; font-weight: 800; color: var(--text, #f8fafc); margin: 0; display: flex; align-items: center; gap: 10px;">
         🏛️ Precificação Fiscal & Intercompany
-        <span style="font-size: 0.75rem; background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3); padding: 3px 10px; border-radius: 999px; font-weight: 700;">COLVIX ➔ M-ONE / PJ</span>
+        <span style="font-size: 0.75rem; background: rgba(56, 189, 248, 0.15); color: var(--tone-sky); border: 1px solid rgba(56, 189, 248, 0.3); padding: 3px 10px; border-radius: 999px; font-weight: 700;">COLVIX ➔ M-ONE / PJ</span>
       </h1>
       <p style="color: var(--text-muted, #94a3b8); font-size: 0.88rem; margin: 4px 0 0 0;">
         Inteligência de formação de custos, gestão de créditos tributários no Lucro Real e simulação comparativa de retenção ICMS-ST.
@@ -54,7 +54,7 @@
       <div style="font-size: 1.8rem; font-weight: 800; color: var(--text, #f8fafc); margin-top: 6px;">
         {{ total_active_batches }}
       </div>
-      <small style="color: #38bdf8; font-weight: 600; font-size: 0.75rem;">Lotes em Simulação e Efetivados</small>
+      <small style="color: var(--tone-sky); font-weight: 600; font-size: 0.75rem;">Lotes em Simulação e Efetivados</small>
     </div>
 
     <div style="background: var(--surface-card, #0f172a); border: 1px solid var(--border-subtle, rgba(255,255,255,0.08)); border-radius: 16px; padding: 20px;">
@@ -67,7 +67,7 @@
 
     <div style="background: var(--surface-card, #0f172a); border: 1px solid var(--border-subtle, rgba(255,255,255,0.08)); border-radius: 16px; padding: 20px;">
       <span style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted, #94a3b8); text-transform: uppercase;">Saldo Crédito COFINS (7,6%)</span>
-      <div style="font-size: 1.8rem; font-weight: 800; color: #38bdf8; margin-top: 6px;">
+      <div style="font-size: 1.8rem; font-weight: 800; color: var(--tone-sky); margin-top: 6px;">
         R$ {{ "%.2f"|format(tot_cofins_cred) }}
       </div>
       <small style="color: var(--text-muted, #94a3b8); font-size: 0.75rem;">Disponível no Lucro Real</small>
@@ -75,7 +75,7 @@
 
     <div style="background: var(--surface-card, #0f172a); border: 1px solid var(--border-subtle, rgba(255,255,255,0.08)); border-radius: 16px; padding: 20px;">
       <span style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted, #94a3b8); text-transform: uppercase;">Saldo ICMS (12%) / IPI</span>
-      <div style="font-size: 1.8rem; font-weight: 800; color: #c084fc; margin-top: 6px;">
+      <div style="font-size: 1.8rem; font-weight: 800; color: var(--tone-purple); margin-top: 6px;">
         R$ {{ "%.2f"|format(tot_icms_cred + tot_ipi_cred) }}
       </div>
       <small style="color: var(--text-muted, #94a3b8); font-size: 0.75rem;">Crédito Acumulado Entrada</small>
@@ -115,7 +115,7 @@
         <tbody>
           {% for b in batches %}
           <tr style="border-bottom: 1px solid var(--border-subtle, rgba(255,255,255,0.05)); color: var(--text, #f8fafc);">
-            <td style="padding: 14px 12px; font-weight: 700; color: #38bdf8;">{{ b.batch_code }}</td>
+            <td style="padding: 14px 12px; font-weight: 700; color: var(--tone-sky);">{{ b.batch_code }}</td>
             <td style="padding: 14px 12px;">
               <span style="font-weight: 600;">{{ b.invoice_number or 'S/N' }}</span>
               <br><small style="color: var(--text-muted, #94a3b8);">{{ b.source_type }}</small>

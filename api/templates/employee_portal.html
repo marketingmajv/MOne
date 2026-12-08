@@ -34,12 +34,12 @@
     <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 20px;">
       <div>
         <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap;">
-          <span class="badge" style="background: rgba(14, 165, 233, 0.2); color: #38bdf8; border: 1px solid rgba(14, 165, 233, 0.4); font-weight: 700; padding: 4px 10px; border-radius: 8px;">
+          <span class="badge" style="background: rgba(14, 165, 233, 0.2); color: var(--tone-sky); border: 1px solid rgba(14, 165, 233, 0.4); font-weight: 700; padding: 4px 10px; border-radius: 8px;">
             {{ meta.badge or 'COLABORADOR' }}
           </span>
           <div style="display: inline-flex; align-items: center; gap: 6px; background: rgba(0,0,0,0.35); border: 1px solid var(--line); border-radius: 8px; padding: 2px 8px;">
             <span style="font-size: 11px; color: var(--muted); text-transform: uppercase; font-weight: 700;">Ciclo:</span>
-            <select style="background: transparent; border: none; font-size: 12.5px; font-weight: 700; color: #38bdf8; cursor: pointer; outline: none; padding: 2px 4px;"
+            <select style="background: transparent; border: none; font-size: 12.5px; font-weight: 700; color: var(--tone-sky); cursor: pointer; outline: none; padding: 2px 4px;"
                     onchange="if (window.MOnePreloader) { window.MOnePreloader.navigate('/meu-relatorio?cycle_id=' + this.value, 'Carregando ' + this.options[this.selectedIndex].text.trim() + '...', 'MEU RELATÓRIO'); } else { window.location.href='/meu-relatorio?cycle_id=' + this.value; }">
               {% for c in all_cycles %}
               <option value="{{ c.id }}" {% if c.id == cycle.id %}selected{% endif %} style="background: var(--panel); color: var(--text);">
@@ -49,7 +49,7 @@
             </select>
           </div>
           {% if is_previous_cycle %}
-          <span class="badge" style="background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); font-size: 11px; font-weight: 700;">
+          <span class="badge" style="background: rgba(245, 158, 11, 0.15); color: var(--tone-amber); border: 1px solid rgba(245, 158, 11, 0.35); font-size: 11px; font-weight: 700;">
             📜 Histórico Anterior
           </span>
           {% endif %}
@@ -66,7 +66,7 @@
       <!-- Card do Prazo & Contagem Regressiva Viva -->
       <div style="min-width: 280px; background: rgba(15, 23, 42, 0.7); border: 1px solid var(--line); border-radius: 14px; padding: 16px 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.3);">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-          <span style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;" :style="timeRemaining.isExpired ? (isFauzer ? 'color: #38bdf8;' : 'color: #f43f5e;') : (timeRemaining.isWarning ? 'color: #f59e0b;' : 'color: #10b981;')">
+          <span style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;" :style="timeRemaining.isExpired ? (isFauzer ? 'color: var(--tone-sky);' : 'color: #f43f5e;') : (timeRemaining.isWarning ? 'color: #f59e0b;' : 'color: #10b981;')">
             <template x-if="isFauzer && timeRemaining.isExpired">
               <span>🔓 Pós-Prazo Liberado</span>
             </template>
@@ -94,7 +94,7 @@
           </div>
           <span style="color: var(--muted); font-weight: 800;">:</span>
           <div style="text-align: center; background: rgba(0,0,0,0.4); border-radius: 8px; padding: 6px 10px; min-width: 45px;">
-            <span style="font-size: 20px; font-weight: 800; color: #38bdf8;" x-text="timeRemaining.seconds">00</span>
+            <span style="font-size: 20px; font-weight: 800; color: var(--tone-sky);" x-text="timeRemaining.seconds">00</span>
             <span style="display: block; font-size: 9px; color: var(--muted); text-transform: uppercase;">seg</span>
           </div>
         </div>
@@ -118,7 +118,7 @@
       </div>
       {% if feedback_eval and feedback_eval.score_total %}
       <div>
-        <span class="badge" style="font-size: 13px; font-weight: 800; padding: 6px 14px; border-radius: 8px; {% if feedback_eval.score_badge == 'green' %}background: rgba(16, 185, 129, 0.2); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.4);{% elif feedback_eval.score_badge == 'yellow' %}background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4);{% else %}background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4);{% endif %}">
+        <span class="badge" style="font-size: 13px; font-weight: 800; padding: 6px 14px; border-radius: 8px; {% if feedback_eval.score_badge == 'green' %}background: rgba(16, 185, 129, 0.2); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.4);{% elif feedback_eval.score_badge == 'yellow' %}background: rgba(245, 158, 11, 0.2); color: var(--tone-amber); border: 1px solid rgba(245, 158, 11, 0.4);{% else %}background: rgba(239, 68, 68, 0.2); color: var(--tone-red); border: 1px solid rgba(239, 68, 68, 0.4);{% endif %}">
           ⭐ Score de Alinhamento: {{ feedback_eval.score_total or 0 }}/100
         </span>
       </div>
@@ -138,7 +138,7 @@
       <div style="background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 12px; padding: 14px;">
         <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
           <span>📌</span>
-          <strong style="color: #fbbf24; font-size: 13px;">Acordos & Metas — Jam & Geysa</strong>
+          <strong style="color: var(--tone-amber); font-size: 13px;">Acordos & Metas — Jam & Geysa</strong>
         </div>
         <p style="margin: 0; font-size: 12.5px; color: var(--text); line-height: 1.45; white-space: pre-wrap;">{{ agreements_jam_geysa }}</p>
       </div>
@@ -148,7 +148,7 @@
       <div style="background: rgba(168, 85, 247, 0.08); border: 1px solid rgba(168, 85, 247, 0.35); border-radius: 12px; padding: 14px;">
         <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
           <span>⚡</span>
-          <strong style="color: #c084fc; font-size: 13px;">Acordos & Metas — Fauzer</strong>
+          <strong style="color: var(--tone-purple); font-size: 13px;">Acordos & Metas — Fauzer</strong>
         </div>
         <p style="margin: 0; font-size: 12.5px; color: var(--text); line-height: 1.45; white-space: pre-wrap;">{{ agreements_fauzer }}</p>
       </div>
@@ -170,12 +170,12 @@
           <strong style="font-size: 12.5px; color: var(--text); display: block; margin-bottom: 8px;">{{ q.label }}</strong>
           <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; font-size: 12px;">
             <div style="background: rgba(56, 189, 248, 0.05); border: 1px solid rgba(56, 189, 248, 0.15); border-radius: 6px; padding: 10px;">
-              <span style="font-size: 10.5px; color: #38bdf8; font-weight: 700; display: block; margin-bottom: 4px;">Sua Resposta:</span>
+              <span style="font-size: 10.5px; color: var(--tone-sky); font-weight: 700; display: block; margin-bottom: 4px;">Sua Resposta:</span>
               <span style="color: var(--text); line-height: 1.4;">{{ ans if ans else 'Não preenchido' }}</span>
             </div>
             {% if d_comment %}
             <div style="background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.3); border-radius: 6px; padding: 10px;">
-              <span style="font-size: 10.5px; color: #fbbf24; font-weight: 700; display: block; margin-bottom: 4px;">💬 Parecer da Diretoria:</span>
+              <span style="font-size: 10.5px; color: var(--tone-amber); font-weight: 700; display: block; margin-bottom: 4px;">💬 Parecer da Diretoria:</span>
               <span style="color: var(--text); line-height: 1.4;">{{ d_comment }}</span>
             </div>
             {% elif des %}
@@ -343,14 +343,14 @@
       </div>
       <div>
         {% if edit_request_status == 'pending' %}
-        <span class="badge" style="background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); font-size: 12px; font-weight: 700; padding: 6px 12px;">
+        <span class="badge" style="background: rgba(245, 158, 11, 0.15); color: var(--tone-amber); border: 1px solid rgba(245, 158, 11, 0.4); font-size: 12px; font-weight: 700; padding: 6px 12px;">
           ⏳ Pedido de Edição em Análise
         </span>
         {% else %}
         <button type="button" 
                 class="btn" 
                 @click="openEditRequestModal()"
-                style="background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.4); color: #fbbf24; font-size: 12px; font-weight: 700; padding: 6px 14px; border-radius: 8px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+                style="background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.4); color: var(--tone-amber); font-size: 12px; font-weight: 700; padding: 6px 14px; border-radius: 8px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
           <span>🔔 Solicitar Edição à Gerência</span>
         </button>
         {% endif %}
@@ -366,7 +366,7 @@
           <label for="q_{{ q.id }}" style="font-size: 15px; font-weight: 700; color: var(--text); display: block;">
             {{ q.label }}
           </label>
-          <span style="font-size: 11px; color: #38bdf8; background: rgba(56, 189, 248, 0.1); padding: 2px 8px; border-radius: 6px; font-weight: 600;">
+          <span style="font-size: 11px; color: var(--tone-sky); background: rgba(56, 189, 248, 0.1); padding: 2px 8px; border-radius: 6px; font-weight: 600;">
             Item {{ loop.index }} de {{ loop.length }}
           </span>
         </div>

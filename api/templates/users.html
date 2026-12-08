@@ -11,7 +11,7 @@
 <style>
   .users-cards-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(315px, 1fr));
     gap: 16px;
     width: 100%;
   }
@@ -27,7 +27,7 @@
   >
     <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;">
       <div style="display: flex; align-items: center; gap: 12px; min-width: 0;">
-        <div style="width: 42px; height: 42px; border-radius: 999px; background: var(--panel2, #1e293b); border: 1px solid var(--line, #2a3244); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; color: #38bdf8; flex-shrink: 0;">
+        <div style="width: 42px; height: 42px; border-radius: 999px; background: var(--panel2, #1e293b); border: 1px solid var(--line, #2a3244); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; color: var(--tone-sky); flex-shrink: 0;">
           {{ initials }}
         </div>
         <div style="min-width: 0;">
@@ -59,27 +59,36 @@
     </div>
 
     {% if me.role in ['admin', 'support'] %}
-      <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 10px; border-top: 1px solid var(--line, #2a3244); position: relative;">
-        <div style="display: flex; gap: 8px; align-items: center;">
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px; padding-top: 10px; border-top: 1px solid var(--line, #2a3244); position: relative;">
+        <div style="display: flex; gap: 6px; align-items: center; flex-wrap: nowrap;">
           {% if me.role == 'admin' %}
-            <button type="button" class="btn small" style="background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.45);color:#38bdf8;" onclick="openModal('userPerms_{{ u.id }}')">
+            <button type="button" class="btn small" style="padding: 5px 8px; font-size: 12px; background:var(--tone-sky-bg);border:1px solid var(--tone-sky-border);color:var(--tone-sky); white-space: nowrap;" onclick="openModal('userPerms_{{ u.id }}')">
               🔐 Permissões
             </button>
+            {% if u.id != me.id %}
+              <form method="post" action="{{ url_for('user.impersonate_user', uid=u.id) }}" style="margin: 0;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn small" style="padding: 5px 8px; font-size: 12px; background:var(--tone-purple-bg);border:1px solid var(--tone-purple-border);color:var(--tone-purple); white-space: nowrap;" title="Navegar no M-One como {{ u.name }}">
+                  👁️ Espelhar
+                </button>
+              </form>
+            {% endif %}
           {% endif %}
-          <button type="button" class="btn small" onclick="openModal('editUser_{{ u.id }}')">
+          <button type="button" class="btn small" style="padding: 5px 8px; font-size: 12px; white-space: nowrap;" onclick="openModal('editUser_{{ u.id }}')">
             ✎ Editar
           </button>
         </div>
 
-        <div style="position: relative;" @click.stop>
+        <div style="position: relative; flex-shrink: 0;" @click.stop>
           <button
             type="button"
             class="btn small"
             @click="openMenuId = (openMenuId === {{ u.id }} ? null : {{ u.id }})"
             aria-label="Mais ações para {{ u.name }}"
-            style="padding: 5px 10px; font-weight: 700;"
+            title="Mais ações"
+            style="padding: 5px 9px; font-weight: 800;"
           >
-            ⋮ Mais
+            ⋮
           </button>
 
           <div
@@ -87,17 +96,9 @@
             x-transition
             style="position: absolute; right: 0; bottom: calc(100% + 6px); width: 205px; background: var(--panel, #111827); border: 1px solid var(--line, #334155); border-radius: 10px; box-shadow: 0 14px 32px rgba(0,0,0,0.6); padding: 6px; z-index: 60; display: flex; flex-direction: column; gap: 3px;"
           >
-            {% if me.role == 'admin' and u.id != me.id %}
-              <form method="post" action="{{ url_for('user.impersonate_user', uid=u.id) }}" style="margin: 0;">
-                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                <button type="submit" class="btn small" style="width: 100%; justify-content: flex-start; text-align: left; background: transparent; border: none; color: #c084fc;">
-                  👁️ Espelhar sessão
-                </button>
-              </form>
-            {% endif %}
 
             <form method="post" action="{{ url_for('toggle_user', uid=u.id) }}" style="margin: 0;">
-              <button type="submit" class="btn small" style="width: 100%; justify-content: flex-start; text-align: left; background: transparent; border: none; color: {{ '#fbbf24' if u.active else '#34d399' }};">
+              <button type="submit" class="btn small" style="width: 100%; justify-content: flex-start; text-align: left; background: transparent; border: none; color: {{ 'var(--tone-amber)' if u.active else 'var(--tone-emerald)' }};">
                 {{ '⏸ Desativar usuário' if u.active else '▶ Ativar usuário' }}
               </button>
             </form>
@@ -111,7 +112,7 @@
             {% if u.id != me.id %}
               <div style="height: 1px; background: var(--line, #2a3244); margin: 3px 4px;"></div>
               <form method="post" action="{{ url_for('delete_user', uid=u.id) }}" style="margin: 0;" onsubmit="return confirm('Tem certeza que deseja EXCLUIR permanentemente o usuário {{ u.name }}? Esta ação não pode ser desfeita.');">
-                <button type="submit" class="btn small" style="width: 100%; justify-content: flex-start; text-align: left; background: transparent; border: none; color: #f87171;">
+                <button type="submit" class="btn small" style="width: 100%; justify-content: flex-start; text-align: left; background: transparent; border: none; color: var(--tone-red);">
                   🗑 Excluir usuário
                 </button>
               </form>
@@ -179,11 +180,11 @@
 
   <!-- Seções Agrupadas por Categoria -->
   {% set categories = [
-    ('admin', '🛡️', 'Diretoria & Administração', '#c084fc'),
-    ('sales', '💼', 'Comercial & Vendas', '#38bdf8'),
-    ('stock', '📦', 'Estoque & Logística', '#34d399'),
-    ('finance', '💰', 'Financeiro & Fiscal', '#fbbf24'),
-    ('support', '🎧', 'Suporte Técnico', '#94a3b8')
+    ('admin', '🛡️', 'Diretoria & Administração', 'var(--tone-purple)'),
+    ('sales', '💼', 'Comercial & Vendas', 'var(--tone-sky)'),
+    ('stock', '📦', 'Estoque & Logística', 'var(--tone-emerald)'),
+    ('finance', '💰', 'Financeiro & Fiscal', 'var(--tone-amber)'),
+    ('support', '🎧', 'Suporte Técnico', 'var(--muted)')
   ] %}
 
   {% for cat_role, cat_icon, cat_title, cat_color in categories %}

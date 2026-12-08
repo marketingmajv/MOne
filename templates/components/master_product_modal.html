@@ -208,8 +208,8 @@
                   <input type="checkbox" name="sync_outlet" value="1" x-model="form.sync_outlet" style="width: 15px; height: 15px; accent-color: #e5a93b;">
                   <span>🏷️ Varejo</span>
                 </label>
-                <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.78rem; font-weight: 700; color: #38bdf8; cursor: pointer;">
-                  <input type="checkbox" name="sync_showroom" value="1" x-model="form.sync_showroom" style="width: 15px; height: 15px; accent-color: #38bdf8;">
+                <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.78rem; font-weight: 700; color: var(--tone-sky); cursor: pointer;">
+                  <input type="checkbox" name="sync_showroom" value="1" x-model="form.sync_showroom" style="width: 15px; height: 15px; accent-color: var(--tone-sky);">
                   <span>🏛️ Showroom / Modelos</span>
                 </label>
               </div>
@@ -246,7 +246,7 @@
                   <label style="font-size: 0.78rem; font-weight: 800; color: var(--text); margin: 0;">
                     🖼️ Banner Widescreen 16:9 (Showroom)
                   </label>
-                  <label class="btn sm" style="padding: 3px 9px; font-size: 0.7rem; font-weight: 700; color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.35); background: rgba(56, 189, 248, 0.1); border-radius: 6px; cursor: pointer; margin: 0;">
+                  <label class="btn sm" style="padding: 3px 9px; font-size: 0.7rem; font-weight: 700; color: var(--tone-sky); border: 1px solid rgba(56, 189, 248, 0.35); background: rgba(56, 189, 248, 0.1); border-radius: 6px; cursor: pointer; margin: 0;">
                     <span x-text="uploadingBanner ? '⏳ Enviando...' : '📤 Enviar Banner'"></span>
                     <input type="file" accept="image/*" style="display: none;" @change="uploadImage($event, 'banner_widescreen')">
                   </label>
@@ -352,7 +352,7 @@
             </div>
 
             <div style="margin-bottom: 14px;">
-              <label style="display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 4px; color: #38bdf8;">
+              <label style="display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 4px; color: var(--tone-sky);">
                 🏛️ Copy Showroom (Conceito Institucional da Marca & Ergonomia)
               </label>
               <textarea name="copy_showroom" x-model="form.copy_showroom" rows="3" class="form-input" style="width: 100%;"></textarea>

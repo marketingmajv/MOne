@@ -432,11 +432,11 @@ function workshopScheduleApp(rootEl) {
 
     statusBadgeClass(st) {
       return {
-        agendada: "background: rgba(59,130,246,0.16); color: #60a5fa; border: 1px solid rgba(59,130,246,0.35);",
-        em_montagem: "background: rgba(245,158,11,0.16); color: #fbbf24; border: 1px solid rgba(245,158,11,0.35);",
-        concluida: "background: rgba(16,185,129,0.16); color: #34d399; border: 1px solid rgba(16,185,129,0.35);",
-        atrasada: "background: rgba(239,68,68,0.18); color: #f87171; border: 1px solid rgba(239,68,68,0.4);",
-        cancelada: "background: rgba(148,163,184,0.15); color: #94a3b8; border: 1px solid rgba(148,163,184,0.3);",
+        agendada: "background: var(--tone-sky-bg); color: var(--tone-sky); border: 1px solid var(--tone-sky-border);",
+        em_montagem: "background: var(--tone-amber-bg); color: var(--tone-amber); border: 1px solid var(--tone-amber-border);",
+        concluida: "background: var(--tone-emerald-bg); color: var(--tone-emerald); border: 1px solid var(--tone-emerald-border);",
+        atrasada: "background: var(--tone-red-bg); color: var(--tone-red); border: 1px solid var(--tone-red-border);",
+        cancelada: "background: var(--panel2); color: var(--muted); border: 1px solid var(--line);",
       }[st] || "";
     },
 

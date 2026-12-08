@@ -46,17 +46,17 @@
         </div>
         <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
           <button type="button"
-            style="font-size: 0.74rem; font-weight: 600; padding: 5px 10px; border-radius: 8px; background: rgba(56,189,248,0.12); border: 1px solid rgba(56,189,248,0.3); color: #38bdf8; cursor: pointer;"
+            style="font-size: 0.74rem; font-weight: 600; padding: 5px 10px; border-radius: 8px; background: var(--tone-sky-bg); border: 1px solid var(--tone-sky-border); color: var(--tone-sky); cursor: pointer;"
             onclick="applyUserRolePreset('permsForm_{{ u.id }}', '{{ u.role }}')">
             ✨ Padrão do Cargo
           </button>
           <button type="button"
-            style="font-size: 0.74rem; font-weight: 600; padding: 5px 10px; border-radius: 8px; background: rgba(0,229,153,0.12); border: 1px solid rgba(0,229,153,0.3); color: var(--accent, #00e599); cursor: pointer;"
+            style="font-size: 0.74rem; font-weight: 600; padding: 5px 10px; border-radius: 8px; background: var(--tone-emerald-bg); border: 1px solid var(--tone-emerald-border); color: var(--tone-emerald); cursor: pointer;"
             onclick="setAllPerms('permsForm_{{ u.id }}', true)">
             🟢 Liberar Tudo
           </button>
           <button type="button"
-            style="font-size: 0.74rem; font-weight: 600; padding: 5px 10px; border-radius: 8px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); color: var(--muted, #94a3b8); cursor: pointer;"
+            style="font-size: 0.74rem; font-weight: 600; padding: 5px 10px; border-radius: 8px; background: var(--panel2, rgba(255,255,255,0.06)); border: 1px solid var(--line, rgba(255,255,255,0.12)); color: var(--text-dim, #334155); cursor: pointer;"
             onclick="setAllPerms('permsForm_{{ u.id }}', false)">
             ⚪ Bloquear Tudo
           </button>
@@ -68,7 +68,7 @@
 
         {% if u.username in ['jam', 'fauzer'] %}
         <div
-          style="background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.3); color: #fbbf24; border-radius: 10px; padding: 10px 14px; font-size: 0.78rem; display: flex; align-items: center; gap: 10px;">
+          style="background: var(--tone-amber-bg); border: 1px solid var(--tone-amber-border); color: var(--tone-amber); border-radius: 10px; padding: 10px 14px; font-size: 0.78rem; display: flex; align-items: center; gap: 10px;">
           <span style="font-size: 1.1rem;">👑</span>
           <div style="line-height: 1.35;">
             <strong>Fundador Mestre:</strong> Este usuário possui bypass de superadmin com acesso total irrestrito
@@ -79,13 +79,13 @@
 
         {% if (me.username or '')|lower in ['jam', 'fauzer'] %}
         <div class="perm-category-card"
-          style="background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px;">
+          style="background: var(--tone-amber-bg); border: 1px solid var(--tone-amber-border); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px;">
           <div
-            style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 8px; margin-bottom: 4px; border-bottom: 1px solid rgba(245, 158, 11, 0.22);">
+            style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 8px; margin-bottom: 4px; border-bottom: 1px solid var(--tone-amber-border);">
             <div style="display: flex; align-items: center; gap: 8px;">
               <span style="font-size: 1.1rem;">🧪</span>
               <div>
-                <strong style="color: #fbbf24; font-size: 0.88rem; letter-spacing: -0.01em;">Recursos em Beta Restrito
+                <strong style="color: var(--tone-amber); font-size: 0.88rem; letter-spacing: -0.01em;">Recursos em Beta Restrito
                   (Testes Controlados)</strong>
                 <small
                   style="display: block; color: var(--muted, #94a3b8); font-size: 0.72rem; line-height: 1.2;">Delegação
@@ -93,7 +93,7 @@
               </div>
             </div>
             <button type="button"
-              style="font-size: 0.7rem; font-weight: 500; padding: 3px 8px; border-radius: 6px; background: rgba(245, 158, 11, 0.14); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); cursor: pointer;"
+              style="font-size: 0.7rem; font-weight: 600; padding: 4px 9px; border-radius: 6px; background: var(--panel, #111827); color: var(--tone-amber); border: 1px solid var(--tone-amber-border); cursor: pointer;"
               onclick="toggleCategoryPerms('permsForm_{{ u.id }}', 'beta')">
               Inverter Beta
             </button>

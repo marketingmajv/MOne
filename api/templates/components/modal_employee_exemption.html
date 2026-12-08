@@ -50,7 +50,7 @@
           <div style="padding: 12px 16px; background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 10px; display: flex; gap: 10px; align-items: flex-start;">
             <span style="font-size: 1.1rem; line-height: 1;">🛡️</span>
             <div style="font-size: 0.78rem; color: var(--text, #f8fafc); line-height: 1.4;">
-              <strong style="color: #38bdf8;">Proteção de Indicadores:</strong> Esta ausência não penalizará o colaborador nem rebaixará o percentual de adesão da equipe. A cobrança via WhatsApp será desativada para este ciclo.
+              <strong style="color: var(--tone-sky);">Proteção de Indicadores:</strong> Esta ausência não penalizará o colaborador nem rebaixará o percentual de adesão da equipe. A cobrança via WhatsApp será desativada para este ciclo.
             </div>
           </div>
 
@@ -65,7 +65,7 @@
                   type="button"
                   @click="selectPreset(p)"
                   style="text-align: left; padding: 10px 12px; border-radius: 8px; font-size: 0.78rem; font-weight: 700; cursor: pointer; transition: all 0.15s ease; border: 1px solid var(--line, #334155);"
-                  :style="exemptionType === p.type ? 'background: rgba(56, 189, 248, 0.2); border-color: #38bdf8; color: #38bdf8;' : 'background: var(--panel2, #0f172a); color: var(--text, #f8fafc);'"
+                  :style="exemptionType === p.type ? 'background: rgba(56, 189, 248, 0.2); border-color: var(--tone-sky); color: var(--tone-sky);' : 'background: var(--panel2, #0f172a); color: var(--text, #f8fafc);'"
                 >
                   <span x-text="p.label"></span>
                 </button>

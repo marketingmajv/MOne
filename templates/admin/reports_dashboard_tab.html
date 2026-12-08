@@ -44,7 +44,7 @@
         {% if governance_status and governance_status.edit_unlocked_all %}
         <button type="button" 
                 class="btn" 
-                style="background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.4); color: #fbbf24; font-size: 0.82rem; font-weight: 700; padding: 8px 14px; border-radius: 8px; display: inline-flex; align-items: center; gap: 6px;"
+                style="background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.4); color: var(--tone-amber); font-size: 0.82rem; font-weight: 700; padding: 8px 14px; border-radius: 8px; display: inline-flex; align-items: center; gap: 6px;"
                 @click="toggleCycleEdit(false)"
                 title="Edição em lote aberta. Clique para bloquear.">
           <span>🔓 Edição em Lote Aberta</span>
@@ -59,7 +59,7 @@
         </button>
         {% endif %}
 
-        <button type="button" class="btn" style="background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.4); color: #38bdf8; font-size: 0.82rem; font-weight: 700; padding: 8px 14px; border-radius: 8px; display: inline-flex; align-items: center; gap: 6px;" @click="$dispatch('open-questions-modal', {})" title="Adicionar, ocultar, editar, duplicar ou reordenar perguntas dos colaboradores">
+        <button type="button" class="btn" style="background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.4); color: var(--tone-sky); font-size: 0.82rem; font-weight: 700; padding: 8px 14px; border-radius: 8px; display: inline-flex; align-items: center; gap: 6px;" @click="$dispatch('open-questions-modal', {})" title="Adicionar, ocultar, editar, duplicar ou reordenar perguntas dos colaboradores">
           <span>🗂️ Editar Perguntas</span>
         </button>
 
@@ -71,7 +71,7 @@
           ✏️ Alterar Prazo
         </button>
 
-        <button type="button" class="btn" style="background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.4); color: #fbbf24; font-size: 0.82rem; font-weight: 700; padding: 8px 14px; border-radius: 8px; display: inline-flex; align-items: center; gap: 6px;" @click="analyzeAllAI()" title="Confronta respostas e gera aferição de IA para todos os {{ summary.employees|length }} colaboradores">
+        <button type="button" class="btn" style="background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.4); color: var(--tone-amber); font-size: 0.82rem; font-weight: 700; padding: 8px 14px; border-radius: 8px; display: inline-flex; align-items: center; gap: 6px;" @click="analyzeAllAI()" title="Confronta respostas e gera aferição de IA para todos os {{ summary.employees|length }} colaboradores">
           <span>⚡ Aferir Respostas com IA (Todos)</span>
         </button>
 
@@ -88,7 +88,7 @@
     <div style="display: flex; align-items: center; gap: 10px;">
       <span style="font-size: 1.4rem;">🔔</span>
       <div>
-        <strong style="color: #fbbf24; font-size: 0.95rem;">
+        <strong style="color: var(--tone-amber); font-size: 0.95rem;">
           {{ governance_status.pending_requests|length }} Solicitação(ões) de Edição Pendente(s)
         </strong>
         <span class="muted" style="font-size: 0.8rem; display: block;">
@@ -166,7 +166,7 @@
                   <div style="display: flex; align-items: center; gap: 6px; margin-top: 2px;">
                     <span class="muted" style="font-size: 0.75rem;">@{{ emp.key }}</span>
                     {% if emp.uses_google_doc and emp.google_doc_url %}
-                    <a href="{{ emp.google_doc_url }}" target="_blank" rel="noopener noreferrer" style="font-size: 0.7rem; color: #38bdf8; text-decoration: none; display: inline-flex; align-items: center; gap: 3px;" title="Abrir Google Doc em nova aba">
+                    <a href="{{ emp.google_doc_url }}" target="_blank" rel="noopener noreferrer" style="font-size: 0.7rem; color: var(--tone-sky); text-decoration: none; display: inline-flex; align-items: center; gap: 3px;" title="Abrir Google Doc em nova aba">
                       <span>📄 Doc ↗</span>
                     </a>
                     {% endif %}
@@ -174,7 +174,7 @@
                     <a href="/admin/plano/download-docx?file={{ emp.docx_filename }}&cycle_code={{ cycle.cycle_code }}" 
                        target="_blank" 
                        class="badge" 
-                       style="background: rgba(56, 189, 248, 0.15); color: #38bdf8; font-size: 0.68rem; padding: 2px 6px; text-decoration: none; display: inline-flex; align-items: center; gap: 3px;" 
+                       style="background: rgba(56, 189, 248, 0.15); color: var(--tone-sky); font-size: 0.68rem; padding: 2px 6px; text-decoration: none; display: inline-flex; align-items: center; gap: 3px;" 
                        title="Clique para baixar o arquivo entregue ({{ emp.docx_filename }})">
                       <span>📎 {{ 'PDF' if emp.docx_filename.endswith('.pdf') else ('TXT' if emp.docx_filename.endswith('.txt') else 'DOCX') }} ⤓</span>
                     </a>
@@ -182,7 +182,7 @@
                   </div>
                   {% if emp.edit_request_status == 'pending' %}
                   <div style="margin-top: 6px; padding: 5px 8px; background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.4); border-radius: 6px; font-size: 0.72rem;">
-                    <div style="color: #fbbf24; font-weight: 700; line-height: 1.2;">🔔 Pedido de Edição:</div>
+                    <div style="color: var(--tone-amber); font-weight: 700; line-height: 1.2;">🔔 Pedido de Edição:</div>
                     <div style="color: var(--text); font-style: italic; margin: 2px 0 4px 0; max-width: 220px; white-space: normal; line-height: 1.25;">"{{ emp.edit_request_reason or 'Sem motivo informado' }}"</div>
                     <div style="display: flex; gap: 6px;">
                       <button type="button" class="btn sm" style="background: #10b981; color: #fff; padding: 2px 7px; font-size: 0.7rem; font-weight: 700; border-radius: 4px; border: none; cursor: pointer;" @click.stop="decideEditRequest('{{ emp.key }}', 'approved')">✓ Aprovar</button>
@@ -261,7 +261,7 @@
                 {% if emp.is_exempt %}
                 <button type="button"
                         class="btn sm"
-                        style="background: rgba(56, 189, 248, 0.15); border: 1px solid rgba(56, 189, 248, 0.4); color: #38bdf8; font-size: 0.76rem; font-weight: 700; padding: 6px 11px; border-radius: 7px; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; white-space: nowrap;"
+                        style="background: rgba(56, 189, 248, 0.15); border: 1px solid rgba(56, 189, 248, 0.4); color: var(--tone-sky); font-size: 0.76rem; font-weight: 700; padding: 6px 11px; border-radius: 7px; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; white-space: nowrap;"
                         title="Ausência justificada registrada. Clique para visualizar ou editar."
                         @click.stop="$dispatch('open-exemption-modal', { cycleId: {{ cycle.id }}, employeeKey: '{{ emp.key }}', employeeName: '{{ emp.name }}', isExempt: true, exemptionType: '{{ emp.exemption_type }}', exemptionReason: '{{ emp.exemption_reason }}' })">
                   <span>{{ emp.icon }}</span>
@@ -285,7 +285,7 @@
                 <!-- Botão 4: Subir Arquivo (opcional na linha) -->
                 <label data-action-btn="subir_arquivo"
                        class="btn sm btn-action-hidden" 
-                       style="background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.35); color: #38bdf8; font-size: 0.76rem; font-weight: 700; padding: 6px 12px; border-radius: 7px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; margin: 0; white-space: nowrap;"
+                       style="background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.35); color: var(--tone-sky); font-size: 0.76rem; font-weight: 700; padding: 6px 12px; border-radius: 7px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; margin: 0; white-space: nowrap;"
                        title="Subir relatório Word (.docx), PDF (.pdf) ou Texto (.txt)">
                   <span>📤</span>
                   <span>Subir Arquivo</span>
@@ -351,7 +351,7 @@
                     </div>
 
                     <!-- Item: Editar Perguntas do Colaborador -->
-                    <button type="button" style="width: 100%; display: flex; align-items: center; gap: 9px; padding: 7px 10px; border-radius: 6px; background: transparent; border: none; color: #38bdf8; font-size: 0.78rem; font-weight: 700; text-align: left; cursor: pointer; transition: background 0.15s ease;" onmouseover="this.style.background='rgba(56, 189, 248, 0.12)'" onmouseout="this.style.background='transparent'" @click.stop="menuOpen = false; $dispatch('open-questions-modal', { employeeKey: '{{ emp.key }}' })">
+                    <button type="button" style="width: 100%; display: flex; align-items: center; gap: 9px; padding: 7px 10px; border-radius: 6px; background: transparent; border: none; color: var(--tone-sky); font-size: 0.78rem; font-weight: 700; text-align: left; cursor: pointer; transition: background 0.15s ease;" onmouseover="this.style.background='rgba(56, 189, 248, 0.12)'" onmouseout="this.style.background='transparent'" @click.stop="menuOpen = false; $dispatch('open-questions-modal', { employeeKey: '{{ emp.key }}' })">
                       <span style="font-size: 1rem;">⚙️</span>
                       <div>
                         <div style="line-height: 1.2;">Editar Perguntas</div>
@@ -375,7 +375,7 @@
                     {% endif %}
 
                     <!-- Item: Subir Arquivo (PDF / DOCX / TXT) -->
-                    <label style="width: 100%; display: flex; align-items: center; gap: 9px; padding: 7px 10px; border-radius: 6px; background: transparent; border: none; color: #38bdf8; font-size: 0.78rem; font-weight: 600; text-align: left; cursor: pointer; margin: 0; box-sizing: border-box; transition: background 0.15s ease;"
+                    <label style="width: 100%; display: flex; align-items: center; gap: 9px; padding: 7px 10px; border-radius: 6px; background: transparent; border: none; color: var(--tone-sky); font-size: 0.78rem; font-weight: 600; text-align: left; cursor: pointer; margin: 0; box-sizing: border-box; transition: background 0.15s ease;"
                            onmouseover="this.style.background='rgba(56, 189, 248, 0.12)'"
                            onmouseout="this.style.background='transparent'">
                       <span style="font-size: 1rem;">📤</span>
@@ -421,7 +421,7 @@
 
                     <!-- Item: Justificar Ausência / Licença -->
                     <button type="button" 
-                            style="width: 100%; display: flex; align-items: center; gap: 9px; padding: 7px 10px; border-radius: 6px; background: transparent; border: none; color: #38bdf8; font-size: 0.78rem; font-weight: 600; text-align: left; cursor: pointer; transition: background 0.15s ease;"
+                            style="width: 100%; display: flex; align-items: center; gap: 9px; padding: 7px 10px; border-radius: 6px; background: transparent; border: none; color: var(--tone-sky); font-size: 0.78rem; font-weight: 600; text-align: left; cursor: pointer; transition: background 0.15s ease;"
                             onmouseover="this.style.background='rgba(56, 189, 248, 0.12)'"
                             onmouseout="this.style.background='transparent'"
                             @click.stop="menuOpen = false; $dispatch('open-exemption-modal', { cycleId: {{ cycle.id }}, employeeKey: '{{ emp.key }}', employeeName: '{{ emp.name }}', isExempt: {{ 'true' if emp.is_exempt else 'false' }}, exemptionType: '{{ emp.exemption_type }}', exemptionReason: '{{ emp.exemption_reason }}' })">

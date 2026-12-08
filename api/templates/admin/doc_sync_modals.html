@@ -47,7 +47,7 @@
                 <span class="muted" style="font-size: 0.76rem;" x-text="'(' + emp.role_title + ')'"></span>
               </div>
               <template x-if="docLinksData[emp.key] && docLinksData[emp.key].google_doc_url">
-                <a :href="docLinksData[emp.key].google_doc_url" target="_blank" rel="noopener noreferrer" style="font-size: 0.74rem; color: #38bdf8; text-decoration: none;">
+                <a :href="docLinksData[emp.key].google_doc_url" target="_blank" rel="noopener noreferrer" style="font-size: 0.74rem; color: var(--tone-sky); text-decoration: none;">
                   Abrir Doc ↗
                 </a>
               </template>
@@ -127,7 +127,7 @@
         <template x-if="mismatchData.source_type !== 'docx'">
           <div style="background: rgba(56, 189, 248, 0.06); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px;">
             <div style="display: flex; justify-content: space-between; align-items: center;">
-              <label style="font-size: 0.8rem; font-weight: 800; color: #38bdf8; display: flex; align-items: center; gap: 6px; margin: 0;">
+              <label style="font-size: 0.8rem; font-weight: 800; color: var(--tone-sky); display: flex; align-items: center; gap: 6px; margin: 0;">
                 <span>🔗</span>
                 <span>Corrigir Link do Google Docs deste Colaborador:</span>
               </label>
@@ -155,7 +155,7 @@
           <span>Ou se preferir, envie o arquivo <strong>(.docx, .pdf ou .txt)</strong> diretamente:</span>
           <button type="button" 
                   class="btn sm" 
-                  style="background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.35); color: #38bdf8; font-size: 0.76rem; font-weight: 700; padding: 4px 10px; border-radius: 6px; display: inline-flex; align-items: center; gap: 4px;"
+                  style="background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.35); color: var(--tone-sky); font-size: 0.76rem; font-weight: 700; padding: 4px 10px; border-radius: 6px; display: inline-flex; align-items: center; gap: 4px;"
                   @click="triggerDocxUpload(mismatchData.employee_key); showMismatchModal = false;">
             <span>📤</span>
             <span>Subir Arquivo (DOCX / PDF / TXT)</span>

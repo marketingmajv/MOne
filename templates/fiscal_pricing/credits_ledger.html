@@ -62,11 +62,11 @@
         <tbody>
           {% for b in batches %}
           <tr style="border-bottom: 1px solid var(--border-subtle, rgba(255,255,255,0.05)); color: var(--text, #f8fafc);">
-            <td style="padding: 14px 12px; font-weight: 700; color: #38bdf8;">{{ b.batch_code }}</td>
+            <td style="padding: 14px 12px; font-weight: 700; color: var(--tone-sky);">{{ b.batch_code }}</td>
             <td style="padding: 14px 12px;">R$ {{ "%.2f"|format(b.pis_credit_initial or 0) }}</td>
             <td style="padding: 14px 12px; font-weight: 700; color: #00E599;">R$ {{ "%.2f"|format(b.pis_credit_balance or 0) }}</td>
             <td style="padding: 14px 12px;">R$ {{ "%.2f"|format(b.cofins_credit_initial or 0) }}</td>
-            <td style="padding: 14px 12px; font-weight: 700; color: #38bdf8;">R$ {{ "%.2f"|format(b.cofins_credit_balance or 0) }}</td>
+            <td style="padding: 14px 12px; font-weight: 700; color: var(--tone-sky);">R$ {{ "%.2f"|format(b.cofins_credit_balance or 0) }}</td>
             <td style="padding: 14px 12px;">R$ {{ "%.2f"|format(b.icms_credit_initial or 0) }}</td>
             <td style="padding: 14px 12px;">R$ {{ "%.2f"|format(b.ipi_credit_initial or 0) }}</td>
             <td style="padding: 14px 12px;">

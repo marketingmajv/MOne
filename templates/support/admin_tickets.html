@@ -43,7 +43,7 @@ endblock %}
     <button type="button" class="tab-btn" :class="{ 'active': adminTab === 'queue' }" @click="adminTab = 'queue'">
       <span>📋 Fila de Atendimento</span>
       <span class="badge"
-        style="font-size:10px;padding:1px 7px;margin-left:4px;background:rgba(56,189,248,0.15);color:#38bdf8;border-color:rgba(56,189,248,0.3);">{{
+        style="font-size:10px;padding:1px 7px;margin-left:4px;background:rgba(56,189,248,0.15);color: var(--tone-sky);border-color:rgba(56,189,248,0.3);">{{
         tickets|length }}</span>
     </button>
     <button type="button" class="tab-btn" :class="{ 'active': adminTab === 'create' }"
@@ -213,7 +213,7 @@ endblock %}
                 {% endfor %}
                 {% if t.modules|length > 2 %}
                 <span
-                  style="font-size:0.72rem;padding:1px 7px;border-radius:6px;background:var(--panel2);border:1px solid var(--line);color:#38bdf8;font-weight:700;">+{{
+                  style="font-size:0.72rem;padding:1px 7px;border-radius:6px;background:var(--panel2);border:1px solid var(--line);color: var(--tone-sky);font-weight:700;">+{{
                   t.modules|length - 2 }}</span>
                 {% endif %}
               </div>
@@ -222,11 +222,11 @@ endblock %}
               <div style="display:flex;flex-direction:column;align-items:flex-start;gap:5px;">
                 {% if t.urgency == 'urgente' %}
                 <span
-                  style="background:rgba(239,68,68,0.18);color:#f87171;border:1px solid rgba(239,68,68,0.45);padding:2px 8px;border-radius:6px;font-size:11px;font-weight:700;white-space:nowrap;">🚨
+                  style="background:rgba(239,68,68,0.18);color: var(--tone-red);border:1px solid rgba(239,68,68,0.45);padding:2px 8px;border-radius:6px;font-size:11px;font-weight:700;white-space:nowrap;">🚨
                   Urgente</span>
                 {% elif t.urgency == 'alta' %}
                 <span
-                  style="background:rgba(245,158,11,0.18);color:#fbbf24;border:1px solid rgba(245,158,11,0.45);padding:2px 8px;border-radius:6px;font-size:11px;font-weight:700;white-space:nowrap;">⚡
+                  style="background:rgba(245,158,11,0.18);color: var(--tone-amber);border:1px solid rgba(245,158,11,0.45);padding:2px 8px;border-radius:6px;font-size:11px;font-weight:700;white-space:nowrap;">⚡
                   Alta</span>
                 {% else %}
                 <span
@@ -244,7 +244,7 @@ endblock %}
                   Em Andamento</span>
                 {% elif t.status == 'aguardando_conferencia' %}
                 <span
-                  style="background:rgba(168,85,247,0.2);color:#c084fc;border:1px solid rgba(168,85,247,0.45);padding:2px 8px;border-radius:6px;font-size:11px;font-weight:700;white-space:nowrap;">⏸️
+                  style="background:rgba(168,85,247,0.2);color: var(--tone-purple);border:1px solid rgba(168,85,247,0.45);padding:2px 8px;border-radius:6px;font-size:11px;font-weight:700;white-space:nowrap;">⏸️
                   Aguard. Conf.</span>
                 {% elif t.status == 'resolvido' %}
                 <span

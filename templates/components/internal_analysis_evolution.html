@@ -92,7 +92,7 @@
                   <div style="margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px dashed rgba(245, 158, 11, 0.2);">
                     <div style="font-size: 0.9rem; font-weight: 700; color: var(--text);" x-text="'Pergunta: ' + (p.pergunta_titulo || p.pergunta_id)"></div>
                     <div x-show="p.resposta_colaborador" style="font-size: 0.85rem; color: var(--text-dim); font-style: italic; margin-top: 3px;" x-text="'Trecho: ' + p.resposta_colaborador"></div>
-                    <div style="font-size: 0.88rem; color: #fbbf24; margin-top: 4px;" x-text="'Diagnóstico IA: ' + p.motivo_alerta"></div>
+                    <div style="font-size: 0.88rem; color: var(--tone-amber); margin-top: 4px;" x-text="'Diagnóstico IA: ' + p.motivo_alerta"></div>
                     <div x-show="p.acao_recomendada" style="font-size: 0.85rem; font-weight: 700; color: #10b981; margin-top: 4px; display: flex; align-items: center; gap: 4px;">
                       <span>👉 Ação Sugerida:</span>
                       <span x-text="p.acao_recomendada"></span>

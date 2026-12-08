@@ -15,7 +15,7 @@
       type="button"
       @click="suggestManagerEvaluationsAI()"
       :disabled="loadingManagerSuggestion"
-      style="background: rgba(139, 92, 246, 0.15); border: 1px solid rgba(139, 92, 246, 0.4); color: #c084fc; font-size: 0.76rem; font-weight: 700; padding: 5px 12px; border-radius: 7px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;"
+      style="background: rgba(139, 92, 246, 0.15); border: 1px solid rgba(139, 92, 246, 0.4); color: var(--tone-purple); font-size: 0.76rem; font-weight: 700; padding: 5px 12px; border-radius: 7px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;"
     >
       <span x-text="loadingManagerSuggestion ? '⏳ Analisando...' : '⚡ Sugerir Status com IA'"></span>
     </button>
@@ -25,7 +25,7 @@
     <!-- Card Jam -->
     <div style="background: rgba(251, 191, 36, 0.04); border: 1px solid rgba(251, 191, 36, 0.25); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px;">
       <div style="display: flex; justify-content: space-between; align-items: center;">
-        <span style="font-size: 0.78rem; font-weight: 800; color: #fbbf24;">👔 Jam Penitenti</span>
+        <span style="font-size: 0.78rem; font-weight: 800; color: var(--tone-amber);">👔 Jam Penitenti</span>
         <span style="font-size: 0.7rem; color: #94a3b8;">Diretor Geral</span>
       </div>
       <!-- Seletor de Semáforo -->
@@ -42,7 +42,7 @@
           type="button"
           @click="setManagerStatus('jam', 'attention')"
           style="flex: 1; padding: 5px 6px; border-radius: 6px; font-size: 0.72rem; font-weight: 700; cursor: pointer; border: 1px solid; transition: all 0.15s;"
-          :style="managerEvaluations?.jam?.status === 'attention' ? 'background: #fbbf24; color: #000; border-color: #fbbf24; font-weight: 800;' : 'background: rgba(0,0,0,0.3); color: #94a3b8; border-color: rgba(255,255,255,0.08);'"
+          :style="managerEvaluations?.jam?.status === 'attention' ? 'background: #fbbf24; color: #000; border-color: var(--tone-amber); font-weight: 800;' : 'background: rgba(0,0,0,0.3); color: #94a3b8; border-color: rgba(255,255,255,0.08);'"
         >
           🟡 Atenção
         </button>
@@ -50,7 +50,7 @@
           type="button"
           @click="setManagerStatus('jam', 'critical')"
           style="flex: 1; padding: 5px 6px; border-radius: 6px; font-size: 0.72rem; font-weight: 700; cursor: pointer; border: 1px solid; transition: all 0.15s;"
-          :style="managerEvaluations?.jam?.status === 'critical' ? 'background: #f87171; color: #000; border-color: #f87171; font-weight: 800;' : 'background: rgba(0,0,0,0.3); color: #94a3b8; border-color: rgba(255,255,255,0.08);'"
+          :style="managerEvaluations?.jam?.status === 'critical' ? 'background: #f87171; color: #000; border-color: var(--tone-red); font-weight: 800;' : 'background: rgba(0,0,0,0.3); color: #94a3b8; border-color: rgba(255,255,255,0.08);'"
         >
           🔴 Crítico
         </button>
@@ -67,7 +67,7 @@
     <!-- Card Geysa -->
     <div style="background: rgba(52, 211, 153, 0.04); border: 1px solid rgba(52, 211, 153, 0.25); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px;">
       <div style="display: flex; justify-content: space-between; align-items: center;">
-        <span style="font-size: 0.78rem; font-weight: 800; color: #34d399;">💼 Geysa</span>
+        <span style="font-size: 0.78rem; font-weight: 800; color: var(--tone-emerald);">💼 Geysa</span>
         <span style="font-size: 0.7rem; color: #94a3b8;">Gerente Geral</span>
       </div>
       <!-- Seletor de Semáforo -->
@@ -84,7 +84,7 @@
           type="button"
           @click="setManagerStatus('geysa', 'attention')"
           style="flex: 1; padding: 5px 6px; border-radius: 6px; font-size: 0.72rem; font-weight: 700; cursor: pointer; border: 1px solid; transition: all 0.15s;"
-          :style="managerEvaluations?.geysa?.status === 'attention' ? 'background: #fbbf24; color: #000; border-color: #fbbf24; font-weight: 800;' : 'background: rgba(0,0,0,0.3); color: #94a3b8; border-color: rgba(255,255,255,0.08);'"
+          :style="managerEvaluations?.geysa?.status === 'attention' ? 'background: #fbbf24; color: #000; border-color: var(--tone-amber); font-weight: 800;' : 'background: rgba(0,0,0,0.3); color: #94a3b8; border-color: rgba(255,255,255,0.08);'"
         >
           🟡 Atenção
         </button>
@@ -92,7 +92,7 @@
           type="button"
           @click="setManagerStatus('geysa', 'critical')"
           style="flex: 1; padding: 5px 6px; border-radius: 6px; font-size: 0.72rem; font-weight: 700; cursor: pointer; border: 1px solid; transition: all 0.15s;"
-          :style="managerEvaluations?.geysa?.status === 'critical' ? 'background: #f87171; color: #000; border-color: #f87171; font-weight: 800;' : 'background: rgba(0,0,0,0.3); color: #94a3b8; border-color: rgba(255,255,255,0.08);'"
+          :style="managerEvaluations?.geysa?.status === 'critical' ? 'background: #f87171; color: #000; border-color: var(--tone-red); font-weight: 800;' : 'background: rgba(0,0,0,0.3); color: #94a3b8; border-color: rgba(255,255,255,0.08);'"
         >
           🔴 Crítico
         </button>
@@ -109,8 +109,8 @@
     <!-- Card Fauzer (Opcional & Sugestivo) -->
     <div style="background: rgba(168, 85, 247, 0.04); border: 1px solid rgba(168, 85, 247, 0.25); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px;">
       <div style="display: flex; justify-content: space-between; align-items: center;">
-        <span style="font-size: 0.78rem; font-weight: 800; color: #c084fc;">⚡ Fauzer</span>
-        <span class="badge" style="background: rgba(168, 85, 247, 0.15); color: #c084fc; font-size: 0.65rem; padding: 2px 6px;">OPCIONAL / SUGESTIVO</span>
+        <span style="font-size: 0.78rem; font-weight: 800; color: var(--tone-purple);">⚡ Fauzer</span>
+        <span class="badge" style="background: rgba(168, 85, 247, 0.15); color: var(--tone-purple); font-size: 0.65rem; padding: 2px 6px;">OPCIONAL / SUGESTIVO</span>
       </div>
       <!-- Seletor de Semáforo -->
       <div style="display: flex; gap: 4px;">
@@ -126,7 +126,7 @@
           type="button"
           @click="setManagerStatus('fauzer', 'attention')"
           style="flex: 1; padding: 5px 6px; border-radius: 6px; font-size: 0.72rem; font-weight: 700; cursor: pointer; border: 1px solid; transition: all 0.15s;"
-          :style="managerEvaluations?.fauzer?.status === 'attention' ? 'background: #fbbf24; color: #000; border-color: #fbbf24; font-weight: 800;' : 'background: rgba(0,0,0,0.3); color: #94a3b8; border-color: rgba(255,255,255,0.08);'"
+          :style="managerEvaluations?.fauzer?.status === 'attention' ? 'background: #fbbf24; color: #000; border-color: var(--tone-amber); font-weight: 800;' : 'background: rgba(0,0,0,0.3); color: #94a3b8; border-color: rgba(255,255,255,0.08);'"
         >
           🟡 Atenção
         </button>
@@ -134,7 +134,7 @@
           type="button"
           @click="setManagerStatus('fauzer', 'critical')"
           style="flex: 1; padding: 5px 6px; border-radius: 6px; font-size: 0.72rem; font-weight: 700; cursor: pointer; border: 1px solid; transition: all 0.15s;"
-          :style="managerEvaluations?.fauzer?.status === 'critical' ? 'background: #f87171; color: #000; border-color: #f87171; font-weight: 800;' : 'background: rgba(0,0,0,0.3); color: #94a3b8; border-color: rgba(255,255,255,0.08);'"
+          :style="managerEvaluations?.fauzer?.status === 'critical' ? 'background: #f87171; color: #000; border-color: var(--tone-red); font-weight: 800;' : 'background: rgba(0,0,0,0.3); color: #94a3b8; border-color: rgba(255,255,255,0.08);'"
         >
           🔴 Crítico
         </button>

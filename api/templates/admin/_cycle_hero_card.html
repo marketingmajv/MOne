@@ -19,13 +19,13 @@
           🟢 Em Andamento
         </span>
         {% endif %}
-        <span class="badge" style="font-weight: 800; background: rgba(56, 189, 248, 0.18); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.4); font-size: 0.7rem; padding: 2px 8px; border-radius: 6px;">
+        <span class="badge" style="font-weight: 800; background: rgba(56, 189, 248, 0.18); color: var(--tone-sky); border: 1px solid rgba(56, 189, 248, 0.4); font-size: 0.7rem; padding: 2px 8px; border-radius: 6px;">
           {{ cycle.cycle_code }}
         </span>
       </div>
     </div>
 
-    <div style="font-size: 1.85rem; font-weight: 900; color: #fbbf24; letter-spacing: -0.02em; line-height: 1.1; margin: 6px 0 10px 0; text-transform: uppercase; text-shadow: 0 2px 10px rgba(245, 158, 11, 0.25);">
+    <div style="font-size: 1.85rem; font-weight: 900; color: var(--tone-amber); letter-spacing: -0.02em; line-height: 1.1; margin: 6px 0 10px 0; text-transform: uppercase; text-shadow: 0 2px 10px rgba(245, 158, 11, 0.25);">
       {{ (cycle.title.split('—')[0].strip() if '—' in cycle.title else cycle.title)|upper }}
     </div>
 

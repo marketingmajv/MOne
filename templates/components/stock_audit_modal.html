@@ -104,7 +104,7 @@
               <template x-if="(activeSummary.tab_breakdown || []).length > 0">
                 <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px;">
                   <template x-for="tb in activeSummary.tab_breakdown" :key="tb.tab">
-                    <span style="font-size: 0.73rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: rgba(56,189,248,0.14); border: 1px solid rgba(56,189,248,0.35); color: #38bdf8;" x-text="`📁 ${tb.tab}: ${tb.scanned} bip. / ${tb.missing} falt.`"></span>
+                    <span style="font-size: 0.73rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: rgba(56,189,248,0.14); border: 1px solid rgba(56,189,248,0.35); color: var(--tone-sky);" x-text="`📁 ${tb.tab}: ${tb.scanned} bip. / ${tb.missing} falt.`"></span>
                   </template>
                 </div>
               </template>
@@ -148,7 +148,7 @@
                       <tr style="border-top: 1px solid var(--line, #334155); color: var(--text, #f8fafc);">
                         <td class="mono" style="padding: 7px 10px; font-weight: 700;" x-text="it.chassis"></td>
                         <td style="padding: 7px 10px;" x-text="`${it.product_name_snapshot || '—'} (${it.color_snapshot || '—'})`"></td>
-                        <td style="padding: 7px 10px; font-size: 0.74rem; color: #38bdf8;" x-text="it.source_tab_snapshot || '—'"></td>
+                        <td style="padding: 7px 10px; font-size: 0.74rem; color: var(--tone-sky);" x-text="it.source_tab_snapshot || '—'"></td>
                         <td style="padding: 7px 10px;">
                           <span x-text="resultLabel(it.scan_result)" :style="it.scan_result === 'ok' ? 'color:#00cc88;' : 'color:#f59e0b;font-weight:700;'"></span>
                         </td>

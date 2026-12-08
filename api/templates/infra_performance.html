@@ -13,11 +13,11 @@
           {{ telemetry.status_label }}
         </span>
         {% if can_telemetry_beta %}
-          <span class="badge" style="background: rgba(168, 85, 247, 0.2); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.4); font-size: 0.78rem; font-weight: 700; padding: 3px 8px; border-radius: 6px;">
+          <span class="badge" style="background: rgba(168, 85, 247, 0.2); color: var(--tone-purple); border: 1px solid rgba(168, 85, 247, 0.4); font-size: 0.78rem; font-weight: 700; padding: 3px 8px; border-radius: 6px;">
             🧪 Beta Restrito
           </span>
           {% if (me.username or '')|lower in ['jam', 'fauzer'] %}
-            <a href="{{ url_for('users') }}" style="font-size: 0.78rem; color: #38bdf8; text-decoration: none; display: inline-flex; align-items: center; gap: 4px;">
+            <a href="{{ url_for('users') }}" style="font-size: 0.78rem; color: var(--tone-sky); text-decoration: none; display: inline-flex; align-items: center; gap: 4px;">
               👥 Delegar testador em /users
             </a>
           {% endif %}
@@ -37,11 +37,11 @@
 
     <div style="text-align: right; background: var(--surface-subtle); padding: 12px 18px; border-radius: 8px; border: 1px solid var(--border-subtle);">
       <small style="color: var(--text-muted); display: block; font-size: 0.78rem;">Origem da Telemetria</small>
-      <strong style="color: #38bdf8; font-size: 0.95rem;">
+      <strong style="color: var(--tone-sky); font-size: 0.95rem;">
         ⚡ Coletor em Memória (&lt; 0.05 ms)
       </strong>
       <small style="display: block; margin-top: 4px; font-size: 0.72rem; color: var(--text-muted);">
-        Threads: <b style="color: var(--text-primary);">{{ telemetry.in_flight_total }}/4 ativas</b> • RPM: <b style="color: #38bdf8;">{{ telemetry.rpm }}</b>
+        Threads: <b style="color: var(--text-primary);">{{ telemetry.in_flight_total }}/4 ativas</b> • RPM: <b style="color: var(--tone-sky);">{{ telemetry.rpm }}</b>
       </small>
     </div>
   </div>
@@ -219,7 +219,7 @@
             <td style="padding: 8px; font-weight: 600; color: var(--text-primary);">
               {{ inc.incident_type }}
             </td>
-            <td style="padding: 8px; font-family: monospace; color: #38bdf8; font-size: 0.78rem;">
+            <td style="padding: 8px; font-family: monospace; color: var(--tone-sky); font-size: 0.78rem;">
               {{ inc.offensive_route or '-' }}
             </td>
             <td style="padding: 8px; text-align: right; font-weight: 700; color: {% if inc.p95_latency_ms and inc.p95_latency_ms >= 3000 %}#ef4444{% else %}#f59e0b{% endif %};">
@@ -402,7 +402,7 @@
 
     <!-- Test Render Container Alert Button (Fauzer) -->
     <div>
-      <strong style="color: #38bdf8; font-size: 0.9rem; display: block; margin-bottom: 6px;">⚡ Teste de Alerta: Render Container</strong>
+      <strong style="color: var(--tone-sky); font-size: 0.9rem; display: block; margin-bottom: 6px;">⚡ Teste de Alerta: Render Container</strong>
       <p style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.4; margin-bottom: 10px;">
         Envia snapshot em tempo real do container Render (RAM, latência p95 e threads) diretamente para o WhatsApp de <b>Fauzer</b>.
       </p>
@@ -415,7 +415,7 @@
     </div>
 
     <div style="margin-top: 20px; padding: 12px; background: var(--surface-subtle); border-radius: 6px; border: 1px solid var(--border-subtle); font-size: 0.78rem; color: var(--text-secondary);">
-      <strong style="color: #38bdf8; display: block; margin-bottom: 4px;">Política de Cooldown:</strong>
+      <strong style="color: var(--tone-sky); display: block; margin-bottom: 4px;">Política de Cooldown:</strong>
       Os alertas automáticos do Render Container possuem intervalo mínimo de 15 minutos por incidente crítico para evitar mensagens repetitivas no WhatsApp.
     </div>
   </div>
