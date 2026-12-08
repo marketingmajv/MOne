@@ -417,3 +417,55 @@ def audit_channels_vs_pricing_sheet() -> Dict[str, Any]:
             "ok_count": sum(1 for x in atacado_diffs if x["status"] == "ok"),
         },
     }
+
+
+def lookup_channel_price_hints_from_sheet(slug: str, name: str, channel: str = "outlet") -> Dict[str, Any]:
+    """Consulta preços de um modelo na Planilha de Preços oficial para pré-preencher o modal."""
+    import re
+    compact = lambda v: re.sub(r"[^a-z0-9]", "", str(v or "").lower())
+    target_compact = compact(name) or compact(slug)
+    result: Dict[str, Any] = {"sheet_found": False, "sheet_model": "", "sheet_error": False}
+    try:
+        from services.atacado_service import normalize_model_name
+
+        wb = fetch_pricing_workbook()
+        if channel == "outlet":
+            sheet_items = parse_varejo_promocao_sheet(wb)
+            canon = normalize_outlet_model_name(name)
+            match = sheet_items.get(canon)
+            if not match:
+                for k, v in sheet_items.items():
+                    if compact(k) == target_compact or compact(v.get("raw_model")) == target_compact:
+                        match = v
+                        break
+            if match:
+                result.update({
+                    "sheet_found": True,
+                    "sheet_model": str(match.get("raw_model") or canon),
+                    "price_original": float(match.get("base_cartao") or match.get("pix") or 0),
+                    "price_outlet": float(match.get("pix") or 0),
+                    "installment_12": float(match.get("installment_12") or 0),
+                    "installment_18": float(match.get("installment_18") or 0),
+                })
+        elif channel == "atacado":
+            sheet_items = parse_atacado_sheet(wb)
+            canon = normalize_model_name(name)
+            match = sheet_items.get(canon)
+            if not match:
+                for k, v in sheet_items.items():
+                    if compact(k) == target_compact or compact(v.get("raw_model")) == target_compact:
+                        match = v
+                        break
+            if match:
+                result.update({
+                    "sheet_found": True,
+                    "sheet_model": str(match.get("raw_model") or canon),
+                    "price_original": float(match.get("sugerido_varejo") or match.get("atacado") or 0),
+                    "price_outlet": float(match.get("atacado") or 0),
+                    "installment_12": float(match.get("varejo_12x_parc") or 0),
+                    "installment_18": float(match.get("varejo_18x_parc") or 0),
+                })
+    except Exception as ex:
+        logger.warning("Falha ao consultar Planilha de Preços para %s (%s): %s", name, channel, ex)
+        result["sheet_error"] = True
+    return result

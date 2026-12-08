@@ -13,7 +13,7 @@ import os
 from pathlib import Path
 from flask import Blueprint, flash, jsonify, redirect, render_template, request, url_for
 
-from routes.helpers import audit, login_required, roles_required
+from routes.helpers import audit, current_user, login_required, roles_required, user_has_permission
 from services.product_ai_service import (
     analyze_product_updates,
     approve_and_register_new_product,
@@ -65,6 +65,8 @@ def index():
     }
 
     is_promo, active_mode, sched = is_campaign_active_now()
+    me = current_user()
+    can_first_release_modal = bool(me and user_has_permission(me, "channel_first_release_modal"))
     return render_template(
         "admin/product_hub.html",
         products=products,
@@ -74,6 +76,7 @@ def index():
         kpis=kpis,
         campaign_mode=active_mode,
         campaign_schedule=sched,
+        can_first_release_modal=can_first_release_modal,
     )
 
 
@@ -206,15 +209,13 @@ def api_upload_gallery():
             continue
         try:
             from services.image_optimizer_service import optimize_uploaded_file
+            from services.media_storage_service import save_media_bytes
+
             saved_webp = optimize_uploaded_file(f, upload_dir, filename_prefix="gal")
-            api_up = base_dir / "api" / "static" / "uploads" / "products"
-            if api_up.exists():
-                try:
-                    import shutil
-                    shutil.copy2(upload_dir / saved_webp, api_up / saved_webp)
-                except Exception:
-                    pass
-            saved_urls.append(f"/static/uploads/products/{saved_webp}")
+            file_path = upload_dir / saved_webp
+            raw_bytes = file_path.read_bytes()
+            permanent_url = save_media_bytes(saved_webp, raw_bytes, "image/webp")
+            saved_urls.append(permanent_url)
         except Exception:
             try:
                 f.seek(0)
@@ -266,8 +267,19 @@ def api_toggle_channel(product_id: int):
     enabled = body.get("enabled")
     if enabled is not None:
         enabled = bool(enabled)
+    channel_config = body.get("channel_config")
+    me = current_user()
+    require_cfg = bool(me and user_has_permission(me, "channel_first_release_modal"))
     try:
-        res = toggle_master_product_channel(product_id=product_id, channel=channel, enabled=enabled)
+        res = toggle_master_product_channel(
+            product_id=product_id,
+            channel=channel,
+            enabled=enabled,
+            channel_config=channel_config,
+            require_config_if_missing=require_cfg,
+        )
+        if res.get("needs_config"):
+            return jsonify(res), 200
         audit(
             "toggle_master_channel",
             f"Produto ID={product_id} ({res['name']}): canal {channel} -> {'LIBERADO' if res['enabled'] else 'BLOQUEADO'}",

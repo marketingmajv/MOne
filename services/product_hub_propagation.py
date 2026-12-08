@@ -85,6 +85,10 @@ def propagate_product_to_channels(
                     update_fields.append("image_main = ?")
                     params.append(img_main)
 
+                if gallery and len(gallery) > 0:
+                    update_fields.append("images_gallery = ?")
+                    params.append(gallery_str)
+
                 params.append(ou_id)
                 run_exec(conn, f"UPDATE outlet_items SET {', '.join(update_fields)} WHERE id = ?", tuple(params))
                 channels_updated.append("Outlet")
@@ -125,6 +129,10 @@ def propagate_product_to_channels(
                 if img_main:
                     update_fields.append("image_main = ?")
                     params.append(img_main)
+
+                if gallery and len(gallery) > 0:
+                    update_fields.append("images_gallery = ?")
+                    params.append(gallery_str)
 
                 if prod.get("colors"):
                     update_fields.append("color = ?")

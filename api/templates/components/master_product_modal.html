@@ -263,6 +263,43 @@
               </div>
             </div>
 
+            <!-- Galeria de Fotos (Upload Múltiplo) -->
+            <div style="background: var(--panel2, #1e293b); padding: 12px; border-radius: 10px; border: 1px solid var(--line, #334155); margin-bottom: 14px;">
+              <input type="hidden" name="images_gallery" :value="JSON.stringify(form.images_gallery || [])">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 8px;">
+                <div>
+                  <label style="font-size: 0.78rem; font-weight: 800; color: var(--text); margin: 0;">
+                    📸 Galeria de Fotos do Produto (<span x-text="(form.images_gallery || []).length"></span>)
+                  </label>
+                  <small style="display: block; font-size: 0.7rem; color: var(--muted, #94a3b8);">Envie múltiplas fotos de ângulos/cores e defina a capa com 1 clique.</small>
+                </div>
+                <label class="btn sm" style="padding: 4px 10px; font-size: 0.72rem; font-weight: 700; color: var(--tone-emerald); border: 1px solid var(--tone-emerald-border); background: var(--tone-emerald-bg); border-radius: 6px; cursor: pointer; margin: 0;">
+                  <span x-text="uploadingGallery ? '⏳ Enviando fotos...' : '📤 Enviar Fotos (Múltiplas)'"></span>
+                  <input type="file" accept="image/*" multiple style="display: none;" @change="uploadGallery($event)">
+                </label>
+              </div>
+              <div x-show="(form.images_gallery || []).length > 0">
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, 76px); gap: 10px; align-items: start;">
+                  <template x-for="(imgUrl, idx) in (form.images_gallery || [])" :key="idx">
+                    <div style="position: relative; width: 76px; height: 76px; border-radius: 8px; overflow: hidden; border: 1px solid var(--line, #334155); background: #000;">
+                      <img :src="imgUrl" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+                      <button type="button" @click="setMainFromGallery(imgUrl)" title="Definir como capa"
+                        style="position: absolute; left: 3px; bottom: 3px; padding: 1px 4px; min-width: 0; min-height: 0; line-height: 1.1; font-size: 9px; font-weight: 700; border-radius: 4px; border: none; background: rgba(0,0,0,0.78); color: #fbbf24; cursor: pointer;">
+                        ⭐
+                      </button>
+                      <button type="button" @click="removeGalleryImage(idx)" title="Remover foto"
+                        style="position: absolute; right: 3px; top: 3px; width: 16px; height: 16px; min-width: 0; min-height: 0; padding: 0; line-height: 1; font-size: 9px; font-weight: 700; border-radius: 999px; border: none; background: rgba(220,38,38,0.92); color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center;">
+                        ✕
+                      </button>
+                    </div>
+                  </template>
+                </div>
+              </div>
+              <div x-show="!form.images_gallery || form.images_gallery.length === 0" style="font-size: 0.75rem; color: var(--muted, #94a3b8); padding: 6px 0;">
+                Nenhuma foto extra na galeria ainda. Clique em <strong>Enviar Fotos (Múltiplas)</strong> acima para adicionar.
+              </div>
+            </div>
+
             <!-- Informativo da Estratégia de Mídia Desacoplada -->
             <div style="padding: 10px 14px; border-radius: 8px; background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.25); font-size: 0.76rem; color: var(--muted, #94a3b8); line-height: 1.4;">
               💡 <strong>Galerias Individuais por Canal</strong>: As fotos e mídias adicionais continuam gerenciadas com autonomia total nos modais dedicados de cada canal (<strong style="color: var(--text);">Outlet MAJ</strong> e <strong style="color: var(--text);">Atacado CNPJ</strong>), garantindo a melhor experiência visual e independência para cada tipo de cliente.

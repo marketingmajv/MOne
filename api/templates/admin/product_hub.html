@@ -324,6 +324,9 @@
 
   <!-- Modal de Fontes de Dados Conectadas -->
   {% include "components/product_sources_modal.html" %}
+  {% if can_first_release_modal %}
+  {% include "components/channel_first_release_modal.html" %}
+  {% endif %}
 
 </div>
 
@@ -343,6 +346,11 @@
         body: JSON.stringify({ channel, enabled: next })
       });
       const data = await resp.json();
+      if (data && data.needs_config && typeof openChannelFirstReleaseModal === 'function') {
+        btn.setAttribute('data-active', prev ? '1' : '0');
+        openChannelFirstReleaseModal(btn, data);
+        return;
+      }
       if (!resp.ok || !data.success) {
         btn.setAttribute('data-active', prev ? '1' : '0');
         alert(data.error || 'Falha ao atualizar canal.');

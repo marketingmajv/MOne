@@ -190,65 +190,250 @@ def validate_channel_write(
     return True, ""
 
 
+def _fetch_product_pricing_hints(
+    conn: Any,
+    slug: str,
+    name: str,
+    channel: str = "outlet",
+    existing_row: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
+    """Busca preços na Planilha de Preços oficial e faz fallback para canal/tabela products."""
+    hints: Dict[str, Any] = {
+        "price_original": float((existing_row or {}).get("price_original") or 0),
+        "price_outlet": float((existing_row or {}).get("price_outlet") or 0),
+        "installment_12": float((existing_row or {}).get("installment_12") or 0),
+        "installment_18": float((existing_row or {}).get("installment_18") or 0),
+        "stock_qty": int((existing_row or {}).get("stock_qty") or 1),
+        "location": str((existing_row or {}).get("location") or ("GALPÃO MAJ NOVO" if channel == "outlet" else "GALPÃO MAJ")),
+        "sheet_found": False,
+        "sheet_model": "",
+        "sheet_error": False,
+    }
+
+    # 1. Consulta direta na Planilha de Preços oficial
+    try:
+        from services.pricing_sheet_sync_service import lookup_channel_price_hints_from_sheet
+
+        sheet_res = lookup_channel_price_hints_from_sheet(slug, name, channel=channel)
+        hints.update(sheet_res)
+    except Exception as ex:
+        logger.warning("Falha ao consultar Planilha de Preços para %s (%s): %s", name, channel, ex)
+        hints["sheet_error"] = True
+
+    # 2. Fallback na tabela products se ainda não houver preço
+    if not hints["sheet_found"] and hints["price_outlet"] <= 0:
+        try:
+            row = conn.execute(
+                "SELECT price, installment_12x, installment_18x FROM products WHERE lower(name) = lower(%s) LIMIT 1",
+                (name,),
+            ).fetchone()
+            if row:
+                rd = dict(row) if isinstance(row, dict) or hasattr(row, "keys") else {
+                    "price": row[0], "installment_12x": row[1], "installment_18x": row[2]
+                }
+                p = float(rd.get("price") or 0)
+                hints["price_original"] = p
+                hints["price_outlet"] = p
+                hints["installment_12"] = float(rd.get("installment_12x") or 0)
+                hints["installment_18"] = float(rd.get("installment_18x") or 0)
+        except Exception:
+            pass
+    return hints
+
+
 def toggle_master_product_channel(
     product_id: int,
     channel: str,
     enabled: Optional[bool] = None,
+    channel_config: Optional[Dict[str, Any]] = None,
+    require_config_if_missing: bool = False,
 ) -> Dict[str, Any]:
-    """Liga ou desliga um canal na Central de Produtos E ativa/inativa o produto no canal."""
+    """Liga ou desliga um canal na Central de Produtos E cria/ativa o produto no canal."""
     ch = (channel or "").strip().lower()
     field = CHANNEL_FIELD_MAP.get(ch)
     if not field:
         raise ValueError(f"Canal inválido: {channel}")
 
     from services.product_hub_service import ensure_master_products_schema
+    import json
 
     ensure_master_products_schema()
     with db() as conn:
         row = conn.execute(
-            f"SELECT id, slug, name, {field} FROM master_products WHERE id = %s",
+            f"SELECT * FROM master_products WHERE id = %s",
             (product_id,),
         ).fetchone()
         if not row:
             raise ValueError("Produto mestre não encontrado.")
-        row_d = dict(row) if isinstance(row, dict) or hasattr(row, "keys") else {
-            "id": row[0], "slug": row[1], "name": row[2], field: row[3]
-        }
+        row_d = dict(row) if isinstance(row, dict) or hasattr(row, "keys") else {}
         current_val = True if row_d.get(field) is None else bool(row_d.get(field))
         new_val = (not current_val) if enabled is None else bool(enabled)
         slug = (row_d.get("slug") or "").strip().lower()
         name = row_d.get("name") or ""
+        category = row_d.get("category") or "Mobilidade Elétrica"
+        img_main = row_d.get("image_main") or ""
+        raw_gal = row_d.get("images_gallery")
+        gallery_str = raw_gal if isinstance(raw_gal, str) else json.dumps(raw_gal or [], ensure_ascii=False)
+        raw_specs = row_d.get("specs_json")
+        specs_str = raw_specs if isinstance(raw_specs, str) else json.dumps(raw_specs or {}, ensure_ascii=False)
+
+        target_status = "active" if new_val else "inactive"
+        if ch == "outlet":
+            ou_row = conn.execute(
+                "SELECT id, price_original, price_outlet, installment_12, installment_18, stock_qty, location FROM outlet_items WHERE slug = %s OR name = %s LIMIT 1",
+                (slug, name),
+            ).fetchone()
+            ou_dict = dict(ou_row) if (ou_row and (isinstance(ou_row, dict) or hasattr(ou_row, "keys"))) else None
+            ou_id = ou_dict["id"] if ou_dict else (ou_row[0] if ou_row else None)
+
+            if new_val and require_config_if_missing and not channel_config:
+                hints = _fetch_product_pricing_hints(conn, slug, name, channel="outlet", existing_row=ou_dict)
+                return {
+                    "success": False,
+                    "needs_config": True,
+                    "channel": "outlet",
+                    "product_id": product_id,
+                    "product_name": name,
+                    "hints": hints,
+                }
+
+            if channel_config:
+                p_orig = float(channel_config.get("price_original") or 0)
+                p_out = float(channel_config.get("price_outlet") or 0)
+                if p_out <= 0:
+                    raise ValueError("Informe um preço de venda válido (> 0) para liberar no Varejo.")
+                inst12 = float(channel_config.get("installment_12") or 0)
+                inst18 = float(channel_config.get("installment_18") or 0)
+                qty = max(0, int(channel_config.get("stock_qty") or 0))
+                loc = (channel_config.get("location") or "GALPÃO MAJ NOVO").strip()
+                if ou_id:
+                    conn.execute(
+                        """
+                        UPDATE outlet_items
+                        SET status = %s, price_original = %s, price_outlet = %s,
+                            installment_12 = %s, installment_18 = %s, stock_qty = %s,
+                            location = %s, updated_at = CURRENT_TIMESTAMP
+                        WHERE id = %s
+                        """,
+                        (target_status, p_orig, p_out, inst12, inst18, qty, loc, ou_id),
+                    )
+                else:
+                    conn.execute(
+                        """
+                        INSERT INTO outlet_items (
+                            slug, name, category, price_original, price_outlet,
+                            installment_12, installment_18, stock_qty, location,
+                            specs_json, description, image_main, images_gallery, status
+                        ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                        """,
+                        (
+                            slug, name, category, p_orig, p_out, inst12, inst18, qty, loc,
+                            specs_str, row_d.get("copy_outlet") or "", img_main, gallery_str, target_status,
+                        ),
+                    )
+            elif ou_id:
+                conn.execute(
+                    "UPDATE outlet_items SET status = %s, updated_at = CURRENT_TIMESTAMP WHERE id = %s",
+                    (target_status, ou_id),
+                )
+            elif new_val:
+                hints = _fetch_product_pricing_hints(conn, slug, name)
+                conn.execute(
+                    """
+                    INSERT INTO outlet_items (
+                        slug, name, category, price_original, price_outlet,
+                        installment_12, installment_18, stock_qty, location,
+                        specs_json, description, image_main, images_gallery, status
+                    ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                    """,
+                    (
+                        slug, name, category, hints["price_original"], hints["price_outlet"],
+                        hints["installment_12"], hints["installment_18"], 1, "GALPÃO MAJ NOVO",
+                        specs_str, row_d.get("copy_outlet") or "", img_main, gallery_str, target_status,
+                    ),
+                )
+
+        elif ch == "atacado":
+            at_slug = "v8-mini-ultra" if slug == "v8-mini" else slug
+            gp_alt = "gp1000" if slug == "gp-1000" else at_slug
+            at_row = conn.execute(
+                "SELECT id, price_original, price_outlet, installment_12, installment_18, stock_qty, location FROM atacado_items WHERE slug = %s OR slug = %s OR slug = %s OR name = %s LIMIT 1",
+                (at_slug, gp_alt, slug, name),
+            ).fetchone()
+            at_dict = dict(at_row) if (at_row and (isinstance(at_row, dict) or hasattr(at_row, "keys"))) else None
+            at_id = at_dict["id"] if at_dict else (at_row[0] if at_row else None)
+
+            if new_val and require_config_if_missing and not channel_config:
+                hints = _fetch_product_pricing_hints(conn, slug, name, channel="atacado", existing_row=at_dict)
+                return {
+                    "success": False,
+                    "needs_config": True,
+                    "channel": "atacado",
+                    "product_id": product_id,
+                    "product_name": name,
+                    "hints": hints,
+                }
+
+            if channel_config:
+                p_orig = float(channel_config.get("price_original") or 0)
+                p_out = float(channel_config.get("price_outlet") or 0)
+                if p_out <= 0:
+                    raise ValueError("Informe um preço de atacado válido (> 0) para liberar no canal.")
+                inst12 = float(channel_config.get("installment_12") or 0)
+                inst18 = float(channel_config.get("installment_18") or 0)
+                qty = max(0, int(channel_config.get("stock_qty") or 0))
+                loc = (channel_config.get("location") or "GALPÃO MAJ").strip()
+                if at_id:
+                    conn.execute(
+                        """
+                        UPDATE atacado_items
+                        SET status = %s, price_original = %s, price_outlet = %s,
+                            installment_12 = %s, installment_18 = %s, stock_qty = %s,
+                            location = %s, updated_at = CURRENT_TIMESTAMP
+                        WHERE id = %s
+                        """,
+                        (target_status, p_orig, p_out, inst12, inst18, qty, loc, at_id),
+                    )
+                else:
+                    conn.execute(
+                        """
+                        INSERT INTO atacado_items (
+                            slug, name, category, price_original, price_outlet,
+                            installment_12, installment_18, stock_qty, location,
+                            specs_json, description, image_main, images_gallery, status
+                        ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                        """,
+                        (
+                            at_slug, name, category, p_orig, p_out, inst12, inst18, qty, loc,
+                            specs_str, row_d.get("copy_atacado") or "", img_main, gallery_str, target_status,
+                        ),
+                    )
+            elif at_id:
+                conn.execute(
+                    "UPDATE atacado_items SET status = %s, updated_at = CURRENT_TIMESTAMP WHERE id = %s",
+                    (target_status, at_id),
+                )
+            elif new_val:
+                hints = _fetch_product_pricing_hints(conn, slug, name)
+                conn.execute(
+                    """
+                    INSERT INTO atacado_items (
+                        slug, name, category, price_original, price_outlet,
+                        installment_12, installment_18, stock_qty, location,
+                        specs_json, description, image_main, images_gallery, status
+                    ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                    """,
+                    (
+                        at_slug, name, category, hints["price_original"], hints["price_outlet"],
+                        hints["installment_12"], hints["installment_18"], 1, "GALPÃO MAJ",
+                        specs_str, row_d.get("copy_atacado") or "", img_main, gallery_str, target_status,
+                    ),
+                )
 
         conn.execute(
             f"UPDATE master_products SET {field} = %s, updated_at = CURRENT_TIMESTAMP WHERE id = %s",
             (new_val, product_id),
         )
-
-        target_status = "active" if new_val else "inactive"
-        if ch == "outlet":
-            ou_row = conn.execute(
-                "SELECT id FROM outlet_items WHERE slug = %s OR name = %s LIMIT 1",
-                (slug, name),
-            ).fetchone()
-            if ou_row:
-                ou_id = ou_row["id"] if isinstance(ou_row, dict) or hasattr(ou_row, "keys") else ou_row[0]
-                conn.execute(
-                    "UPDATE outlet_items SET status = %s, updated_at = CURRENT_TIMESTAMP WHERE id = %s",
-                    (target_status, ou_id),
-                )
-        elif ch == "atacado":
-            at_slug = "v8-mini-ultra" if slug == "v8-mini" else slug
-            gp_alt = "gp1000" if slug == "gp-1000" else at_slug
-            at_row = conn.execute(
-                "SELECT id FROM atacado_items WHERE slug = %s OR slug = %s OR slug = %s OR name = %s LIMIT 1",
-                (at_slug, gp_alt, slug, name),
-            ).fetchone()
-            if at_row:
-                at_id = at_row["id"] if isinstance(at_row, dict) or hasattr(at_row, "keys") else at_row[0]
-                conn.execute(
-                    "UPDATE atacado_items SET status = %s, updated_at = CURRENT_TIMESTAMP WHERE id = %s",
-                    (target_status, at_id),
-                )
         conn.commit()
 
     if ch == "showroom":

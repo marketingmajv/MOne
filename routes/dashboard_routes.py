@@ -75,6 +75,23 @@ def audit_logs():
     return render_template("audit_logs.html", logs=rows, q=q)
 
 
+@dashboard_bp.route("/media/products/<path:filename>")
+def serve_persistent_product_media(filename: str):
+    """Serve imagens persistidas no PostgreSQL (à prova de disco efêmero no Render)."""
+    from flask import Response
+    from services.media_storage_service import get_media_bytes
+
+    res = get_media_bytes(filename)
+    if not res:
+        abort(404)
+    raw_bytes, mime = res
+    return Response(
+        raw_bytes,
+        mimetype=mime,
+        headers={"Cache-Control": "public, max-age=31536000, immutable"},
+    )
+
+
 @dashboard_bp.route("/uploads/<path:filename>")
 @login_required
 def uploads(filename: str):

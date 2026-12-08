@@ -22,6 +22,7 @@ function masterProductModalComponent() {
     isEditing: false,
     uploadingMain: false,
     uploadingBanner: false,
+    uploadingGallery: false,
     isSyncingAi: false,
     aiUpdateNotice: false,
     aiDiffSummary: [],
@@ -36,6 +37,7 @@ function masterProductModalComponent() {
       status: 'active',
       image_main: '',
       banner_widescreen: '',
+      images_gallery: [],
       copy_atacado: '',
       copy_outlet: '',
       copy_showroom: '',
@@ -158,6 +160,7 @@ function masterProductModalComponent() {
         status: p.status || 'active',
         image_main: p.image_main || '',
         banner_widescreen: p.banner_widescreen || '',
+        images_gallery: Array.isArray(p.images_gallery) ? [...p.images_gallery] : (typeof p.images_gallery === 'string' && p.images_gallery.trim().startsWith('[') ? JSON.parse(p.images_gallery) : []),
         copy_atacado: p.copy_atacado || '',
         copy_outlet: p.copy_outlet || '',
         copy_showroom: p.copy_showroom || '',
@@ -314,6 +317,45 @@ function masterProductModalComponent() {
         if (targetField === 'banner_widescreen') this.uploadingBanner = false;
         event.target.value = '';
       }
+    },
+
+    async uploadGallery(event) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+      this.uploadingGallery = true;
+      try {
+        const fd = new FormData();
+        files.forEach(f => fd.append('gallery_files', f));
+        const resp = await fetch('/admin/central-produtos/api/upload-gallery', {
+          method: 'POST',
+          headers: { 'X-CSRFToken': getCsrfToken() },
+          body: fd
+        });
+        const data = await resp.json();
+        if (data.success && Array.isArray(data.urls) && data.urls.length > 0) {
+          const curr = Array.isArray(this.form.images_gallery) ? this.form.images_gallery : [];
+          data.urls.forEach(u => { if (u && !curr.includes(u)) curr.push(u); });
+          this.form.images_gallery = curr;
+          if (!this.form.image_main) this.form.image_main = data.urls[0];
+        } else {
+          alert('Não foi possível fazer upload da galeria.');
+        }
+      } catch (err) {
+        alert('Falha no upload da galeria: ' + err.message);
+      } finally {
+        this.uploadingGallery = false;
+        event.target.value = '';
+      }
+    },
+
+    removeGalleryImage(idx) {
+      if (Array.isArray(this.form.images_gallery)) {
+        this.form.images_gallery.splice(idx, 1);
+      }
+    },
+
+    setMainFromGallery(url) {
+      if (url) this.form.image_main = url;
     },
 
     addCustomSpec(k = '', v = '') {

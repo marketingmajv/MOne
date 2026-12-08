@@ -305,5 +305,59 @@
         "Observações da equipe": ""
       }
     }
+  },
+  {
+    "categoria": "Triciclo Elétrico",
+    "modelo": "LIBERTY PLUS MAJ",
+    "slug": "liberty-plus-maj",
+    "is_active": true,
+    "banner_image": "/public/images/models/banners/liberty-plus-maj-banner.webp",
+    "cutout_image": "/public/images/models/banners/liberty-plus-maj-banner.webp",
+    "hero_image": "/public/images/models/banners/liberty-plus-maj-banner.webp",
+    "promo_banner_image": "/public/images/models/banners/liberty-plus-maj-banner.webp",
+    "active_banner": "/public/images/models/banners/liberty-plus-maj-banner.webp",
+    "display_image": "/public/images/models/banners/liberty-plus-maj-banner.webp",
+    "share_image": "/public/images/liberty-plus-maj/liberty-plus-maj-01.webp",
+    "images": [
+      "/public/images/liberty-plus-maj/liberty-plus-maj-01.webp",
+      "/public/images/liberty-plus-maj/liberty-plus-maj-02.webp",
+      "/public/images/liberty-plus-maj/liberty-plus-maj-03.webp",
+      "/public/images/liberty-plus-maj/liberty-plus-maj-04.webp"
+    ],
+    "sections": {
+      "Identificação": {
+        "Marca": "MAJ Mobilidade",
+        "Versão / ano": "2026",
+        "Status": "Ativo"
+      },
+      "Desempenho": {
+        "Potência nominal (W)": "1000",
+        "Velocidade máxima (km/h)": "32",
+        "Modos de condução": "3 níveis",
+        "Possui ré?": "Sim"
+      },
+      "Bateria e autonomia": {
+        "Química / tipo": "LiFePO₄ / LFP Phylion",
+        "Voltagem (V)": "72V",
+        "Capacidade (Ah)": "32Ah",
+        "Capacidade (Wh)": "2304Wh",
+        "Autonomia conservadora (km)": "60",
+        "Autonomia máxima estimada (km)": "60"
+      },
+      "Estrutura e conforto": {
+        "Carga máxima (kg)": "180 kg"
+      },
+      "Segurança e componentes": {
+        "Freio dianteiro": "Manual",
+        "Freio traseiro": "Pedal"
+      },
+      "Uso e comercial": {
+        "Principal diferencial": "Configuração familiar para dois adultos e uma criança, cesta metálica dianteira e alta estabilidade com três rodas."
+      },
+      "Texto livre": {
+        "Descrição comercial livre": "Motor 1000W\nAté 32 km/h\nAutonomia de até 60 km*\nBateria 72V 32Ah LFP",
+        "Pontos fortes": "Configuração familiar, três rodas estáveis, bateria LFP Phylion de longa vida útil e cesta dianteira reforçada."
+      }
+    }
   }
 ]

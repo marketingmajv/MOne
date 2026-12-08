@@ -251,15 +251,19 @@ def sync_models_from_sheets(force: bool = False) -> Dict[str, Any]:
 
                 models_dict[m_key]["sections"][sheet] = sheet_data
 
-        # Mesclar modelos suplementares locais se não constarem na planilha
+        # Mesclar modelos suplementares locais se não constarem na planilha (deduplicando por slug)
+        existing_slugs = {str(v.get("slug") or "").strip().lower() for v in models_dict.values() if v.get("slug")}
         for supp_path in [BASE_DIR / "static" / "data" / "supplemental_models.json", BASE_DIR / "api" / "static" / "data" / "supplemental_models.json"]:
             if supp_path.is_file():
                 try:
                     with open(supp_path, "r", encoding="utf-8") as sf:
                         for sm in json.load(sf):
                             sk = sm.get("modelo", "").upper()
-                            if sk and sk not in models_dict:
+                            ss = str(sm.get("slug") or "").strip().lower()
+                            if sk and sk not in models_dict and (not ss or ss not in existing_slugs):
                                 models_dict[sk] = sm
+                                if ss:
+                                    existing_slugs.add(ss)
                     break
                 except Exception:
                     pass
@@ -306,6 +310,18 @@ def sync_models_from_sheets(force: bool = False) -> Dict[str, Any]:
             final_list = merge_showroom_overrides(final_list)
         except Exception as oe:
             logger.warning(f"Erro ao mesclar overrides do showroom: {oe}")
+
+        # Deduplicar por slug preservando ordem
+        deduped_list = []
+        seen_slugs = set()
+        for item in final_list:
+            sl = str(item.get("slug") or "").strip().lower()
+            if sl and sl in seen_slugs:
+                continue
+            if sl:
+                seen_slugs.add(sl)
+            deduped_list.append(item)
+        final_list = deduped_list
 
         # Ordenar por Modo de Menu (Categoria vs Livre/Aleatório) com Soberania Supabase
         menu_cfg = load_menu_config()

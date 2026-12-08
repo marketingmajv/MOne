@@ -131,6 +131,14 @@ ALL_PERMISSIONS = {
         "description": "Hub central de produtos, fichas técnicas canônicas e redistribuição para canais",
         "default_roles": ["admin", "support", "stock"],
     },
+    "channel_first_release_modal": {
+        "category": "comercial",
+        "label": "Configuração 1ª Liberação Canal (Beta)",
+        "icon": "🧪",
+        "description": "Exige configuração de preço, parcelamento e estoque ao liberar um produto pela 1ª vez no Varejo ou Atacado (delegação exclusiva Jam/Fauzer)",
+        "default_roles": ["super_admin"],
+        "super_admin_only": True,
+    },
     "prospector": {
         "category": "comercial",
         "label": "Prospecção de Leads",

@@ -1,0 +1,143 @@
+<!-- Modal: Configuração de 1ª Liberação de Produto no Canal (Beta Restrito) -->
+<div class="modal" id="channelFirstReleaseModal">
+  <div class="modal-card" style="max-width: 540px; width: 95%;">
+    <div class="modal-head">
+      <div>
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <h3 style="margin: 0; color: var(--text);" id="cfrModalTitle">Configurar 1ª Liberação no Canal</h3>
+          <span style="font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--tone-purple-bg); color: var(--tone-purple); border: 1px solid var(--tone-purple-border);">🧪 Beta</span>
+        </div>
+        <p style="margin: 4px 0 0; font-size: 12.5px; color: var(--muted);" id="cfrModalSubtitle">
+          Confira ou preencha os valores abaixo antes de ativar o produto neste canal.
+        </p>
+      </div>
+      <button type="button" class="modal-close-btn" onclick="closeModal('channelFirstReleaseModal')" aria-label="Fechar">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </div>
+
+    <div id="cfrSheetStatusBanner" style="margin-top: 12px; padding: 10px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 600;"></div>
+
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 14px;">
+      <div>
+        <label style="font-size: 12px; color: var(--muted); display: block; margin-bottom: 4px;">Preço Original / Tabela (R$)</label>
+        <input type="number" step="0.01" min="0" id="cfrPriceOriginal" class="form-input" placeholder="Ex: 12990.00">
+      </div>
+      <div>
+        <label style="font-size: 12px; color: var(--muted); display: block; margin-bottom: 4px;" id="cfrPriceLabel">Preço de Venda no Canal (R$) *</label>
+        <input type="number" step="0.01" min="0.01" id="cfrPriceOutlet" class="form-input" placeholder="Ex: 9990.00">
+      </div>
+      <div>
+        <label style="font-size: 12px; color: var(--muted); display: block; margin-bottom: 4px;">Parcela 12x (R$)</label>
+        <input type="number" step="0.01" min="0" id="cfrInst12" class="form-input" placeholder="Ex: 949.00">
+      </div>
+      <div>
+        <label style="font-size: 12px; color: var(--muted); display: block; margin-bottom: 4px;">Parcela 18x (R$)</label>
+        <input type="number" step="0.01" min="0" id="cfrInst18" class="form-input" placeholder="Ex: 669.00">
+      </div>
+      <div>
+        <label style="font-size: 12px; color: var(--muted); display: block; margin-bottom: 4px;">Estoque Inicial / Lote</label>
+        <input type="number" min="0" id="cfrStockQty" class="form-input" value="1">
+      </div>
+      <div>
+        <label style="font-size: 12px; color: var(--muted); display: block; margin-bottom: 4px;">Localização / Galpão</label>
+        <input type="text" id="cfrLocation" class="form-input" value="GALPÃO MAJ NOVO">
+      </div>
+    </div>
+
+    <div id="cfrErrorBox" style="display: none; margin-top: 12px; padding: 8px 12px; border-radius: 8px; background: var(--tone-red-bg); color: var(--tone-red); border: 1px solid var(--tone-red-border); font-size: 12.5px; font-weight: 600;"></div>
+
+    <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px;">
+      <button type="button" class="btn" onclick="closeModal('channelFirstReleaseModal')">Cancelar</button>
+      <button type="button" class="btn primary" id="cfrSubmitBtn" onclick="submitChannelFirstReleaseModal()">Salvar &amp; Liberar no Canal</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  window._cfrState = { btn: null, productId: null, channel: null };
+
+  function openChannelFirstReleaseModal(btn, data) {
+    window._cfrState = { btn, productId: data.product_id, channel: data.channel };
+    const chLabel = data.channel === 'outlet' ? 'Varejo (Outlet MAJ)' : 'Atacado CNPJ';
+    document.getElementById('cfrModalTitle').textContent = `Liberar "${data.product_name}" no ${chLabel}`;
+    document.getElementById('cfrPriceLabel').textContent = data.channel === 'outlet' ? 'Preço Outlet / Varejo (R$) *' : 'Preço Atacado CNPJ (R$) *';
+    const h = data.hints || {};
+    const banner = document.getElementById('cfrSheetStatusBanner');
+    if (h.sheet_found) {
+      banner.style.background = 'var(--tone-emerald-bg)';
+      banner.style.color = 'var(--tone-emerald)';
+      banner.style.border = '1px solid var(--tone-emerald-border)';
+      banner.textContent = `✅ Encontrado na Planilha de Preços (${h.sheet_model || data.product_name}) — confira os valores abaixo para liberar.`;
+    } else {
+      banner.style.background = 'var(--tone-amber-bg)';
+      banner.style.color = 'var(--tone-amber)';
+      banner.style.border = '1px solid var(--tone-amber-border)';
+      banner.textContent = h.sheet_error
+        ? '⚠️ Não foi possível consultar a Planilha de Preços agora — preencha os valores manualmente.'
+        : '⚠️ Este produto não consta na Planilha de Preços — preencha os valores manualmente para liberar.';
+    }
+    document.getElementById('cfrPriceOriginal').value = h.price_original > 0 ? h.price_original : '';
+    document.getElementById('cfrPriceOutlet').value = h.price_outlet > 0 ? h.price_outlet : '';
+    document.getElementById('cfrInst12').value = h.installment_12 > 0 ? h.installment_12 : '';
+    document.getElementById('cfrInst18').value = h.installment_18 > 0 ? h.installment_18 : '';
+    document.getElementById('cfrStockQty').value = h.stock_qty || 1;
+    document.getElementById('cfrLocation').value = data.channel === 'outlet' ? (h.location || 'GALPÃO MAJ NOVO') : 'GALPÃO MAJ';
+    const errEl = document.getElementById('cfrErrorBox');
+    errEl.style.display = 'none';
+    errEl.textContent = '';
+    openModal('channelFirstReleaseModal');
+  }
+
+  async function submitChannelFirstReleaseModal() {
+    const { btn, productId, channel } = window._cfrState || {};
+    const errEl = document.getElementById('cfrErrorBox');
+    const submitBtn = document.getElementById('cfrSubmitBtn');
+    const pOut = parseFloat(document.getElementById('cfrPriceOutlet').value || '0');
+    if (!pOut || pOut <= 0) {
+      errEl.textContent = 'Informe um preço de venda maior que zero para liberar o produto.';
+      errEl.style.display = 'block';
+      return;
+    }
+
+    const channel_config = {
+      price_original: parseFloat(document.getElementById('cfrPriceOriginal').value || '0') || 0,
+      price_outlet: pOut,
+      installment_12: parseFloat(document.getElementById('cfrInst12').value || '0') || 0,
+      installment_18: parseFloat(document.getElementById('cfrInst18').value || '0') || 0,
+      stock_qty: parseInt(document.getElementById('cfrStockQty').value || '1', 10) || 0,
+      location: (document.getElementById('cfrLocation').value || '').trim(),
+    };
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Liberando...';
+    errEl.style.display = 'none';
+    try {
+      const csrf = document.querySelector('input[name="csrf_token"]')?.value || '';
+      const resp = await fetch(`/admin/central-produtos/api/toggle-channel/${productId}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrf },
+        body: JSON.stringify({ channel, enabled: true, channel_config })
+      });
+      const data = await resp.json();
+      if (!resp.ok || !data.success) {
+        errEl.textContent = data.error || 'Erro ao liberar produto no canal.';
+        errEl.style.display = 'block';
+        return;
+      }
+      if (btn) btn.setAttribute('data-active', '1');
+      const item = (window.MASTER_PRODUCTS_LIST || []).find(p => Number(p.id) === Number(productId));
+      if (item) {
+        if (channel === 'atacado') item.sync_atacado = true;
+        if (channel === 'outlet') item.sync_outlet = true;
+      }
+      closeModal('channelFirstReleaseModal');
+    } catch (e) {
+      errEl.textContent = 'Erro de rede ao salvar configuração.';
+      errEl.style.display = 'block';
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Salvar & Liberar no Canal';
+    }
+  }
+</script>
