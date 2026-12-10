@@ -141,12 +141,12 @@
             <th style="padding: 10px 8px;">Montagem</th>
             <th style="padding: 10px 8px;">Entrega</th>
             <th style="padding: 10px 8px;">Status</th>
-            <th style="padding: 10px 8px; text-align: right;">Ações</th>
+            <th x-show="workshopLevel !== 'viewer'" style="padding: 10px 8px; text-align: right;">Ações</th>
           </tr>
         </thead>
         <tbody>
           <template x-if="!loading && items.length === 0">
-            <tr><td colspan="9" style="padding: 28px; text-align: center; color: var(--muted, #94a3b8);">Nenhum agendamento encontrado.</td></tr>
+            <tr><td :colspan="workshopLevel === 'viewer' ? 8 : 9" style="padding: 28px; text-align: center; color: var(--muted, #94a3b8);">Nenhum agendamento encontrado.</td></tr>
           </template>
           <template x-for="item in items" :key="item.id">
             <tr style="border-bottom: 1px solid rgba(255,255,255,0.06);">
@@ -166,7 +166,7 @@
               <td style="padding: 10px 8px;">
                 <span style="padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700;" :style="statusBadgeClass(item.effective_status)" x-text="statusLabel(item.effective_status)"></span>
               </td>
-              <td style="padding: 10px 8px; text-align: right; white-space: nowrap;">
+              <td x-show="workshopLevel !== 'viewer'" style="padding: 10px 8px; text-align: right; white-space: nowrap;">
                 <template x-if="item.can_edit">
                   <div style="display: inline-flex; gap: 6px;">
                     <button type="button" class="btn" style="padding: 4px 8px; font-size: 12px;" x-show="item.status === 'agendada'" @click="quickUpdateStatus(item, 'em_montagem')" title="Iniciar">▶</button>
@@ -174,6 +174,9 @@
                     <button type="button" class="btn" style="padding: 4px 8px; font-size: 12px;" @click="openEditScheduleModal(item)" title="Editar">✎</button>
                     <button type="button" class="btn" style="padding: 4px 8px; font-size: 12px; color: var(--tone-red);" @click="deleteScheduleItem(item)" title="Excluir">🗑</button>
                   </div>
+                </template>
+                <template x-if="!item.can_edit">
+                  <span style="font-size: 11px; color: var(--muted, #94a3b8); padding: 3px 8px; border-radius: 6px; border: 1px solid var(--line, #e2e8f0);" title="Apenas o vendedor responsável ou a gerência pode editar">🔒 Outro vendedor</span>
                 </template>
               </td>
             </tr>
