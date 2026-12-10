@@ -47,9 +47,7 @@ def agenda_montagens_page():
 
     is_super_admin = ((me.get("username") or "").strip().lower() in {"jam", "fauzer"}) if me else False
     workshop_level = get_user_workshop_level(me)
-    can_quota_moderation = bool(
-        me and user_has_permission(me, "workshop_quota_moderation") and workshop_level == "manager"
-    )
+    can_quota_moderation = bool(me and workshop_level == "manager")
     return render_template(
         "workshop_schedule.html",
         me=me,
@@ -94,7 +92,7 @@ def api_list_schedules():
     }
     data = list_schedules_dashboard(me, week_start_str=week_start, filters=filters)
     lvl = get_user_workshop_level(me)
-    if not (user_has_permission(me, "workshop_quota_moderation") and lvl == "manager"):
+    if lvl != "manager":
         data["overflow_alerts"] = []
     return jsonify({"status": "success", "workshop_level": lvl, **data})
 
@@ -129,7 +127,7 @@ def api_create_schedule():
 def api_moderate_overflow(item_id: int):
     """Modera estouro de cota (reagendar próxima semana ou marcar como cota excedente)."""
     me = current_user()
-    if not user_has_permission(me, "workshop_schedule") or not user_has_permission(me, "workshop_quota_moderation"):
+    if not user_has_permission(me, "workshop_schedule") or not is_workshop_manager(me):
         return _deny_api()
     payload = request.get_json(silent=True) or {}
     action = (payload.get("action") or "").strip()
@@ -149,14 +147,9 @@ def api_moderate_overflow(item_id: int):
 @workshop_schedule_bp.route("/api/agenda-montagens/overflow-summary", methods=["GET"])
 @login_required
 def api_overflow_summary():
-    """Resumo leve de estouros de cota para o banner vermelho global da gerência."""
+    """Resumo leve de estouros de cota para o badge vermelho na sidebar da gerência."""
     me = current_user()
-    if not (
-        me
-        and user_has_permission(me, "workshop_schedule")
-        and user_has_permission(me, "workshop_quota_moderation")
-        and is_workshop_manager(me)
-    ):
+    if not (me and user_has_permission(me, "workshop_schedule") and is_workshop_manager(me)):
         return jsonify({"success": True, "count": 0, "summary": ""})
     try:
         data = list_schedules_dashboard(me, filters={})

@@ -183,6 +183,15 @@ function workshopScheduleApp(rootEl) {
         this.items = data.items || [];
         this.allWeekItems = data.all_week_items || [];
         this.overflowAlerts = data.overflow_alerts || [];
+        const wsBadge = document.getElementById("workshopOverflowSidebarBadge");
+        if (wsBadge) {
+          if (this.overflowAlerts.length > 0) {
+            wsBadge.textContent = this.overflowAlerts.length;
+            wsBadge.style.display = "inline-flex";
+          } else {
+            wsBadge.style.display = "none";
+          }
+        }
       } catch (e) {
         this.notify("Erro de conexão ao carregar agenda.", "error");
       } finally {
