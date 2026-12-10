@@ -22,6 +22,7 @@ function employeePortal() {
     editRequestReasonInput: '',
     isSubmittingRequest: false,
     csrfToken: cfg.csrfToken || '',
+    questionIds: cfg.questionIds || [],
     answers: cfg.answers || {},
     reportStatus: cfg.reportStatus || 'draft',
     pointsAwarded: cfg.pointsAwarded || 0,
@@ -37,6 +38,25 @@ function employeePortal() {
     initPortal() {
       this.updateCountdown();
       setInterval(() => this.updateCountdown(), 1000);
+    },
+
+    isAnswered(qId) {
+      const val = this.answers && this.answers[qId];
+      return typeof val === 'string' && val.trim().length > 0;
+    },
+
+    get answeredCount() {
+      if (!this.questionIds || !this.questionIds.length) return 0;
+      return this.questionIds.filter((id) => this.isAnswered(id)).length;
+    },
+
+    get totalQuestions() {
+      return (this.questionIds && this.questionIds.length) || 0;
+    },
+
+    get progressPercent() {
+      if (!this.totalQuestions) return 0;
+      return Math.round((this.answeredCount / this.totalQuestions) * 100);
     },
 
     updateCountdown() {
