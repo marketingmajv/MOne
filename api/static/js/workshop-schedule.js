@@ -38,6 +38,7 @@ function workshopScheduleApp(rootEl) {
     accessRules: [],
     items: [],
     allWeekItems: [],
+    overflowAlerts: [],
     hints: { models: [], recent_orders: [], chassis_list: [] },
     filters: { search: "", status: "", service_type: "", employee_id: "" },
     toast: { show: false, message: "", type: "success" },
@@ -181,6 +182,7 @@ function workshopScheduleApp(rootEl) {
         this.bySeller = data.by_seller || [];
         this.items = data.items || [];
         this.allWeekItems = data.all_week_items || [];
+        this.overflowAlerts = data.overflow_alerts || [];
       } catch (e) {
         this.notify("Erro de conexão ao carregar agenda.", "error");
       } finally {
@@ -191,6 +193,25 @@ function workshopScheduleApp(rootEl) {
     goToWeek(ref) {
       this.weekRef = ref || "";
       this.loadDashboard();
+    },
+
+    async moderateOverflow(itemId, action) {
+      try {
+        const resp = await fetch(`/api/agenda-montagens/${itemId}/moderate-overflow`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action }),
+        });
+        const data = await resp.json();
+        if (data.status !== "success") {
+          this.notify(data.message || "Erro ao moderar estouro.", "error");
+          return;
+        }
+        this.notify(action === "approve_overflow" ? "Marcado como Cota Excedente!" : "Reagendado para a próxima semana!");
+        await this.loadDashboard();
+      } catch (e) {
+        this.notify("Erro ao moderar estouro.", "error");
+      }
     },
 
     applyOrderHint(orderNumber) {

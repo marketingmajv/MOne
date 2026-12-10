@@ -92,6 +92,39 @@
     </div>
   </div>
 
+  {% if can_quota_moderation %}
+  <!-- Banner de Moderação de Estouro de Cotas (Beta Restrito) -->
+  <template x-if="overflowAlerts.length > 0">
+    <div class="panel" style="padding: 14px 18px; border: 1px solid rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.08);">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px;">
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <strong style="color: #d97706; font-size: 14px;">⚠️ Estouro de Cota Detectado (<span x-text="overflowAlerts.length"></span>)</strong>
+          <span style="font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(168, 85, 247, 0.15); color: #a855f7; border: 1px solid rgba(168, 85, 247, 0.35);">🧪 Beta Restrito</span>
+          {% if is_super_admin %}
+          <a href="{{ url_for('users') }}" style="font-size: 11.5px; font-weight: 700; color: var(--tone-sky); text-decoration: none;">👥 Delegar testador</a>
+          {% endif %}
+        </div>
+        <span style="font-size: 12px; color: var(--muted, #94a3b8);">Modere abaixo reagendando para a próxima semana ou aprovando como cota excedente.</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 8px;">
+        <template x-for="al in overflowAlerts" :key="al.id">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding: 10px 12px; border-radius: 10px; background: var(--panel, #111827); border: 1px solid var(--line, #2a3244);">
+            <div style="font-size: 12.5px;">
+              <strong style="color: var(--text, #f8fafc);" x-text="al.customer_name + ' • ' + al.vehicle_model"></strong>
+              <span style="color: var(--muted, #94a3b8); margin-left: 6px;" x-text="'(' + serviceLabel(al.service_type) + ' • ' + al.employee_name + ')'"></span>
+              <div style="font-size: 11.5px; color: #f59e0b; font-weight: 600; margin-top: 2px;" x-text="al.reason"></div>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button type="button" class="btn sm" @click="moderateOverflow(al.id, 'reschedule_next_week')" style="font-size: 12px; border: 1px solid rgba(56, 189, 248, 0.4); color: var(--tone-sky);">📅 Reagendar Próx. Semana</button>
+              <button type="button" class="btn sm" @click="moderateOverflow(al.id, 'approve_overflow')" style="font-size: 12px; border: 1px solid rgba(16, 185, 129, 0.4); color: #10b981;">✅ Marcar Cota Excedente</button>
+            </div>
+          </div>
+        </template>
+      </div>
+    </div>
+  </template>
+  {% endif %}
+
   <!-- Navegação de Abas -->
   <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
     <button type="button" class="btn" :class="{ 'primary': activeTab === 'list' }" @click="activeTab = 'list'">📋 Lista de Entregas</button>
@@ -165,6 +198,9 @@
               <td style="padding: 10px 8px; color: var(--text, #f8fafc);" x-text="formatDateBr(item.scheduled_delivery_date)"></td>
               <td style="padding: 10px 8px;">
                 <span style="padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700;" :style="statusBadgeClass(item.effective_status)" x-text="statusLabel(item.effective_status)"></span>
+                <template x-if="item.overflow_approved">
+                  <span style="display: inline-block; margin-left: 4px; padding: 2px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 700; background: rgba(245, 158, 11, 0.15); color: #d97706; border: 1px solid rgba(245, 158, 11, 0.35);">⚡ Excedente</span>
+                </template>
               </td>
               <td x-show="workshopLevel !== 'viewer'" style="padding: 10px 8px; text-align: right; white-space: nowrap;">
                 <template x-if="item.can_edit">
@@ -385,5 +421,5 @@
   {% include 'workshop_schedule_modals.html' %}
 </div>
 
-<script src="{{ url_for('static', filename='js/workshop-schedule.js') }}"></script>
+<script src="{{ url_for('static', filename='js/workshop-schedule.js', v='20261210_01') }}"></script>
 {% endblock %}

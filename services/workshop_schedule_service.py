@@ -7,8 +7,9 @@ Segregação estrita modular (< 500 linhas).
 from __future__ import annotations
 
 import logging
+from collections import defaultdict
 from datetime import date, datetime, timedelta
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 from database import db
 from services.workshop_access_service import (
@@ -77,6 +78,7 @@ def _enrich_schedule(row_dict: Dict[str, Any], emp_map: Dict[int, Dict[str, Any]
     is_overdue = status not in ("concluida", "cancelada") and bool(delivery_date) and delivery_date < today_iso
     row_dict["is_overdue"] = is_overdue
     row_dict["effective_status"] = "atrasada" if is_overdue else status
+    row_dict["overflow_approved"] = bool(row_dict.get("overflow_approved"))
 
     if user:
         lvl = get_user_workshop_level(user)
@@ -180,6 +182,7 @@ def list_schedules_dashboard(
         "by_seller": sorted(seller_stats.values(), key=lambda x: x["total"], reverse=True),
         "items": filtered,
         "all_week_items": week_items,
+        "overflow_alerts": _detect_quota_overflows(week_items, active_employees),
         "kpis": {
             "assemblies_today": assemblies_today,
             "daily_assemblies_quota": sum(e["effective_daily_assembly"] for e in active_employees),
@@ -246,6 +249,109 @@ def create_schedule(data: Dict[str, Any], user: Dict[str, Any]) -> Dict[str, Any
         row = exec_sql(conn, "SELECT * FROM workshop_schedules WHERE id = ?", (item_id,)).fetchone()
         emp_map = {int(e["id"]): e for e in list_employees(include_inactive=True)}
         return _enrich_schedule(row_to_dict(row), emp_map, user)
+
+
+def _detect_quota_overflows(week_items: List[Dict[str, Any]], active_employees: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Identifica agendamentos acima da cota diária (global ou por funcionário) pendentes de moderação."""
+    emp_map = {int(e["id"]): e for e in active_employees}
+    global_daily = {
+        "montagem": sum(int(e.get("effective_daily_assembly") or 0) for e in active_employees),
+        "revisao": sum(int(e.get("effective_daily_revision") or 0) for e in active_employees),
+    }
+    day_counts: Dict[Tuple[str, str], int] = defaultdict(int)
+    emp_day_counts: Dict[Tuple[str, int, str], int] = defaultdict(int)
+    alerts: List[Dict[str, Any]] = []
+
+    for item in week_items:
+        if item.get("status") == "cancelada":
+            continue
+        st = (item.get("service_type") or "montagem").lower()
+        if st not in ("montagem", "revisao"):
+            continue
+        d_str = (item.get("scheduled_assembly_date") or "")[:10]
+        if not d_str:
+            continue
+
+        day_counts[(d_str, st)] += 1
+        g_cnt = day_counts[(d_str, st)]
+        g_quota = global_daily.get(st, 0)
+
+        eid = item.get("employee_id")
+        e_cnt, e_quota, e_name = 0, 0, item.get("employee_name") or "A definir"
+        if eid and int(eid) in emp_map:
+            emp = emp_map[int(eid)]
+            e_name = emp["name"]
+            emp_day_counts[(d_str, int(eid), st)] += 1
+            e_cnt = emp_day_counts[(d_str, int(eid), st)]
+            e_quota = int(emp.get("effective_daily_assembly" if st == "montagem" else "effective_daily_revision") or 0)
+
+        if item.get("overflow_approved"):
+            continue
+
+        reasons = []
+        if g_quota > 0 and g_cnt > g_quota:
+            lbl = "Montagens" if st == "montagem" else "Revisões"
+            reasons.append(f"Global {d_str[8:10]}/{d_str[5:7]}: {g_cnt}/{g_quota} {lbl}")
+        if e_quota > 0 and e_cnt > e_quota:
+            reasons.append(f"{e_name}: {e_cnt}/{e_quota}/dia")
+
+        if reasons:
+            alerts.append({
+                "id": item["id"],
+                "customer_name": item.get("customer_name"),
+                "vehicle_model": item.get("vehicle_model"),
+                "order_number": item.get("order_number"),
+                "service_type": st,
+                "employee_name": e_name,
+                "seller_name": item.get("seller_name"),
+                "scheduled_assembly_date": d_str,
+                "scheduled_delivery_date": (item.get("scheduled_delivery_date") or "")[:10],
+                "reason": " • ".join(reasons),
+            })
+    return alerts
+
+
+def moderate_schedule_overflow(item_id: int, action: str, user: Dict[str, Any]) -> Dict[str, Any]:
+    """Modera estouro de cota: aprova como cota excedente ou reagenda para próxima semana (+7 dias)."""
+    if not is_workshop_manager(user):
+        raise PermissionError("Apenas a gerência da oficina pode moderar estouros de cota.")
+
+    with db() as conn:
+        ensure_workshop_schema(conn)
+        row = exec_sql(conn, "SELECT * FROM workshop_schedules WHERE id = ?", (item_id,)).fetchone()
+        if not row:
+            raise ValueError("Agendamento não encontrado.")
+        curr = row_to_dict(row)
+
+        if action == "approve_overflow":
+            exec_sql(
+                conn,
+                "UPDATE workshop_schedules SET overflow_approved = 1, updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+                (item_id,),
+            )
+        elif action == "reschedule_next_week":
+            asm_dt = date.fromisoformat((curr["scheduled_assembly_date"] or "")[:10]) + timedelta(days=7)
+            del_dt = date.fromisoformat((curr["scheduled_delivery_date"] or "")[:10]) + timedelta(days=7)
+            if asm_dt.weekday() == 6:
+                asm_dt += timedelta(days=1)
+            if del_dt.weekday() == 6:
+                del_dt += timedelta(days=1)
+            exec_sql(
+                conn,
+                """
+                UPDATE workshop_schedules
+                SET scheduled_assembly_date = ?, scheduled_delivery_date = ?, overflow_approved = 0, updated_at = CURRENT_TIMESTAMP
+                WHERE id = ?
+                """,
+                (asm_dt.isoformat(), del_dt.isoformat(), item_id),
+            )
+        else:
+            raise ValueError("Ação de moderação inválida.")
+
+        conn.commit()
+        updated = exec_sql(conn, "SELECT * FROM workshop_schedules WHERE id = ?", (item_id,)).fetchone()
+        emp_map = {int(e["id"]): e for e in list_employees(include_inactive=True)}
+        return _enrich_schedule(row_to_dict(updated), emp_map, user)
 
 
 def update_schedule(item_id: int, data: Dict[str, Any], user: Dict[str, Any]) -> Dict[str, Any]:

@@ -127,6 +127,16 @@ def ensure_workshop_schema(conn: Any) -> None:
                 except Exception:
                     pass
 
+    try:
+        col_sql = "ALTER TABLE workshop_schedules ADD COLUMN IF NOT EXISTS overflow_approved INTEGER NOT NULL DEFAULT 0" if pg else "ALTER TABLE workshop_schedules ADD COLUMN overflow_approved INTEGER NOT NULL DEFAULT 0"
+        conn.execute(col_sql)
+    except Exception:
+        if pg:
+            try:
+                conn.rollback()
+            except Exception:
+                pass
+
     row = conn.execute("SELECT COUNT(*) AS total FROM workshop_employees").fetchone()
     total = row["total"] if isinstance(row, dict) else (row[0] if row else 0)
     if int(total or 0) == 0:

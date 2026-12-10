@@ -132,6 +132,14 @@ ALL_PERMISSIONS = {
         "default_roles": ["super_admin"],
         "super_admin_only": True,
     },
+    "workshop_quota_moderation": {
+        "category": "comercial",
+        "label": "Moderação de Estouro de Cotas (Beta)",
+        "icon": "🧪",
+        "description": "Exibe alerta de estouro de cota na Oficina para reagendar ou marcar cota excedente (delegação exclusiva Jam/Fauzer)",
+        "default_roles": ["super_admin"],
+        "super_admin_only": True,
+    },
     "product_hub": {
         "category": "comercial",
         "label": "Central de Produtos Mestre",

@@ -20,6 +20,7 @@ from services.workshop_schedule_service import (
     list_access_rules,
     list_employees,
     list_schedules_dashboard,
+    moderate_schedule_overflow,
     rotate_tv_token,
     set_user_access_level,
     update_employee,
@@ -46,12 +47,16 @@ def agenda_montagens_page():
 
     is_super_admin = ((me.get("username") or "").strip().lower() in {"jam", "fauzer"}) if me else False
     workshop_level = get_user_workshop_level(me)
+    can_quota_moderation = bool(
+        me and user_has_permission(me, "workshop_quota_moderation") and workshop_level == "manager"
+    )
     return render_template(
         "workshop_schedule.html",
         me=me,
         is_manager=(workshop_level == "manager"),
         workshop_level=workshop_level,
         is_super_admin=is_super_admin,
+        can_quota_moderation=can_quota_moderation,
         tv_token=get_tv_token() if workshop_level == "manager" else "",
     )
 
@@ -88,7 +93,10 @@ def api_list_schedules():
         "search": (request.args.get("search") or "").strip(),
     }
     data = list_schedules_dashboard(me, week_start_str=week_start, filters=filters)
-    return jsonify({"status": "success", "workshop_level": get_user_workshop_level(me), **data})
+    lvl = get_user_workshop_level(me)
+    if not (user_has_permission(me, "workshop_quota_moderation") and lvl == "manager"):
+        data["overflow_alerts"] = []
+    return jsonify({"status": "success", "workshop_level": lvl, **data})
 
 
 @workshop_schedule_bp.route("/api/agenda-montagens", methods=["POST"])
@@ -114,6 +122,28 @@ def api_create_schedule():
     except Exception as ex:
         logger.error("Erro ao criar agendamento: %s", ex, exc_info=True)
         return jsonify({"status": "error", "message": "Erro interno ao salvar agendamento."}), 500
+
+
+@workshop_schedule_bp.route("/api/agenda-montagens/<int:item_id>/moderate-overflow", methods=["POST"])
+@login_required
+def api_moderate_overflow(item_id: int):
+    """Modera estouro de cota (reagendar próxima semana ou marcar como cota excedente)."""
+    me = current_user()
+    if not user_has_permission(me, "workshop_schedule") or not user_has_permission(me, "workshop_quota_moderation"):
+        return _deny_api()
+    payload = request.get_json(silent=True) or {}
+    action = (payload.get("action") or "").strip()
+    try:
+        item = moderate_schedule_overflow(item_id, action, me)
+        audit("workshop_overflow_moderate", f"Agendamento #{item_id} moderado: {action}")
+        return jsonify({"status": "success", "item": item})
+    except PermissionError as err:
+        return jsonify({"status": "error", "message": str(err)}), 403
+    except ValueError as err:
+        return jsonify({"status": "error", "message": str(err)}), 400
+    except Exception as ex:
+        logger.error("Erro ao moderar estouro: %s", ex, exc_info=True)
+        return jsonify({"status": "error", "message": "Erro interno ao moderar estouro."}), 500
 
 
 @workshop_schedule_bp.route("/api/agenda-montagens/<int:item_id>", methods=["PATCH"])
