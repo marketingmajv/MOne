@@ -146,6 +146,27 @@ def api_moderate_overflow(item_id: int):
         return jsonify({"status": "error", "message": "Erro interno ao moderar estouro."}), 500
 
 
+@workshop_schedule_bp.route("/api/agenda-montagens/overflow-summary", methods=["GET"])
+@login_required
+def api_overflow_summary():
+    """Resumo leve de estouros de cota para o banner vermelho global da gerência."""
+    me = current_user()
+    if not (
+        me
+        and user_has_permission(me, "workshop_schedule")
+        and user_has_permission(me, "workshop_quota_moderation")
+        and is_workshop_manager(me)
+    ):
+        return jsonify({"success": True, "count": 0, "summary": ""})
+    try:
+        data = list_schedules_dashboard(me, filters={})
+        alerts = data.get("overflow_alerts") or []
+        summary = f"{len(alerts)} agendamento(s) aguardando moderação ({alerts[0]['reason']})" if alerts else ""
+        return jsonify({"success": True, "count": len(alerts), "summary": summary})
+    except Exception:
+        return jsonify({"success": True, "count": 0, "summary": ""})
+
+
 @workshop_schedule_bp.route("/api/agenda-montagens/<int:item_id>", methods=["PATCH"])
 @login_required
 def api_update_schedule(item_id: int):

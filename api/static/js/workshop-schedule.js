@@ -208,6 +208,7 @@ function workshopScheduleApp(rootEl) {
           return;
         }
         this.notify(action === "approve_overflow" ? "Marcado como Cota Excedente!" : "Reagendado para a próxima semana!");
+        try { sessionStorage.removeItem("mone_workshop_overflow_cache"); } catch (e) {}
         await this.loadDashboard();
       } catch (e) {
         this.notify("Erro ao moderar estouro.", "error");
