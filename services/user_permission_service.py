@@ -58,6 +58,14 @@ ALL_PERMISSIONS = {
         "description": "Assistente comercial inteligente e de produtos",
         "default_roles": ["admin", "support", "sales", "finance", "stock"],
     },
+    "product_hub_color_visibility": {
+        "category": "comercial",
+        "label": "Visibilidade de Cores na Central (Beta)",
+        "icon": "🧪",
+        "description": "Libera o controle de cores Ativas/Ocultas por produto na Central de Produtos (delegação exclusiva Jam/Fauzer)",
+        "default_roles": ["super_admin"],
+        "super_admin_only": True,
+    },
     "sales": {
         "category": "comercial",
         "label": "Vendas & Pedidos",

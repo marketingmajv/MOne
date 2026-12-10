@@ -791,17 +791,22 @@
     "modelo": "RIDE ON",
     "categoria": "Scooter",
     "is_active": true,
-    "banner_image": "/public/images/models/banners/ride-on-banner.webp",
+    "banner_image": "/public/images/models/banners/ride-on-banner-promo.webp",
     "promo_banner_image": "/public/images/models/banners/ride-on-banner-promo.webp",
     "active_banner_type": "atemporal",
     "active_image_type": "atemporal",
     "hero_image": "/public/images/models/banners/ride-on-banner.webp",
-    "display_image": "/public/images/models/banners/ride-on-banner.webp",
+    "display_image": "/public/images/models/banners/ride-on-banner-promo.webp",
     "descricao_livre": "Excelente custo-benefício em uma scooter mais leve e prática, com baú e dimensões favoráveis para trajetos urbanos curtos.",
     "metrics": {
       "potencia_nominal_w": "800W",
       "velocidade_max_kmh": "Até 32 km/h",
-      "autonomia_conservadora_km": "Até 50 km"
+      "autonomia_conservadora_km": "Até 50 km",
+      "autonomia_maxima_km": "Até 50 km",
+      "voltagem_v": "48V Lítio",
+      "carga_maxima_kg": "160 kg",
+      "freios": "Diant: Hidráulico / Tras: Tambor",
+      "diferencial": "Excelente custo-benefício em uma scooter mais leve e prática, com baú e dimensões favoráveis para trajetos urbanos curtos."
     }
   },
   "rz-110": {

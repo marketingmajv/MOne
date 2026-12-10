@@ -398,9 +398,23 @@
 
           <!-- ABA 4: CORES & VARIAÇÕES -->
           <div x-show="activeTab === 'cores'">
+            {% if can_color_visibility %}
+            <input type="hidden" name="hidden_colors_json" :value="JSON.stringify(hiddenColors)">
+            <div style="padding: 10px 14px; border-radius: 10px; background: rgba(0, 204, 136, 0.08); border: 1px solid rgba(0, 204, 136, 0.25); margin-bottom: 14px; font-size: 0.78rem; color: var(--text); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+              <div>🎨 <strong>Gerenciador de Cores</strong>: Clique no olho para <strong>Ativar/Ocultar</strong> nos canais sem perder o cadastro.</div>
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <span style="font-size: 0.7rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(168, 85, 247, 0.15); color: #a855f7; border: 1px solid rgba(168, 85, 247, 0.35);">🧪 Beta Restrito</span>
+                {% if me and (me.username or '')|lower in ['jam', 'fauzer'] %}
+                <a href="{{ url_for('users') }}" style="font-size: 0.72rem; font-weight: 700; color: var(--tone-sky); text-decoration: none;">👥 Delegar testador</a>
+                {% endif %}
+              </div>
+            </div>
+            {% else %}
+            <input type="hidden" name="hidden_colors_json" value="[]">
             <div style="padding: 12px 16px; border-radius: 10px; background: rgba(0, 204, 136, 0.08); border: 1px solid rgba(0, 204, 136, 0.25); margin-bottom: 16px; font-size: 0.8rem; color: var(--text);">
               🎨 <strong>Gerenciador de Cores Oficiais</strong>: Cadastre as cores disponíveis para este modelo. Essas cores são sincronizadas automaticamente com o catálogo de <strong>Atacado B2B</strong> e exibidas no modal interno para os lojistas.
             </div>
+            {% endif %}
 
             <!-- Campo de Inserção Rápida de Tags/Chips -->
             <div style="background: var(--panel2, #1e293b); border: 1px solid var(--line, #334155); border-radius: 12px; padding: 16px; margin-bottom: 16px;">
@@ -408,18 +422,8 @@
                 Adicionar Nova Cor (ou cole cores separadas por vírgula):
               </label>
               <div style="display: flex; gap: 8px;">
-                <input type="text"
-                       x-model="newColorInput"
-                       @keydown.enter.prevent="addColor()"
-                       placeholder="Ex: Bege com Vinho, Pérola, Verde..."
-                       class="form-input"
-                       style="flex: 1; font-size: 0.88rem;">
-                <button type="button"
-                        class="btn primary"
-                        @click="addColor()"
-                        style="display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;">
-                  <span>➕ Adicionar</span>
-                </button>
+                <input type="text" x-model="newColorInput" @keydown.enter.prevent="addColor()" placeholder="Ex: Bege com Vinho, Pérola, Verde..." class="form-input" style="flex: 1; font-size: 0.88rem;">
+                <button type="button" class="btn primary" @click="addColor()" style="display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;"><span>➕ Adicionar</span></button>
               </div>
               <small style="font-size: 0.72rem; color: var(--muted, #94a3b8); display: block; margin-top: 6px;">
                 Dica: Pressione <strong>Enter</strong> ou clique em <strong>Adicionar</strong>. Você também pode colar múltiplos nomes separados por vírgula.
@@ -431,14 +435,12 @@
               <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
                 <label style="font-size: 0.82rem; font-weight: 700; color: var(--text); margin: 0;">
                   Cores Cadastradas (<span x-text="colorTags.length"></span>)
+                  {% if can_color_visibility %}
+                  <span style="font-size: 0.74rem; font-weight: 600; color: var(--muted); margin-left: 6px;" x-show="colorTags.length > 0"
+                        x-text="'• Ativas: ' + (colorTags.length - hiddenColors.length) + ' | Ocultas: ' + hiddenColors.length"></span>
+                  {% endif %}
                 </label>
-                <button type="button"
-                        x-show="colorTags.length > 0"
-                        @click="colorTags = []; syncColorsString();"
-                        class="btn sm"
-                        style="color: #ef4444; font-size: 0.72rem; padding: 2px 8px; background: transparent; border: 1px solid rgba(239, 68, 68, 0.3);">
-                  Limpar todas
-                </button>
+                <button type="button" x-show="colorTags.length > 0" @click="colorTags = []; hiddenColors = []; syncColorsString();" class="btn sm" style="color: #ef4444; font-size: 0.72rem; padding: 2px 8px; background: transparent; border: 1px solid rgba(239, 68, 68, 0.3);">Limpar todas</button>
               </div>
 
               <!-- Mensagem quando vazio -->
@@ -450,15 +452,16 @@
               <!-- Grid de Tags/Chips Dinâmicos -->
               <div style="display: flex; flex-wrap: wrap; gap: 8px;" x-show="colorTags.length > 0">
                 <template x-for="(tag, idx) in colorTags" :key="idx">
-                  <div style="display: inline-flex; align-items: center; gap: 8px; background: rgba(0, 204, 136, 0.12); border: 1px solid rgba(0, 204, 136, 0.35); color: var(--text, #f8fafc); padding: 6px 12px; border-radius: 20px; font-size: 0.82rem; font-weight: 600;">
-                    <span style="width: 8px; height: 8px; border-radius: 50%; background: #00cc88; display: inline-block;"></span>
-                    <span x-text="tag"></span>
-                    <button type="button"
-                            @click="removeColor(idx)"
-                            style="background: transparent; border: none; color: #ef4444; cursor: pointer; padding: 0; margin-left: 2px; font-size: 1rem; line-height: 1; display: flex; align-items: center;"
-                            title="Remover cor">
-                      &times;
-                    </button>
+                  <div :style="isColorHidden(tag) ? 'display: inline-flex; align-items: center; gap: 8px; background: rgba(100, 116, 139, 0.12); border: 1px dashed rgba(100, 116, 139, 0.45); color: var(--muted, #94a3b8); padding: 6px 12px; border-radius: 20px; font-size: 0.82rem; font-weight: 600;' : 'display: inline-flex; align-items: center; gap: 8px; background: rgba(0, 204, 136, 0.12); border: 1px solid rgba(0, 204, 136, 0.35); color: var(--text, #f8fafc); padding: 6px 12px; border-radius: 20px; font-size: 0.82rem; font-weight: 600;'">
+                    <span :style="isColorHidden(tag) ? 'width: 8px; height: 8px; border-radius: 50%; background: #64748b; display: inline-block;' : 'width: 8px; height: 8px; border-radius: 50%; background: #00cc88; display: inline-block;'"></span>
+                    <span x-text="tag" :style="isColorHidden(tag) ? 'text-decoration: line-through;' : ''"></span>
+                    {% if can_color_visibility %}
+                    <button type="button" @click="toggleColorVisibility(tag)"
+                            :title="isColorHidden(tag) ? 'Clique para exibir nos canais' : 'Clique para ocultar dos canais'"
+                            style="background: transparent; border: none; cursor: pointer; padding: 0 2px; font-size: 0.85rem; line-height: 1; display: flex; align-items: center;"
+                            x-text="isColorHidden(tag) ? '🙈 Oculta' : '👁️ Ativa'"></button>
+                    {% endif %}
+                    <button type="button" @click="removeColor(idx)" style="background: transparent; border: none; color: #ef4444; cursor: pointer; padding: 0; margin-left: 2px; font-size: 1rem; line-height: 1; display: flex; align-items: center;" title="Remover cor definitivamente">&times;</button>
                   </div>
                 </template>
               </div>

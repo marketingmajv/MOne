@@ -89,14 +89,19 @@ def propagate_product_to_channels(
                     update_fields.append("images_gallery = ?")
                     params.append(gallery_str)
 
+                hidden_colors = (specs or {}).get("hidden_colors") if isinstance(specs, dict) else []
+                if prod.get("colors") or hidden_colors:
+                    update_fields.append("color = ?")
+                    params.append(prod.get("colors") or "")
+
                 params.append(ou_id)
                 run_exec(conn, f"UPDATE outlet_items SET {', '.join(update_fields)} WHERE id = ?", tuple(params))
                 channels_updated.append("Outlet")
             else:
                 # Cria novo item no Outlet Varejo se não existir
                 run_exec(conn, """
-                    INSERT INTO outlet_items (slug, name, category, price_original, price_outlet, specs_json, description, image_main, images_gallery, status, stock_qty, location)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    INSERT INTO outlet_items (slug, name, category, price_original, price_outlet, specs_json, description, image_main, images_gallery, status, stock_qty, location, color)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """, (
                     slug,
                     prod["name"],
@@ -109,7 +114,8 @@ def propagate_product_to_channels(
                     gallery_str,
                     "inactive",
                     prod.get("outlet_stock_qty") or 0,
-                    "GALPÃO MAJ NOVO"
+                    "GALPÃO MAJ NOVO",
+                    prod.get("colors") or ""
                 ))
                 channels_updated.append("Outlet (Novo)")
 
@@ -134,9 +140,10 @@ def propagate_product_to_channels(
                     update_fields.append("images_gallery = ?")
                     params.append(gallery_str)
 
-                if prod.get("colors"):
+                hidden_colors = (specs or {}).get("hidden_colors") if isinstance(specs, dict) else []
+                if prod.get("colors") or hidden_colors:
                     update_fields.append("color = ?")
-                    params.append(prod["colors"])
+                    params.append(prod.get("colors") or "")
 
                 params.append(at_id)
                 run_exec(conn, f"UPDATE atacado_items SET {', '.join(update_fields)} WHERE id = ?", tuple(params))

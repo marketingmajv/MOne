@@ -57,6 +57,7 @@ function masterProductModalComponent() {
     },
     customSpecs: [],
     colorTags: [],
+    hiddenColors: [],
     newColorInput: '',
 
     init() {
@@ -80,21 +81,46 @@ function masterProductModalComponent() {
     },
 
     removeColor(idx) {
+      const removed = this.colorTags[idx];
       this.colorTags.splice(idx, 1);
+      if (removed) {
+        this.hiddenColors = this.hiddenColors.filter(h => h.toLowerCase() !== removed.toLowerCase());
+      }
+      this.syncColorsString();
+    },
+
+    isColorHidden(tag) {
+      return this.hiddenColors.some(h => h.toLowerCase() === (tag || '').toLowerCase());
+    },
+
+    toggleColorVisibility(tag) {
+      if (!tag) return;
+      if (this.isColorHidden(tag)) {
+        this.hiddenColors = this.hiddenColors.filter(h => h.toLowerCase() !== tag.toLowerCase());
+      } else {
+        this.hiddenColors.push(tag);
+      }
       this.syncColorsString();
     },
 
     syncColorsString() {
-      this.form.colors = this.colorTags.join(', ');
+      const active = this.colorTags.filter(t => !this.isColorHidden(t));
+      this.form.colors = active.join(', ');
     },
 
-    initColorsFromForm() {
-      const raw = this.form.colors || '';
-      if (raw) {
-        this.colorTags = raw.split(',').map(s => s.trim()).filter(Boolean);
-      } else {
-        this.colorTags = [];
-      }
+    initColorsFromForm(activeRaw, hiddenList) {
+      const raw = activeRaw !== undefined ? activeRaw : (this.form.colors || '');
+      const activeTags = raw ? raw.split(',').map(s => s.trim()).filter(Boolean) : [];
+      const hList = Array.isArray(hiddenList) ? hiddenList.map(s => String(s).trim()).filter(Boolean) : [];
+      this.hiddenColors = [...hList];
+      const merged = [...activeTags];
+      hList.forEach(h => {
+        if (!merged.some(t => t.toLowerCase() === h.toLowerCase())) {
+          merged.push(h);
+        }
+      });
+      this.colorTags = merged;
+      this.syncColorsString();
     },
 
     openCreate() {
@@ -133,6 +159,7 @@ function masterProductModalComponent() {
       };
       this.customSpecs = [];
       this.colorTags = [];
+      this.hiddenColors = [];
       this.newColorInput = '';
       this.isOpen = true;
     },
@@ -170,10 +197,15 @@ function masterProductModalComponent() {
         colors: p.colors || p.color || '',
         propagate_now: true
       };
-      this.newColorInput = '';
-      this.initColorsFromForm();
-
       const sp = (typeof p.specs_json === 'object' && p.specs_json !== null) ? p.specs_json : {};
+      const hiddenList = Array.isArray(sp.hidden_colors) ? sp.hidden_colors : [];
+      let activeColorsRaw = p.colors || p.color || '';
+      if (!activeColorsRaw && hiddenList.length === 0 && p.atacado_info && p.atacado_info.color) {
+        activeColorsRaw = p.atacado_info.color;
+      }
+      this.form.colors = activeColorsRaw;
+      this.newColorInput = '';
+      this.initColorsFromForm(activeColorsRaw, hiddenList);
       this.specs = {
         'Motor': sp['Motor'] || '',
         'Velocidade Máxima': sp['Velocidade Máxima'] || '',
@@ -186,7 +218,7 @@ function masterProductModalComponent() {
 
       this.customSpecs = [];
       Object.keys(sp).forEach(k => {
-        if (!STANDARD_KEYS.includes(k) && k !== 'color_prices') {
+        if (!STANDARD_KEYS.includes(k) && k !== 'color_prices' && k !== 'hidden_colors') {
           const val = sp[k];
           if (typeof val === 'string' || typeof val === 'number') {
             this.customSpecs.push({ key: k, value: String(val) });

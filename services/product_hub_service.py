@@ -247,7 +247,7 @@ def get_all_master_products(search: Optional[str] = None, category: Optional[str
 
         # Enriquecimento com dados comerciais do Outlet e Atacado
         ou_rows = run_exec(conn, "SELECT id, slug, name, price_outlet, price_original, installment_12, installment_18, stock_qty, specs_json FROM outlet_items").fetchall()
-        at_rows = run_exec(conn, "SELECT id, slug, name, price_outlet, price_atacado_plus, price_original, stock_qty, is_best_seller FROM atacado_items").fetchall()
+        at_rows = run_exec(conn, "SELECT id, slug, name, price_outlet, price_atacado_plus, price_original, stock_qty, is_best_seller, color FROM atacado_items").fetchall()
 
         ou_map: Dict[str, Dict[str, Any]] = {}
         for o in ou_rows:
@@ -317,7 +317,8 @@ def get_all_master_products(search: Optional[str] = None, category: Optional[str
                     "price_atacado_plus": str(at_data.get("price_atacado_plus") or ""),
                     "price_original": str(at_data.get("price_original") or ""),
                     "stock_qty": at_data.get("stock_qty") or 0,
-                    "is_best_seller": int(at_data.get("is_best_seller") or 0)
+                    "is_best_seller": int(at_data.get("is_best_seller") or 0),
+                    "color": at_data.get("color") or ""
                 }
             else:
                 item["atacado_info"] = {}

@@ -67,6 +67,7 @@ def index():
     is_promo, active_mode, sched = is_campaign_active_now()
     me = current_user()
     can_first_release_modal = bool(me and user_has_permission(me, "channel_first_release_modal"))
+    can_color_visibility = bool(me and user_has_permission(me, "product_hub_color_visibility"))
     return render_template(
         "admin/product_hub.html",
         products=products,
@@ -77,6 +78,7 @@ def index():
         campaign_mode=active_mode,
         campaign_schedule=sched,
         can_first_release_modal=can_first_release_modal,
+        can_color_visibility=can_color_visibility,
     )
 
 
@@ -98,6 +100,17 @@ def save_product():
                 specs = {}
         else:
             specs = {}
+
+        # Trava Back-end Beta: Visibilidade de Cores (Ativas / Ocultas)
+        me = current_user()
+        if me and user_has_permission(me, "product_hub_color_visibility"):
+            raw_hidden = request.form.get("hidden_colors_json", "[]")
+            try:
+                parsed_hidden = json.loads(raw_hidden) if raw_hidden else []
+                if isinstance(parsed_hidden, list):
+                    specs["hidden_colors"] = [str(c).strip() for c in parsed_hidden if str(c).strip()]
+            except Exception:
+                pass
 
         # Parse de galeria
         raw_gallery = request.form.get("images_gallery", "[]")
