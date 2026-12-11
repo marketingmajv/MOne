@@ -285,16 +285,28 @@ function workshopScheduleApp(rootEl) {
       this.showScheduleModal = false;
     },
 
+    isFakeOrMissingChassis(val) {
+      const alnum = (val || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+      if (!alnum || !/[1-9]/.test(alnum)) return true;
+      return alnum.length >= 2 && new Set(alnum).size === 1;
+    },
+
     async saveSchedule() {
+      const isMaintenance = this.scheduleForm.service_type === "manutencao";
       if (
         !this.scheduleForm.customer_name.trim() ||
         !this.scheduleForm.vehicle_model.trim() ||
         !this.scheduleForm.order_number.trim() ||
-        !this.scheduleForm.chassis.trim() ||
+        (!isMaintenance && this.isFakeOrMissingChassis(this.scheduleForm.chassis)) ||
         !this.scheduleForm.scheduled_assembly_date ||
         !this.scheduleForm.scheduled_delivery_date
       ) {
-        this.notify("Cliente, modelo, Nº do Pedido, Chassi e datas são obrigatórios.", "error");
+        this.notify(
+          isMaintenance
+            ? "Cliente, modelo, Nº do Pedido e datas são obrigatórios."
+            : "Cliente, modelo, Nº do Pedido, Chassi válido (não use 000000) e datas são obrigatórios.",
+          "error"
+        );
         return;
       }
 

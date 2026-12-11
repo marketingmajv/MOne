@@ -7,6 +7,7 @@ Segregação estrita modular (< 500 linhas).
 from __future__ import annotations
 
 import logging
+import re
 from collections import defaultdict
 from datetime import date, datetime, timedelta
 from typing import Any, Dict, List, Optional, Tuple
@@ -33,6 +34,21 @@ logger = logging.getLogger(__name__)
 VALID_SERVICE_TYPES = {"montagem", "revisao", "manutencao"}
 VALID_STATUSES = {"agendada", "em_montagem", "concluida", "cancelada"}
 WEEKDAY_LABELS = ["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"]
+FAKE_CHASSIS_TOKENS = {
+    "SEM CHASSI", "SEMCHASSI", "NA", "N/A", "NONE", "NULL",
+    "TESTE", "TEST", "FAKE", "INDISPONIVEL", "A DEFINIR", "PENDENTE",
+}
+
+
+def _is_missing_or_fake_chassis(chassis: Optional[str]) -> bool:
+    """Retorna True se o chassi estiver vazio ou for preenchimento fictício (ex: 000000, N/A)."""
+    raw = (chassis or "").strip().upper()
+    if not raw or raw in FAKE_CHASSIS_TOKENS:
+        return True
+    alnum = re.sub(r"[^A-Z0-9]", "", raw)
+    if not alnum or alnum in FAKE_CHASSIS_TOKENS or not re.search(r"[1-9]", alnum):
+        return True
+    return len(alnum) >= 2 and len(set(alnum)) == 1
 
 
 def get_week_bounds(ref_date_str: Optional[str] = None) -> Dict[str, Any]:
@@ -79,6 +95,16 @@ def _enrich_schedule(row_dict: Dict[str, Any], emp_map: Dict[int, Dict[str, Any]
     row_dict["is_overdue"] = is_overdue
     row_dict["effective_status"] = "atrasada" if is_overdue else status
     row_dict["overflow_approved"] = bool(row_dict.get("overflow_approved"))
+    missing_chassis = _is_missing_or_fake_chassis(row_dict.get("chassis"))
+    row_dict["missing_chassis_alert"] = missing_chassis
+    reg_alerts: List[str] = []
+    if missing_chassis:
+        reg_alerts.append("Sem Chassi")
+    if not (row_dict.get("customer_phone") or "").strip():
+        reg_alerts.append("Sem Telefone")
+    if not row_dict.get("employee_id"):
+        reg_alerts.append("Sem Mecânico")
+    row_dict["registration_alerts"] = reg_alerts
 
     if user:
         lvl = get_user_workshop_level(user)
@@ -212,12 +238,14 @@ def create_schedule(data: Dict[str, Any], user: Dict[str, Any]) -> Dict[str, Any
     assembly_date = (data.get("scheduled_assembly_date") or "").strip()[:10]
     delivery_date = (data.get("scheduled_delivery_date") or "").strip()[:10]
 
-    if not customer_name or not vehicle_model or not order_number or not chassis or not assembly_date or not delivery_date:
-        raise ValueError("Cliente, modelo, Nº do Pedido, Chassi, data de montagem e entrega são obrigatórios.")
-
     service_type = (data.get("service_type") or "montagem").strip().lower()
     if service_type not in VALID_SERVICE_TYPES:
         service_type = "montagem"
+
+    if not customer_name or not vehicle_model or not order_number or not assembly_date or not delivery_date:
+        raise ValueError("Cliente, modelo, Nº do Pedido, data de montagem e entrega são obrigatórios.")
+    if service_type != "manutencao" and _is_missing_or_fake_chassis(chassis):
+        raise ValueError("Chassi válido com numeração real é obrigatório para Montagem e Revisão (não use 000000).")
 
     emp_raw = data.get("employee_id")
     employee_id = int(emp_raw) if emp_raw not in (None, "", "null") else None
@@ -371,17 +399,20 @@ def update_schedule(item_id: int, data: Dict[str, Any], user: Dict[str, Any]) ->
         if lvl != "manager" and (curr.get("seller_username") or "").lower() != uname:
             raise PermissionError("Você só pode editar agendamentos criados por você.")
 
+        service_type = (data.get("service_type") or curr["service_type"]).strip().lower()
+        if service_type not in VALID_SERVICE_TYPES:
+            service_type = curr["service_type"]
+
         order_number = (data.get("order_number") if "order_number" in data else (curr.get("order_number") or "")).strip()
         chassis = (data.get("chassis") if "chassis" in data else (curr.get("chassis") or "")).strip().upper()
-        if not order_number or not chassis:
-            raise ValueError("Nº do Pedido e Chassi são obrigatórios.")
+        if not order_number:
+            raise ValueError("Nº do Pedido é obrigatório.")
+        if service_type != "manutencao" and _is_missing_or_fake_chassis(chassis):
+            raise ValueError("Chassi válido com numeração real é obrigatório para Montagem e Revisão (não use 000000).")
 
         status = (data.get("status") or curr["status"]).strip().lower()
         if status not in VALID_STATUSES:
             status = curr["status"]
-        service_type = (data.get("service_type") or curr["service_type"]).strip().lower()
-        if service_type not in VALID_SERVICE_TYPES:
-            service_type = curr["service_type"]
 
         emp_raw = data.get("employee_id", curr.get("employee_id"))
         employee_id = int(emp_raw) if emp_raw not in (None, "", "null") else None

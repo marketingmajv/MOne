@@ -170,12 +170,13 @@
             <th style="padding: 10px 8px;">Montagem</th>
             <th style="padding: 10px 8px;">Entrega</th>
             <th style="padding: 10px 8px;">Status</th>
+            <th style="padding: 10px 8px;">Alerta Cadastro</th>
             <th x-show="workshopLevel !== 'viewer'" style="padding: 10px 8px; text-align: right;">Ações</th>
           </tr>
         </thead>
         <tbody>
           <template x-if="!loading && items.length === 0">
-            <tr><td :colspan="workshopLevel === 'viewer' ? 8 : 9" style="padding: 28px; text-align: center; color: var(--muted, #94a3b8);">Nenhum agendamento encontrado.</td></tr>
+            <tr><td :colspan="workshopLevel === 'viewer' ? 9 : 10" style="padding: 28px; text-align: center; color: var(--muted, #94a3b8);">Nenhum agendamento encontrado.</td></tr>
           </template>
           <template x-for="item in items" :key="item.id">
             <tr style="border-bottom: 1px solid rgba(255,255,255,0.06);">
@@ -196,6 +197,14 @@
                 <span style="padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700;" :style="statusBadgeClass(item.effective_status)" x-text="statusLabel(item.effective_status)"></span>
                 <template x-if="item.overflow_approved">
                   <span style="display: inline-block; margin-left: 4px; padding: 2px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 700; background: rgba(245, 158, 11, 0.15); color: #d97706; border: 1px solid rgba(245, 158, 11, 0.35);">⚡ Excedente</span>
+                </template>
+              </td>
+              <td style="padding: 10px 8px; white-space: nowrap;">
+                <template x-if="(item.registration_alerts || []).length > 0">
+                  <span style="font-size: 12px; font-weight: 600; color: #d97706;" x-text="'▲ Falta: ' + item.registration_alerts.map(a => a.replace(/^Sem\s+/, '')).join(', ')"></span>
+                </template>
+                <template x-if="!(item.registration_alerts || []).length">
+                  <span style="font-size: 12px; font-weight: 600; color: #059669;">✓ OK</span>
                 </template>
               </td>
               <td x-show="workshopLevel !== 'viewer'" style="padding: 10px 8px; text-align: right; white-space: nowrap;">
@@ -261,7 +270,12 @@
                     <template x-for="card in itemsForDayAndEmployee(d.date, emp.id)" :key="card.id">
                       <div @click="openEditScheduleModal(card)" style="padding: 7px 9px; border-radius: 8px; background: var(--panel2, #1a2234); border: 1px solid var(--line, #2a3244); cursor: pointer; font-size: 12px;">
                         <div style="font-weight: 700; color: var(--text, #f8fafc);" x-text="card.vehicle_model"></div>
-                        <div style="color: var(--tone-sky); font-size: 10.5px;" class="mono" x-text="card.chassis"></div>
+                        <template x-if="card.missing_chassis_alert">
+                          <div style="margin: 2px 0;"><span style="display: inline-block; padding: 1px 6px; border-radius: 999px; font-size: 10px; font-weight: 700; background: rgba(245, 158, 11, 0.16); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.45);">⚠️ Sem Chassi</span></div>
+                        </template>
+                        <template x-if="!card.missing_chassis_alert">
+                          <div style="color: var(--tone-sky); font-size: 10.5px;" class="mono" x-text="card.chassis"></div>
+                        </template>
                         <div style="color: var(--muted, #94a3b8); font-size: 11px;" x-text="card.customer_name + ' • ' + card.seller_name"></div>
                         <div style="margin-top: 4px; display: flex; justify-content: space-between; align-items: center;">
                           <span style="font-size: 10.5px; padding: 1px 6px; border-radius: 999px;" :style="statusBadgeClass(card.effective_status)" x-text="statusLabel(card.effective_status)"></span>

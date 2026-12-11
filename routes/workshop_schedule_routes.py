@@ -110,7 +110,7 @@ def api_create_schedule():
         item = create_schedule(payload, me)
         audit(
             "workshop_schedule_create",
-            f"Agendamento #{item['id']} ({item['service_type']}) — {item['customer_name']} / {item['vehicle_model']} / Chassi {item['chassis']}",
+            f"Agendamento #{item['id']} ({item['service_type']}) — {item['customer_name']} / {item['vehicle_model']} / Chassi {item['chassis'] or 'SEM CHASSI'}",
         )
         return jsonify({"status": "success", "item": item}), 201
     except PermissionError as err:
