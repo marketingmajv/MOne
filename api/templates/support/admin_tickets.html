@@ -284,7 +284,7 @@ endblock %}
         <div class="modal-head"
           style="padding:18px 24px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;background:var(--panel2);">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <div style="font-family:monospace;font-size:1.15rem;font-weight:800;color:#00e599;"
+            <div style="font-family:monospace;font-size:1.15rem;font-weight:800;color:var(--tone-emerald, #059669);"
               x-text="activeTicket?.ticket_code || 'Carregando...'"></div>
             <template x-for="m in activeTicket?.modules" :key="m.key">
               <span
@@ -334,7 +334,7 @@ endblock %}
             <!-- Galeria Consolidada de Prints Anexados -->
             <template x-if="activeTicket?.all_attachments && activeTicket.all_attachments.length > 0">
               <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line);">
-                <div style="font-size:0.78rem;font-weight:700;color:#00e599;margin-bottom:8px;">
+                <div style="font-size:0.78rem;font-weight:700;color:var(--tone-emerald, #059669);margin-bottom:8px;">
                   📸 PRINTS E EVIDÊNCIAS ANEXADAS (<span x-text="activeTicket.all_attachments.length"></span>) — Clique
                   para ampliar
                 </div>
@@ -365,7 +365,7 @@ endblock %}
                   📋 CHECKLIST DE ALTERAÇÕES (Marque ao concluir cada item)
                 </div>
                 <span
-                  style="font-size:0.78rem;font-weight:700;color:#00e599;background:rgba(0,229,153,0.12);padding:3px 8px;border-radius:6px;border:1px solid #00e599;"
+                  style="font-size:0.78rem;font-weight:700;color:var(--tone-emerald, #059669);background:var(--tone-emerald-bg, rgba(16,185,129,0.12));padding:3px 8px;border-radius:6px;border:1px solid var(--tone-emerald-border, rgba(16,185,129,0.4));"
                   x-text="activeTicket.items.filter(i => i.completed).length + ' de ' + activeTicket.items.length + ' concluído(s)'">
                 </span>
               </div>
@@ -388,10 +388,10 @@ endblock %}
           <template x-for="msg in activeTicket?.messages" :key="msg.id">
             <div :style="msg.is_staff ? 'align-self:flex-end;max-width:85%;' : 'align-self:flex-start;max-width:85%;'">
               <div
-                :style="msg.is_staff ? 'background:rgba(0,229,153,0.1);border:1px solid rgba(0,229,153,0.3);border-radius:12px 12px 2px 12px;padding:12px 16px;' : 'background:var(--panel2);border:1px solid var(--line);border-radius:12px 12px 12px 2px;padding:12px 16px;'">
+                :style="msg.is_staff ? 'background:var(--tone-emerald-bg, rgba(16,185,129,0.1));border:1px solid var(--tone-emerald-border, rgba(16,185,129,0.35));border-radius:12px 12px 2px 12px;padding:12px 16px;' : 'background:var(--panel2);border:1px solid var(--line);border-radius:12px 12px 12px 2px;padding:12px 16px;'">
                 <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;gap:12px;">
                   <span style="font-size:0.75rem;font-weight:700;"
-                    :style="msg.is_staff ? 'color:#00e599;' : 'color:var(--muted);'"
+                    :style="msg.is_staff ? 'color:var(--tone-emerald, #059669);' : 'color:var(--muted);'"
                     x-text="msg.is_staff ? '🛡️ Fauzer (Suporte)' : msg.sender_name"></span>
                   <span style="font-size:0.7rem;color:var(--muted);" x-text="msg.created_at"></span>
                 </div>
@@ -414,7 +414,7 @@ endblock %}
         <div x-show="!isLoadingTicket && activeTicket"
           style="padding:18px 24px;border-top:1px solid var(--line);background:var(--panel2);display:flex;flex-direction:column;gap:12px;">
           <div x-show="replyFeedback" x-cloak
-            style="background:rgba(16,185,129,0.15);border:1px solid #10b981;color:#6ee7b7;padding:8px 12px;border-radius:8px;font-size:0.82rem;font-weight:600;"
+            style="background:var(--tone-emerald-bg, rgba(16,185,129,0.14));border:1px solid var(--tone-emerald-border, rgba(16,185,129,0.4));color:var(--tone-emerald, #059669);padding:8px 12px;border-radius:8px;font-size:0.82rem;font-weight:600;"
             x-text="replyFeedback"></div>
 
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
