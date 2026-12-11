@@ -4,6 +4,7 @@ from database import db
 from routes.helpers import (
     login_required,
     roles_required,
+    user_has_permission,
     current_user,
     hash_password,
     audit
@@ -44,11 +45,14 @@ def users():
                 flash("Esse nome de usuário já existe.", "danger")
         return redirect(url_for("users"))
     with db() as conn:
-        rows = conn.execute("SELECT * FROM users ORDER BY name").fetchall()
+        rows = conn.execute("SELECT * FROM users WHERE LOWER(username) NOT LIKE 'desligado_%' ORDER BY name").fetchall()
         user_list = [dict(r) for r in rows]
+    me = current_user()
+    can_lgpd_offboarding = bool(me and user_has_permission(me, "users_lgpd_offboarding"))
     return render_template(
         "users.html",
         users=user_list,
+        can_lgpd_offboarding=can_lgpd_offboarding,
         all_permissions=ALL_PERMISSIONS,
         permissions_categories=PERMISSIONS_CATEGORIES,
         get_user_effective_permissions=get_user_effective_permissions,

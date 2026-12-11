@@ -329,6 +329,9 @@ def get_cycle_submissions_summary(cycle_id: int) -> Dict[str, Any]:
         cur_r = conn.execute(f"SELECT * FROM maj_employee_reports WHERE cycle_id = {placeholder}", (cycle_id,))
         reports_map = {r["employee_key"]: dict(r) for r in cur_r.fetchall()}
 
+        active_sql = "SELECT LOWER(username) AS uname FROM users WHERE active IS TRUE" if pg else "SELECT LOWER(username) AS uname FROM users WHERE active = 1"
+        active_usernames = {r["uname"] for r in (conn.execute(active_sql).fetchall() or []) if r.get("uname")}
+
     doc_links_map = {}
     try:
         from services.employee_doc_importer_service import get_all_doc_links
@@ -359,6 +362,8 @@ def get_cycle_submissions_summary(cycle_id: int) -> Dict[str, Any]:
 
     for key in REPORTING_EMPLOYEES.keys():
         rep = reports_map.get(key)
+        if key not in active_usernames and (not rep or rep.get("status") in (None, "pending", "draft")):
+            continue
         answers = {}
         if rep:
             try:
@@ -452,6 +457,7 @@ def get_cycle_submissions_summary(cycle_id: int) -> Dict[str, Any]:
             "is_feedback_released": bool(rep.get("is_feedback_released")) if rep else False,
         })
 
+    counts["total"] = len(items)
     active_total = max(counts["total"] - counts["exempt"], 0)
     total_submitted = counts["submitted_on_time"] + counts["submitted_late"]
     on_time_pct = int((counts["submitted_on_time"] / active_total) * 100) if active_total else 100

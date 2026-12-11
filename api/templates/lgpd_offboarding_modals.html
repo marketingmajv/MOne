@@ -1,0 +1,168 @@
+<div x-data="lgpdOffboardingApp()" x-init="init()">
+  <!-- MODAL 1: WIZARD DE DESLIGAMENTO LGPD & PII SCAN -->
+  <template x-teleport="body">
+    <div class="modal" :class="{ 'show': showOffboardModal }">
+      <div class="modal-card" style="max-width: 660px; width: 95%; max-height: 90vh; overflow-y: auto;">
+        <div class="modal-head">
+          <div>
+            <h3 style="margin: 0; color: var(--text, #f8fafc);">🛡️ Desligamento Assistido &amp; Compliance LGPD</h3>
+            <p style="margin: 4px 0 0; font-size: 12.5px; color: var(--muted, #94a3b8);">
+              Bloqueio de acesso, transferência de ativos, varredura de PII e Relatório Situacional (Art. 15 e 16 LGPD).
+            </p>
+          </div>
+          <button type="button" class="modal-close-btn" @click="showOffboardModal = false" aria-label="Fechar">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+
+        <template x-if="loadingPreview">
+          <div style="padding: 32px; text-align: center; color: var(--muted, #94a3b8);">
+            🔍 Executando varredura de vínculos e dados pessoais (PII Scan)...
+          </div>
+        </template>
+
+        <template x-if="errorMsg">
+          <div style="margin-top: 12px; padding: 10px 12px; border-radius: 8px; background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.45); color: #f87171; font-size: 12.5px;" x-text="errorMsg"></div>
+        </template>
+
+        <template x-if="!loadingPreview && preview">
+          <div style="display: flex; flex-direction: column; gap: 14px; margin-top: 14px;">
+            <div style="padding: 12px 14px; border-radius: 10px; background: var(--panel2, #1a2234); border: 1px solid var(--line, #2a3244); display: flex; justify-content: space-between; align-items: center; gap: 10px;">
+              <div>
+                <div style="font-weight: 800; color: var(--text, #f8fafc); font-size: 14px;" x-text="preview.user.name + ' (@' + preview.user.username + ')'"></div>
+                <div style="font-size: 12px; color: var(--muted, #94a3b8);" x-text="'Perfil: ' + (preview.user.role || '—') + ' • Telefone cadastrado: ' + (preview.user.has_phone ? 'Sim (será eliminado)' : 'Não')"></div>
+              </div>
+              <span style="padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; background: rgba(245, 158, 11, 0.16); color: #d97706; border: 1px solid rgba(245, 158, 11, 0.4);">Híbrido LGPD</span>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;">
+              <div>
+                <label style="font-size: 12px; color: var(--muted, #94a3b8); display: block; margin-bottom: 4px;">Transferir ativos em aberto para:</label>
+                <select class="form-input" x-model="transferToUid">
+                  <option value="">Não transferir (desvincular linhas)</option>
+                  <template x-for="cand in preview.transfer_candidates" :key="cand.id">
+                    <option :value="cand.id" x-text="cand.name + ' (@' + cand.username + ')'"></option>
+                  </template>
+                </select>
+              </div>
+              <div>
+                <label style="font-size: 12px; color: var(--muted, #94a3b8); display: block; margin-bottom: 4px;">Motivo do Desligamento</label>
+                <input type="text" class="form-input" x-model="reason" placeholder="Ex: Desligamento, Fim de contrato...">
+              </div>
+            </div>
+
+            <div style="padding: 12px 14px; border-radius: 10px; background: var(--panel2, #1a2234); border: 1px solid var(--line, #2a3244);">
+              <div style="font-size: 12.5px; font-weight: 700; color: var(--text, #f8fafc); margin-bottom: 8px;">📊 Pré-Scan Relacional (Vínculos Encontrados)</div>
+              <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+                <template x-for="[tbl, cnt] in nonZeroLinks(preview.relational_links)" :key="tbl">
+                  <span style="padding: 3px 8px; border-radius: 6px; font-size: 11.5px; background: rgba(56, 189, 248, 0.12); color: var(--tone-sky, #38bdf8); border: 1px solid rgba(56, 189, 248, 0.3);" x-text="tbl + ': ' + cnt"></span>
+                </template>
+                <template x-if="nonZeroLinks(preview.relational_links).length === 0">
+                  <span style="font-size: 12px; color: var(--muted, #94a3b8);">Nenhum vínculo operacional encontrado.</span>
+                </template>
+              </div>
+            </div>
+
+            <div style="padding: 12px 14px; border-radius: 10px; background: var(--panel2, #1a2234); border: 1px solid var(--line, #2a3244);">
+              <div style="font-size: 12.5px; font-weight: 700; color: var(--text, #f8fafc); margin-bottom: 6px;">🔍 Varredura de Menções em Texto Livre (PII Scan)</div>
+              <template x-if="preview.free_text_findings.length === 0">
+                <div style="font-size: 12px; color: #10b981;">✓ Nenhuma menção residual encontrada em notas, logs ou relatórios.</div>
+              </template>
+              <template x-for="f in preview.free_text_findings" :key="f.table">
+                <div style="font-size: 12px; color: #d97706; margin-top: 4px;" x-text="'▲ ' + f.label + ' (' + f.table + '): ' + f.matches + ' ocorrência(s) [' + f.matched_terms.join(', ') + ']'"></div>
+              </template>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 6px;">
+              <button type="button" class="btn" @click="showOffboardModal = false">Cancelar</button>
+              <button type="button" class="btn primary" :disabled="executing" @click="executeOffboarding()" x-text="executing ? 'Processando LGPD...' : '🛡️ Executar Desligamento &amp; Gerar Relatório'"></button>
+            </div>
+          </div>
+        </template>
+      </div>
+    </div>
+  </template>
+
+  <!-- MODAL 2: RELATÓRIO SITUACIONAL DE DESLIGAMENTO (EXPORTÁVEL PDF/JSON) -->
+  <template x-teleport="body">
+    <div class="modal" :class="{ 'show': showReportModal }">
+      <div class="modal-card" style="max-width: 680px; width: 95%; max-height: 90vh; overflow-y: auto;">
+        <div class="modal-head">
+          <div>
+            <h3 style="margin: 0; color: var(--text, #f8fafc);">📄 Relatório Situacional de Desligamento (LGPD)</h3>
+            <p style="margin: 3px 0 0; font-size: 12px; color: var(--muted, #94a3b8);" x-text="'Protocolo #' + (activeReport?.id || '—') + ' • Executado em ' + (activeReport?.executed_at || '—')"></p>
+          </div>
+          <button type="button" class="modal-close-btn" @click="closeReportAndRefresh()" aria-label="Fechar">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+
+        <template x-if="activeReport">
+          <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 14px; font-size: 12.5px;">
+            <div style="padding: 12px; border-radius: 10px; background: var(--panel2, #1a2234); border: 1px solid var(--line, #2a3244); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;">
+              <div><span style="color: var(--muted, #94a3b8); font-size: 11px; display: block;">Identificador Anonimizado</span><strong style="color: var(--text, #f8fafc);" x-text="activeReport.summary?.anonymized_identifier"></strong></div>
+              <div><span style="color: var(--muted, #94a3b8); font-size: 11px; display: block;">Motivo / Executor</span><strong style="color: var(--text, #f8fafc);" x-text="(activeReport.reason || '—') + ' • @' + (activeReport.executed_by_username || '')"></strong></div>
+              <div><span style="color: var(--muted, #94a3b8); font-size: 11px; display: block;">Acessos Revogados</span><strong style="color: #10b981;">Login bloqueado, senha rotacionada, permissões limpas</strong></div>
+              <div><span style="color: var(--muted, #94a3b8); font-size: 11px; display: block;">PII Acessória Eliminada</span><strong style="color: #10b981;" x-text="'Telefone: ' + (activeReport.summary?.eliminated_pii?.personal_phone_cleared ? 'Limpo' : 'N/A') + ' • Docs: ' + (activeReport.summary?.eliminated_pii?.employee_doc_links_deleted || 0)"></strong></div>
+              <div><span style="color: var(--muted, #94a3b8); font-size: 11px; display: block;">Ativos Transferidos</span><strong style="color: var(--text, #f8fafc);" x-text="'Montagens: ' + (activeReport.summary?.transferred_assets?.open_workshop_schedules || 0) + ' • Linhas WPP: ' + (activeReport.summary?.transferred_assets?.whatsapp_monitored_lines || 0) + (activeReport.summary?.transferred_assets?.destination_user ? ' → @' + activeReport.summary.transferred_assets.destination_user : '')"></strong></div>
+              <div><span style="color: var(--muted, #94a3b8); font-size: 11px; display: block;">Retenção Legal (Art. 16 LGPD)</span><strong style="color: var(--tone-sky, #38bdf8);" x-text="'Vendas: ' + (activeReport.summary?.retained_legal_art16?.sales || 0) + ' • Relatórios: ' + (activeReport.summary?.retained_legal_art16?.maj_employee_reports || 0) + ' • Logs: ' + (activeReport.summary?.retained_legal_art16?.audit_log || 0)"></strong></div>
+            </div>
+
+            <div style="padding: 12px; border-radius: 10px; background: var(--panel2, #1a2234); border: 1px solid var(--line, #2a3244);">
+              <div style="font-weight: 700; color: var(--text, #f8fafc); margin-bottom: 6px;">🔍 Resultado Pós-Execução (PII Residual em Texto Livre)</div>
+              <template x-if="(activeReport.pii_scan?.post_scan_free_text_residual || []).length === 0">
+                <div style="color: #10b981;">✓ Nenhuma menção residual detectada em texto livre.</div>
+              </template>
+              <template x-for="r in (activeReport.pii_scan?.post_scan_free_text_residual || [])" :key="r.table">
+                <div style="color: #d97706; margin-top: 3px;" x-text="'▲ ' + r.label + ' (' + r.table + '): ' + r.matches + ' registro(s) mantido(s) sob Art. 16 [' + r.matched_terms.join(', ') + ']'"></div>
+              </template>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 4px;">
+              <button type="button" class="btn" @click="printReport()">🖨️ Imprimir / Salvar PDF</button>
+              <button type="button" class="btn" @click="downloadJson()">⬇️ Baixar JSON</button>
+              <button type="button" class="btn primary" @click="closeReportAndRefresh()">Concluir</button>
+            </div>
+          </div>
+        </template>
+      </div>
+    </div>
+  </template>
+
+  <!-- MODAL 3: HISTÓRICO DE DESLIGAMENTOS LGPD -->
+  <template x-teleport="body">
+    <div class="modal" :class="{ 'show': showHistoryModal }">
+      <div class="modal-card" style="max-width: 660px; width: 95%; max-height: 88vh; overflow-y: auto;">
+        <div class="modal-head">
+          <div>
+            <h3 style="margin: 0; color: var(--text, #f8fafc);">📋 Histórico de Desligamentos LGPD</h3>
+            <p style="margin: 3px 0 0; font-size: 12px; color: var(--muted, #94a3b8);">Relatórios situacionais auditáveis salvos no banco.</p>
+          </div>
+          <button type="button" class="modal-close-btn" @click="showHistoryModal = false" aria-label="Fechar">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+
+        <div style="margin-top: 14px;">
+          <template x-if="loadingHistory">
+            <p style="text-align: center; color: var(--muted, #94a3b8);">Carregando histórico...</p>
+          </template>
+          <template x-if="!loadingHistory && historyReports.length === 0">
+            <p style="text-align: center; color: var(--muted, #94a3b8);">Nenhum desligamento LGPD registrado até o momento.</p>
+          </template>
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            <template x-for="rep in historyReports" :key="rep.id">
+              <div style="padding: 10px 12px; border-radius: 10px; background: var(--panel2, #1a2234); border: 1px solid var(--line, #2a3244); display: flex; justify-content: space-between; align-items: center; gap: 10px;">
+                <div>
+                  <div style="font-weight: 700; color: var(--text, #f8fafc); font-size: 13px;" x-text="'#' + rep.id + ' • ' + (rep.summary?.anonymized_identifier || 'Desligado')"></div>
+                  <div style="font-size: 11.5px; color: var(--muted, #94a3b8);" x-text="rep.reason + ' • Por @' + rep.executed_by_username + ' em ' + rep.executed_at"></div>
+                </div>
+                <button type="button" class="btn small" @click="viewReport(rep)">Ver Relatório</button>
+              </div>
+            </template>
+          </div>
+        </div>
+      </div>
+    </div>
+  </template>
+</div>

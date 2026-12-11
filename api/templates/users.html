@@ -111,6 +111,11 @@
 
             {% if u.id != me.id %}
               <div style="height: 1px; background: var(--line, #2a3244); margin: 3px 4px;"></div>
+              {% if can_lgpd_offboarding %}
+              <button type="button" class="btn small" style="width: 100%; justify-content: flex-start; text-align: left; background: transparent; border: none; color: var(--tone-amber);" @click="openMenuId = null; window.dispatchEvent(new CustomEvent('open-lgpd-offboarding', { detail: { uid: {{ u.id }} } }))">
+                🛡️ Desligar (LGPD)
+              </button>
+              {% endif %}
               <form method="post" action="{{ url_for('delete_user', uid=u.id) }}" style="margin: 0;" onsubmit="return confirm('Tem certeza que deseja EXCLUIR permanentemente o usuário {{ u.name }}? Esta ação não pode ser desfeita.');">
                 <button type="submit" class="btn small" style="width: 100%; justify-content: flex-start; text-align: left; background: transparent; border: none; color: var(--tone-red);">
                   🗑 Excluir usuário
@@ -173,9 +178,15 @@
         <option value="inactive">Somente Inativos</option>
       </select>
     </div>
-    <span style="font-size: 12.5px; color: var(--muted, #94a3b8); font-weight: 600;">
-      {{ users|length }} colaborador(es)
-    </span>
+    <div style="display: flex; align-items: center; gap: 10px;">
+      {% if can_lgpd_offboarding %}
+        <span style="font-size: 11px; padding: 2px 8px; border-radius: 999px; background: rgba(168, 85, 247, 0.16); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.35); font-weight: 700;">🧪 LGPD Beta</span>
+        <button type="button" class="btn small" onclick="window.dispatchEvent(new CustomEvent('open-lgpd-history'))">📋 Histórico LGPD</button>
+      {% endif %}
+      <span style="font-size: 12.5px; color: var(--muted, #94a3b8); font-weight: 600;">
+        {{ users|length }} colaborador(es)
+      </span>
+    </div>
   </div>
 
   <!-- Seções Agrupadas por Categoria -->
@@ -329,4 +340,8 @@
 </div>
 
 {% include 'user_permissions_modal.html' %}
+{% if can_lgpd_offboarding %}
+  {% include 'lgpd_offboarding_modals.html' %}
+  <script src="{{ url_for('static', filename='js/lgpd-offboarding.js', v='20261211_01') }}"></script>
+{% endif %}
 {% endblock %}

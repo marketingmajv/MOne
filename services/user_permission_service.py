@@ -267,6 +267,14 @@ ALL_PERMISSIONS = {
         "description": "Cadastro de equipe e controle de acessos individuais",
         "default_roles": ["admin"],
     },
+    "users_lgpd_offboarding": {
+        "category": "governanca",
+        "label": "Desligamento LGPD (Beta)",
+        "icon": "🧪",
+        "description": "Libera o fluxo assistido de desligamento, PII Scan e Relatório Situacional LGPD em modo de teste (delegação exclusiva Jam/Fauzer)",
+        "default_roles": ["super_admin"],
+        "super_admin_only": True,
+    },
     "audit_logs": {
         "category": "governanca",
         "label": "Trilha de Auditoria",

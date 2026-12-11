@@ -69,6 +69,7 @@ BLUEPRINT_TO_PERMISSION_MAP: Dict[str, str] = {
     "bling": "bling",
     "copilot": "copilot",
     "user": "users",
+    "lgpd_offboarding": "users_lgpd_offboarding",
     "infra": "infra",
     "connections": "connections",
     "backups": "backups",
