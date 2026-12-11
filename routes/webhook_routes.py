@@ -5,6 +5,8 @@ Recepção oficial de webhooks da Meta Cloud API (subscrição, mensagens inboun
 
 from __future__ import annotations
 
+import hashlib
+import hmac
 import json
 import os
 
@@ -34,6 +36,13 @@ def whatsapp_webhook():
         return "Verification failed", 403
 
     if request.method == "POST":
+        app_secret = (os.environ.get("META_APP_SECRET") or os.environ.get("WHATSAPP_APP_SECRET") or "").strip()
+        if app_secret:
+            sig_header = (request.headers.get("X-Hub-Signature-256") or "").strip()
+            expected_sig = "sha256=" + hmac.new(app_secret.encode("utf-8"), request.get_data(), hashlib.sha256).hexdigest()
+            if not sig_header or not hmac.compare_digest(sig_header, expected_sig):
+                return jsonify({"status": "error", "message": "Invalid webhook signature"}), 403
+
         data = request.get_json(silent=True) or {}
         try:
             entries = data.get("entry", [])

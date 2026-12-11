@@ -41,17 +41,20 @@ if api_tpl_dir.exists():
     tpl_search_dirs.append(str(api_tpl_dir))
 app.jinja_loader = ChoiceLoader([FileSystemLoader(d) for d in tpl_search_dirs])
 
+is_prod = bool(os.environ.get("RENDER") or os.environ.get("VERCEL") or os.environ.get("FLASK_ENV") == "production")
 app.secret_key = (
     os.environ.get("FLASK_SECRET_KEY")
     or os.environ.get("SECRET_KEY")
-    or "maj-m-one-production-fixed-secret-key-2026-v1"
+    or (None if is_prod else secrets.token_hex(32))
 )
+if not app.secret_key:
+    raise RuntimeError("FLASK_SECRET_KEY ou SECRET_KEY obrigatória em produção.")
 
 app.config["UPLOAD_FOLDER"] = str(UPLOAD_DIR)
 app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(days=60)
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
-if os.environ.get("VERCEL") or os.environ.get("FLASK_ENV") == "production":
+if is_prod:
     app.config["SESSION_COOKIE_SECURE"] = True
 app.config["MAX_CONTENT_LENGTH"] = 512 * 1024 * 1024
 app.config["SEND_FILE_MAX_AGE_DEFAULT"] = 31536000

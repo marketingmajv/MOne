@@ -6,6 +6,7 @@ Segregação estrita modular (< 500 linhas).
 
 from __future__ import annotations
 
+import hmac
 import logging
 from flask import Blueprint, flash, jsonify, redirect, render_template, request, url_for
 from routes.helpers import audit, current_user, login_required, user_has_permission
@@ -67,7 +68,8 @@ def oficina_tv_page():
     me = current_user()
     has_login_access = bool(me and user_has_permission(me, "workshop_schedule"))
 
-    if not has_login_access and (not token or token != valid_token):
+    is_valid_tv = bool(token and valid_token and hmac.compare_digest(token, valid_token))
+    if not has_login_access and not is_valid_tv:
         return render_template("workshop_tv.html", unauthorized=True, dashboard=None), 403
 
     week_start = (request.args.get("week") or "").strip() or None
