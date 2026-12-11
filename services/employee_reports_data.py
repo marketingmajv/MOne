@@ -298,65 +298,59 @@ REPORTING_EMPLOYEES: Dict[str, Dict[str, Any]] = {
         "key": "leo",
         "username": "leo",
         "name": "Léo",
-        "role_title": "Pós-Venda & Atendimento ao Cliente",
-        "area": "Pós-Venda & Triagem de Oficina",
-        "badge": "PÓS-VENDA",
-        "badge_color": "cyan",
+        "role_title": "Vendedor Comercial / Voz do Cliente",
+        "area": "Comercial & Vendas",
+        "badge": "VENDAS",
+        "badge_color": "emerald",
         "phone": "5527999990005",
         "deadline_day": "Sexta-feira",
         "deadline_time": "18:00",
         "instructions": (
-            "Relatório semanal de pós-venda: controle de OS, atrasos de serviços, clientes sensíveis, "
-            "orçamentos, triagem de garantia e interface com a oficina técnica."
+            "Relatório de Voz do Cliente e Inteligência Comercial. Seus dados orientam as decisões de marketing "
+            "e suprimentos da direção."
         ),
         "questions": [
             {
-                "id": "os_da_semana",
-                "label": "1. OS da Semana (Abertas, Concluídas e Pendentes)",
-                "placeholder": "Quantidade de OS abertas, concluídas e ainda pendentes na oficina...",
-                "help": "Métricas semanais de entrada e saída de ordens de serviço."
+                "id": "modelos_procurados",
+                "label": "1. Modelos Mais Procurados pelos Clientes",
+                "placeholder": "Quais modelos de motos ou autopropelidos tiveram maior volume de interesse, perguntas e orçamentos na semana?",
+                "help": "Indica a preferência atual da demanda no atendimento comercial."
             },
             {
-                "id": "atrasos_servicos",
-                "label": "2. Atrasos em Serviços, Motivos e Atualização dos Clientes",
-                "placeholder": "Serviços atrasados, motivos de cada atraso e se os clientes foram devidamente avisados...",
-                "help": "Garante alinhamento prévio e combate frustração do cliente."
+                "id": "objecoes_perdas",
+                "label": "2. Objeções Mais Comuns e Motivos de Perda de Vendas",
+                "placeholder": "Por que clientes desistiram ou não fecharam? (ex: prazo de entrega, forma de pagamento, parcelamento, desconfiança)...",
+                "help": "Ajuda a equipe a ajustar argumentos de venda e processos de pagamento."
             },
             {
-                "id": "clientes_sensiveis",
-                "label": "3. Clientes Sensíveis, Reclamações ou Riscos de Conflito",
-                "placeholder": "Relate clientes insatisfeitos, veículos com histórico complexo ou risco de conflito...",
-                "help": "Alerta a gerência para atuação preventiva e blindagem da marca."
+                "id": "precos_altos",
+                "label": "3. Preços Considerados Altos pelos Clientes",
+                "placeholder": "Houve algum modelo ou condição em que os clientes reclamaram diretamente do valor comparado ao mercado?",
+                "help": "Sinaliza elasticidade de preço para estratégias de Outlet e descontos."
             },
             {
-                "id": "orcamentos_oficina",
-                "label": "4. Orçamentos da Oficina (Aguardando Aprovação e Aprovados)",
-                "placeholder": "Orçamentos aguardando resposta do cliente e aprovados ainda em execução...",
-                "help": "Visibilidade do fluxo financeiro e operacional da oficina."
+                "id": "reclamacoes_elogios",
+                "label": "4. Reclamações e Elogios Recorrentes",
+                "placeholder": "O que os clientes mais elogiaram e do que mais reclamaram no processo de compra e atendimento?",
+                "help": "Mapeia a percepção de valor do público em relação à MAJ."
             },
             {
-                "id": "garantia_triagem",
-                "label": "5. Casos de Garantia / Triagem Encaminhados ao Ricardo",
-                "placeholder": "Casos encaminhados à oficina para diagnóstico técnico e casos aguardando dados/vídeos...",
-                "help": "Léo realiza a triagem de dados; Ricardo executa o diagnóstico técnico."
+                "id": "qualidade_bot",
+                "label": "5. Qualidade Percebida do BotConversa (WhatsApp)",
+                "placeholder": "Onde os clientes estão travando? As mensagens automáticas estão claras ou há ruído na triagem?",
+                "help": "Permite ao Fauzer calibrar os fluxos automáticos do bot."
             },
             {
-                "id": "concessoes_semana",
-                "label": "6. Concessões Utilizadas na Semana e Benefícios Concedidos",
-                "placeholder": "Concessões e benefícios concedidos a clientes, motivos e valores estimados...",
-                "help": "Alinhado aos limites financeiros autorizados pela diretoria."
+                "id": "conteudo_video",
+                "label": "6. Produtos que Precisam de Vídeo / Conteúdo Novo e Por Quê",
+                "placeholder": "Qual modelo precisa urgente de fotos reais, vídeos de uso, detalhes de bateria ou tutorial demonstrativo?",
+                "help": "Direciona a produção de novos criativos de marketing e materiais visuais."
             },
             {
-                "id": "pagamentos_oficina",
-                "label": "7. Pagamentos da Oficina e Registros Pendentes",
-                "placeholder": "Pendências de pagamento de serviços, comprovantes ou quitações em aberto...",
-                "help": "Garante que nenhuma moto saia da oficina sem liquidação financeira."
-            },
-            {
-                "id": "pendencias_decisao",
-                "label": "8. Pendências que Precisam de Decisão da Diretoria",
-                "placeholder": "Casos atípicos, impasses ou concessões fora de alçada para pauta de segunda-feira...",
-                "help": "Prioridades executivas para deliberação de Jam e Geysa."
+                "id": "sugestao_comercial",
+                "label": "7. Uma Sugestão Comercial da Semana",
+                "placeholder": "Ideia prática para alavancar vendas, campanha pontual, brinde, combo ou melhoria na abordagem...",
+                "help": "Sua sugestão oficial que será analisada na reunião de gestão de segunda-feira."
             }
         ]
     },

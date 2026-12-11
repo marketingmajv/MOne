@@ -128,39 +128,43 @@ DEFAULT_DESIRED_ANSWERS: Dict[str, Dict[str, str]] = {
             "Proposta prática de ação de vendas para a semana (ex: brinde de capacete, condição de frete grátis local, combo de revisão "
             "ou campanha de fim de mês) para deliberação na reunião de segunda."
         ),
+        "agendamentos_montagem": (
+            "Lista objetiva dos agendamentos de montagem pendentes ou atrasados na oficina durante a semana, com número do pedido, "
+            "cliente, modelo e motivo do atraso ou pendência."
+        ),
     },
     "leo": {
-        "os_da_semana": (
-            "Métricas exatas de atendimento pós-venda: total de OS abertas na semana, total concluídas pela oficina e saldo "
-            "em aberto, garantindo que nenhum cliente fique sem número de protocolo ou status atualizado."
+        "modelos_procurados": (
+            "Ranking dos 3 modelos de veículos e autopropelidos mais procurados pelos clientes que visitaram o showroom ou "
+            "chamaram no canal de atendimento, detalhando os diferenciais valorizados pelos compradores."
         ),
-        "atrasos_servicos": (
-            "Acompanhamento proativo de serviços com previsão estourada. Todos os clientes com serviços atrasados devem ter sido "
-            "contactados preventivamente antes de cobrarem a loja, com nova data acordada."
+        "objecoes_perdas": (
+            "Mapeamento objetivo das principais objeções que travaram o fechamento (ex: valor da entrada, taxa do parcelamento no cartão, "
+            "prazo de entrega de cor específica ou dúvidas sobre autonomia da bateria)."
         ),
-        "clientes_sensiveis": (
-            "Relato detalhado de casos sensíveis, clientes com mais de 2 visitas na garantia ou risco de reclamação externa/jurídica, "
-            "com histórico completo e plano de contenção alinhado com Geysa."
+        "precos_altos": (
+            "Feedback realista dos clientes sobre percepção de preço frente à concorrência, identificando modelos que necessitam "
+            "de condições promocionais especiais ou ativação de gatilhos do Outlet."
         ),
-        "orcamentos_oficina": (
-            "Status dos orçamentos de serviços e peças enviados para clientes: percentual de aprovação, valores totais orçados "
-            "e follow-up ativo nos orçamentos pendentes de resposta há mais de 48 horas."
+        "reclamacoes_elogios": (
+            "Registro das impressões dos clientes quanto à recepção na loja, test-ride, clareza das explicações técnicas "
+            "e eventuais pontos de atrito no processo de compra."
         ),
-        "garantia_triagem": (
-            "Triagem rigorosa das solicitações de garantia com fotos/vídeos e número do chassi antes do envio para a oficina técnica, "
-            "evitando ocupação desnecessária dos mecânicos com casos fora de garantia."
+        "qualidade_bot": (
+            "Avaliação do fluxo de triagem do BotConversa: se os leads chegam quentes e bem qualificados ou se clientes estão "
+            "abandonando o fluxo por excesso de opções ou respostas demoradas."
         ),
-        "concessoes_semana": (
-            "Prestação de contas de qualquer cortesia, desconto ou benefício concedido a clientes, respeitando estritamente a "
-            "alçada autorizada pela Diretoria e registrando os motivos."
+        "conteudo_video": (
+            "Indicação de qual veículo necessita urgentemente de material em vídeo (stories, reels de detalhes, demonstração de "
+            "subida em ladeiras ou autonomia) para sanar dúvidas recorrentes e acelerar vendas."
         ),
-        "pagamentos_oficina": (
-            "Controle rigoroso dos recebimentos de serviços da oficina: confirmação de que nenhum veículo foi liberado sem o devido "
-            "comprovante de pagamento validado junto à Marisa."
+        "sugestao_comercial": (
+            "Proposta prática de ação de vendas para a semana (ex: brinde de capacete, condição de frete grátis local, combo de revisão "
+            "ou campanha de fim de mês) para deliberação na reunião de segunda."
         ),
-        "pendencias_decisao": (
-            "Lista enxuta de 1 a 3 casos de pós-venda complexos que exigem decisão direta de Jam e Geysa na reunião de segunda-feira "
-            "(ex: substituição de peça onerosa em garantia ou acordo especial)."
+        "agendamentos_montagem": (
+            "Lista objetiva dos agendamentos de montagem pendentes ou atrasados na oficina durante a semana, com número do pedido, "
+            "cliente, modelo e motivo do atraso ou pendência."
         ),
     },
     "gabriel": {

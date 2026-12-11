@@ -207,10 +207,20 @@ def get_effective_questions_for_employee(
         cfg = _load_db_config(emp_key)
         archived_map = (cfg.get("archived") or {}) if cfg else {}
         factory_map = {fq["id"]: fq for fq in _get_factory_questions(emp_key)}
+        legacy_leo = {
+            "os_da_semana": {"raw_title": "OS da Semana (Abertas, Concluídas e Pendentes)"},
+            "atrasos_servicos": {"raw_title": "Atrasos em Serviços, Motivos e Atualização dos Clientes"},
+            "clientes_sensiveis": {"raw_title": "Clientes Sensíveis, Reclamações ou Riscos de Conflito"},
+            "orcamentos_oficina": {"raw_title": "Orçamentos da Oficina (Aguardando Aprovação e Aprovados)"},
+            "garantia_triagem": {"raw_title": "Casos de Garantia / Triagem Encaminhados ao Ricardo"},
+            "concessoes_semana": {"raw_title": "Concessões Utilizadas na Semana e Benefícios Concedidos"},
+            "pagamentos_oficina": {"raw_title": "Pagamentos da Oficina e Registros Pendentes"},
+            "pendencias_decisao": {"raw_title": "Pendências que Precisam de Decisão da Diretoria"},
+        } if emp_key == "leo" else {}
 
         for ans_qid, ans_val in answers.items():
             if ans_qid not in included_ids and str(ans_val or "").strip():
-                arch_q = archived_map.get(ans_qid) or factory_map.get(ans_qid)
+                arch_q = archived_map.get(ans_qid) or factory_map.get(ans_qid) or legacy_leo.get(ans_qid)
                 if arch_q:
                     raw_t = strip_number_prefix(arch_q.get("raw_title") or arch_q.get("label") or ans_qid)
                     active_list.append({
