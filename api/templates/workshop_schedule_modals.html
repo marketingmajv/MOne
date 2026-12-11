@@ -151,3 +151,51 @@
       </div>
     </div>
   </template>
+
+  <!-- MODAL PICO-FIM: RESUMO DE CONCLUSÃO DO AGENDAMENTO -->
+  <template x-teleport="body">
+    <div class="modal" :class="{ 'show': summaryModal.show }">
+      <div class="modal-card" style="max-width: 520px; width: 95%;">
+        <div class="modal-head">
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <span style="width: 34px; height: 34px; border-radius: 999px; background: rgba(16, 185, 129, 0.16); color: #10b981; display: inline-flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 800;">✓</span>
+            <div>
+              <h3 style="margin: 0; color: var(--text, #f8fafc);" x-text="summaryModal.data?.actionLabel || 'Agendamento Confirmado'"></h3>
+              <p style="margin: 2px 0 0; font-size: 12.5px; color: var(--muted, #94a3b8);" x-text="(summaryModal.data?.serviceLabel || '') + ' • Pedido ' + (summaryModal.data?.order_number || '—')"></p>
+            </div>
+          </div>
+          <button type="button" class="modal-close-btn" @click="summaryModal.show = false" aria-label="Fechar">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+
+        <div style="margin-top: 14px; padding: 14px; border-radius: 12px; background: var(--panel2, #1a2234); border: 1px solid var(--line, #2a3244); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; font-size: 12.5px;">
+          <div>
+            <span style="color: var(--muted, #94a3b8); font-size: 11px; display: block;">Cliente</span>
+            <strong style="color: var(--text, #f8fafc);" x-text="summaryModal.data?.customer_name"></strong>
+          </div>
+          <div>
+            <span style="color: var(--muted, #94a3b8); font-size: 11px; display: block;">Veículo / Chassi</span>
+            <strong style="color: var(--text, #f8fafc);" x-text="(summaryModal.data?.vehicle_model || '') + ' (' + (summaryModal.data?.chassis || '—') + ')'"></strong>
+          </div>
+          <div>
+            <span style="color: var(--muted, #94a3b8); font-size: 11px; display: block;">Montagem → Entrega</span>
+            <strong style="color: var(--text, #f8fafc);" x-text="(summaryModal.data?.assembly_date || '') + ' → ' + (summaryModal.data?.delivery_date || '')"></strong>
+          </div>
+          <div>
+            <span style="color: var(--muted, #94a3b8); font-size: 11px; display: block;">Mecânico Responsável</span>
+            <strong style="color: var(--text, #f8fafc);" x-text="summaryModal.data?.employee_name"></strong>
+          </div>
+          <template x-if="summaryModal.data?.alertsText">
+            <div style="grid-column: span 2; padding: 8px 10px; border-radius: 8px; background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.4); color: #d97706; font-weight: 600;" x-text="'▲ ' + summaryModal.data.alertsText"></div>
+          </template>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 16px;">
+          <button type="button" class="btn" @click="window.WorkshopSummaryHelper?.copyText(summaryModal.data?.whatsappText, notify.bind($data))">📋 Copiar Resumo WhatsApp</button>
+          <button type="button" class="btn" @click="summaryModal.show = false; openNewScheduleModal()">+ Novo Agendamento</button>
+          <button type="button" class="btn primary" @click="summaryModal.show = false">Fechar</button>
+        </div>
+      </div>
+    </div>
+  </template>

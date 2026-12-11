@@ -45,6 +45,7 @@ function workshopScheduleApp(rootEl) {
 
     showScheduleModal: false,
     editingScheduleId: null,
+    summaryModal: { show: false, data: null },
     scheduleForm: {
       service_type: "montagem",
       customer_name: "",
@@ -325,8 +326,12 @@ function workshopScheduleApp(rootEl) {
           return;
         }
         this.showScheduleModal = false;
-        this.notify(isEdit ? "Agendamento atualizado!" : "Agendamento criado!");
         await this.loadDashboard();
+        if (window.WorkshopSummaryHelper && data.item) {
+          this.summaryModal = { show: true, data: window.WorkshopSummaryHelper.build(data.item, isEdit ? "Agendamento Atualizado" : "Agendamento Registrado", this.formatDateBr.bind(this), this.serviceLabel.bind(this)) };
+        } else {
+          this.notify(isEdit ? "Agendamento atualizado!" : "Agendamento criado!");
+        }
       } catch (e) {
         this.notify("Falha de rede ao salvar agendamento.", "error");
       } finally {
@@ -346,8 +351,12 @@ function workshopScheduleApp(rootEl) {
           this.notify(data.message || "Sem permissão para alterar.", "error");
           return;
         }
-        this.notify(`Status alterado para ${this.statusLabel(newStatus)}.`);
         await this.loadDashboard();
+        if (newStatus === "concluida" && window.WorkshopSummaryHelper && data.item) {
+          this.summaryModal = { show: true, data: window.WorkshopSummaryHelper.build(data.item, "Serviço Concluído", this.formatDateBr.bind(this), this.serviceLabel.bind(this)) };
+        } else {
+          this.notify(`Status alterado para ${this.statusLabel(newStatus)}.`);
+        }
       } catch (e) {
         this.notify("Erro ao atualizar status.", "error");
       }
@@ -464,15 +473,8 @@ function workshopScheduleApp(rootEl) {
       const [y, m, d] = iso.slice(0, 10).split("-");
       return `${d}/${m}/${y}`;
     },
-
-    serviceLabel(tp) {
-      return { montagem: "Montagem", revisao: "Revisão", manutencao: "Manutenção" }[tp] || tp;
-    },
-
-    statusLabel(st) {
-      return { agendada: "Agendada", em_montagem: "Em montagem", concluida: "Concluída", atrasada: "Atrasada", cancelada: "Cancelada" }[st] || st;
-    },
-
+    serviceLabel(tp) { return { montagem: "Montagem", revisao: "Revisão", manutencao: "Manutenção" }[tp] || tp; },
+    statusLabel(st) { return { agendada: "Agendada", em_montagem: "Em montagem", concluida: "Concluída", atrasada: "Atrasada", cancelada: "Cancelada" }[st] || st; },
     statusBadgeClass(st) {
       return {
         agendada: "background: var(--tone-sky-bg); color: var(--tone-sky); border: 1px solid var(--tone-sky-border);",
@@ -482,12 +484,7 @@ function workshopScheduleApp(rootEl) {
         cancelada: "background: var(--panel2); color: var(--muted); border: 1px solid var(--line);",
       }[st] || "";
     },
-
-    quotaPercent(used, quota) {
-      if (!quota || quota <= 0) return used > 0 ? 100 : 0;
-      return Math.min(100, Math.round((used / quota) * 100));
-    },
-
+    quotaPercent(used, quota) { return (!quota || quota <= 0) ? (used > 0 ? 100 : 0) : Math.min(100, Math.round((used / quota) * 100)); },
     quotaColor(used, quota) {
       if (!quota || quota <= 0) return "#94a3b8";
       const r = used / quota;

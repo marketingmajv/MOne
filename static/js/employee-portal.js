@@ -19,6 +19,8 @@ function employeePortal() {
     editRequestReason: cfg.editRequestReason || '',
     isEditable: isFauzer ? true : Boolean(cfg.isEditable),
     showEditRequestModal: false,
+    showProtocolSuccessModal: false,
+    protocolSummary: { cycleLabel: '', submittedAt: '', answeredCount: 0, totalCount: 0 },
     editRequestReasonInput: '',
     isSubmittingRequest: false,
     csrfToken: cfg.csrfToken || '',
@@ -36,6 +38,11 @@ function employeePortal() {
     timeRemaining: { days: 0, hours: '00', minutes: '00', seconds: '00', isExpired: false, isWarning: false },
 
     initPortal() {
+      const savedTab = sessionStorage.getItem('ep_open_tab');
+      if (savedTab) {
+        this.currentTab = savedTab;
+        sessionStorage.removeItem('ep_open_tab');
+      }
       this.updateCountdown();
       setInterval(() => this.updateCountdown(), 1000);
     },
@@ -202,8 +209,15 @@ function employeePortal() {
         this.isSaving = false;
 
         if (data.status === 'success') {
-          alert(data.message || '🎉 Relatório entregue com sucesso!');
-          window.location.reload();
+          this.reportStatus = 'submitted';
+          if (!this.isFauzer) this.isEditable = false;
+          this.protocolSummary = {
+            cycleLabel: cfg.cycleTitle || `Ciclo #${this.cycleId || ''}`,
+            submittedAt: new Date().toLocaleString('pt-BR'),
+            answeredCount: this.answeredCount,
+            totalCount: this.totalQuestions,
+          };
+          this.showProtocolSuccessModal = true;
         } else {
           alert('❌ Erro ao enviar relatório: ' + (data.message || ''));
         }
@@ -211,6 +225,14 @@ function employeePortal() {
         this.isSaving = false;
         alert('Falha na comunicação ao enviar relatório.');
       }
+    },
+
+    finishProtocolAndReload(targetTab = 'form') {
+      this.showProtocolSuccessModal = false;
+      if (targetTab === 'history') {
+        try { sessionStorage.setItem('ep_open_tab', 'history'); } catch (e) {}
+      }
+      window.location.reload();
     },
 
     async handleFileUpload(event) {
