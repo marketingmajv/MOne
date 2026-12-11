@@ -45,7 +45,7 @@ def users():
                 flash("Esse nome de usuário já existe.", "danger")
         return redirect(url_for("users"))
     with db() as conn:
-        rows = conn.execute("SELECT * FROM users WHERE LOWER(username) NOT LIKE 'desligado_%' ORDER BY name").fetchall()
+        rows = conn.execute("SELECT * FROM users WHERE LOWER(username) NOT LIKE %s ORDER BY name", ("desligado_%",)).fetchall()
         user_list = [dict(r) for r in rows]
     me = current_user()
     can_lgpd_offboarding = bool(me and user_has_permission(me, "users_lgpd_offboarding"))
