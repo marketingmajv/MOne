@@ -130,6 +130,10 @@ def api_support_upload():
     if "file" in request.files:
         file_obj = request.files["file"]
         if file_obj.filename:
+            from services.upload_security_service import validate_file_storage
+            ok, err_msg = validate_file_storage(file_obj, {"image"}, max_mb=10)
+            if not ok:
+                return jsonify({"success": False, "error": err_msg}), 400
             url = save_support_attachment(file_obj)
             if url:
                 return jsonify({"success": True, "url": url}), 200

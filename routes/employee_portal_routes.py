@@ -251,6 +251,11 @@ def api_meu_relatorio_upload():
     if not file:
         return jsonify({"status": "error", "message": "Nenhum arquivo enviado."}), 400
 
+    from services.upload_security_service import validate_file_storage
+    ok, err_msg = validate_file_storage(file, {"ooxml", "ole2", "text", "pdf"}, max_mb=15)
+    if not ok:
+        return jsonify({"status": "error", "message": err_msg}), 400
+
     try:
         file_bytes = file.read()
         result = process_docx_upload(

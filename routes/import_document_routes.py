@@ -73,6 +73,11 @@ def upload_documents_batch(iid: int):
         for f in files:
             if not f or not f.filename:
                 continue
+            from services.upload_security_service import validate_file_storage
+            ok, err_msg = validate_file_storage(f, {"pdf", "image", "ooxml", "ole2", "text"}, max_mb=25)
+            if not ok:
+                flash(f"Arquivo '{f.filename}' bloqueado: {err_msg}", "error")
+                continue
 
             orig_filename = secure_filename(f.filename)
             file_bytes = f.read()

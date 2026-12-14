@@ -5,37 +5,17 @@ Rotas de Login, Logout, Alteração de Senha, Termos de Uso e Política de Priva
 
 from __future__ import annotations
 
-import time
-from collections import defaultdict
 from flask import Blueprint, flash, jsonify, redirect, render_template, request, session, url_for
 
 from database import db
 from routes.helpers import audit, hash_password, login_required, verify_password
+from services.auth_rate_limit_service import (
+    clear_login_attempts,
+    consume_login_attempt,
+    normalize_client_ip,
+)
 
 auth_bp = Blueprint("auth", __name__)
-
-# Controle em memória de tentativas falhas de login: IP -> [timestamps]
-_login_attempts: dict[str, list[float]] = defaultdict(list)
-MAX_LOGIN_ATTEMPTS = 5
-LOCKOUT_WINDOW_SECONDS = 900  # 15 minutos
-
-
-def check_rate_limit(ip: str) -> tuple[bool, int]:
-    now = time.time()
-    attempts = [t for t in _login_attempts[ip] if now - t < LOCKOUT_WINDOW_SECONDS]
-    _login_attempts[ip] = attempts
-    if len(attempts) >= MAX_LOGIN_ATTEMPTS:
-        remaining = int(LOCKOUT_WINDOW_SECONDS - (now - attempts[0]))
-        return True, max(1, remaining)
-    return False, 0
-
-
-def record_failed_attempt(ip: str):
-    _login_attempts[ip].append(time.time())
-
-
-def clear_failed_attempts(ip: str):
-    _login_attempts.pop(ip, None)
 
 
 @auth_bp.route("/politica-de-privacidade")
@@ -51,16 +31,16 @@ def login():
         return redirect(url_for("dashboard"))
 
     if request.method == "POST":
-        client_ip = (request.headers.get("X-Forwarded-For") or request.remote_addr or "127.0.0.1").split(",")[0].strip()
-        is_blocked, wait_secs = check_rate_limit(client_ip)
+        client_ip = normalize_client_ip(request)
+        username = request.form.get("username", "").strip().lower()
+        password = request.form.get("password", "")
+        remember = request.form.get("remember") in ["1", "on", "true", True]
+
+        is_blocked, wait_secs = consume_login_attempt(username, client_ip)
         if is_blocked:
             mins = wait_secs // 60 + 1
             flash(f"Muitas tentativas incorretas. Por segurança, aguarde {mins} minuto(s) antes de tentar novamente.", "danger")
             return render_template("login.html"), 429
-
-        username = request.form.get("username", "").strip().lower()
-        password = request.form.get("password", "")
-        remember = request.form.get("remember") in ["1", "on", "true", True]
         try:
             with db() as conn:
                 user = conn.execute(
@@ -71,7 +51,7 @@ def login():
             if user:
                 is_valid, needs_rehash = verify_password(user.get("password_hash"), password)
                 if is_valid:
-                    clear_failed_attempts(client_ip)
+                    clear_login_attempts(username, client_ip)
                     if needs_rehash:
                         with db() as conn:
                             conn.execute("UPDATE users SET password_hash = %s WHERE id = %s", (hash_password(password), user["id"]))
@@ -91,7 +71,7 @@ def login():
                     flash(f"Bem-vindo, {user['name']}.", "success")
                     return redirect(url_for("dashboard"))
 
-            record_failed_attempt(client_ip)
+            audit("auth.login_failed", f"username={username}; ip={client_ip}")
             flash("Usuário ou senha inválidos.", "danger")
         except Exception as e:
             flash(f"Erro de conexão com o banco de dados: {str(e)}", "danger")

@@ -220,6 +220,10 @@ def api_upload_gallery():
     for f in files:
         if not f or not f.filename:
             continue
+        from services.upload_security_service import validate_file_storage
+        ok, err_msg = validate_file_storage(f, {"image"}, max_mb=15)
+        if not ok:
+            return jsonify({"success": False, "error": err_msg}), 400
         try:
             from services.image_optimizer_service import optimize_uploaded_file
             from services.media_storage_service import save_media_bytes
