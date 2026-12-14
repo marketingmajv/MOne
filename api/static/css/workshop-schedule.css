@@ -1,0 +1,151 @@
+/* Agenda Semanal da Oficina — Estilo Google Agenda (Light & Dark Mode) */
+.gcal-wrap {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow-x: auto;
+  background: var(--panel);
+}
+
+.gcal-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  min-width: 1080px;
+}
+
+.gcal-th-emp {
+  width: 150px;
+  padding: 12px 14px;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted, #94a3b8);
+  background: var(--panel2);
+  border-bottom: 1px solid var(--line);
+  border-right: 2px solid var(--line);
+  position: sticky;
+  left: 0;
+  z-index: 3;
+}
+
+.gcal-th-day {
+  padding: 10px 8px;
+  text-align: center;
+  background: var(--panel2);
+  border-bottom: 1px solid var(--line);
+  border-right: 1px solid var(--line);
+  vertical-align: middle;
+}
+
+.gcal-th-day:last-child {
+  border-right: none;
+}
+
+.gcal-th-day.is-today {
+  background: rgba(14, 165, 233, 0.08);
+}
+
+.gcal-th-day.is-maint {
+  background: rgba(245, 158, 11, 0.07);
+}
+
+.gcal-day-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text);
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.gcal-th-day.is-today .gcal-day-pill {
+  background: #0ea5e9;
+  color: #ffffff;
+}
+
+.gcal-td-emp {
+  padding: 12px 14px;
+  vertical-align: top;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+  border-right: 2px solid var(--line);
+  position: sticky;
+  left: 0;
+  z-index: 2;
+}
+
+.gcal-td-day {
+  padding: 8px;
+  vertical-align: top;
+  border-bottom: 1px solid var(--line);
+  border-right: 1px solid var(--line);
+  min-height: 110px;
+  transition: background 0.15s ease;
+}
+
+.gcal-td-day:last-child {
+  border-right: none;
+}
+
+.gcal-td-day.is-today {
+  background: rgba(14, 165, 233, 0.03);
+}
+
+.gcal-td-day:hover {
+  background: rgba(148, 163, 184, 0.05);
+}
+
+.gcal-tr:last-child .gcal-td-emp,
+.gcal-tr:last-child .gcal-td-day {
+  border-bottom: none;
+}
+
+.gcal-card {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  border-left-width: 4px;
+  cursor: pointer;
+  font-size: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.gcal-card:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+}
+
+.gcal-card.st-agendada { border-left-color: #0ea5e9; }
+.gcal-card.st-em_montagem { border-left-color: #f59e0b; }
+.gcal-card.st-concluida { border-left-color: #10b981; }
+.gcal-card.st-atrasada { border-left-color: #ef4444; }
+
+.gcal-add-btn {
+  width: 100%;
+  padding: 5px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 6px;
+  border: 1px dashed var(--line);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  opacity: 0.65;
+  transition: opacity 0.15s ease, border-color 0.15s ease;
+}
+
+.gcal-td-day:hover .gcal-add-btn,
+.gcal-add-btn:hover {
+  opacity: 1;
+  border-color: var(--tone-sky);
+  color: var(--tone-sky);
+}

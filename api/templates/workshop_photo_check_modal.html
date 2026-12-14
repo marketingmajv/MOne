@@ -1,0 +1,105 @@
+<div x-data="workshopPhotoCheckApp($el)" x-init="init()" data-workshop-level="{{ workshop_level }}">
+  <!-- MODAL CHECKLIST POR FOTO (7 ÂNGULOS) -->
+  <template x-teleport="body">
+    <div class="modal" :class="{ 'show': showModal }">
+      <div class="modal-card" style="max-width: 760px; width: 96%; max-height: 92vh; overflow-y: auto;">
+        <div class="modal-head">
+          <div>
+            <h3 style="margin: 0; color: var(--text, #f8fafc);" x-text="'📸 Checklist por Foto • ' + (item?.vehicle_model || '')"></h3>
+            <p style="margin: 3px 0 0; font-size: 12.5px; color: var(--muted, #94a3b8);" x-text="'Ped: ' + (item?.order_number || '—') + ' • Chassi: ' + (item?.chassis || 'Sem Chassi') + ' • Cliente: ' + (item?.customer_name || '—')"></p>
+          </div>
+          <button type="button" class="modal-close-btn" @click="showModal = false" aria-label="Fechar">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+
+        <div style="margin-top: 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+          <div style="font-size: 12.5px; font-weight: 700;" :style="detail.is_complete ? 'color: #10b981;' : 'color: #d97706;'" x-text="detail.is_complete ? '✓ Todas as 7 fotos obrigatórias enviadas' : ('Obrigatório 7/7 fotos para concluir • Enviadas: ' + detail.uploaded_count + '/7')"></div>
+          <div style="flex: 1; min-width: 140px; max-width: 240px; height: 7px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden;">
+            <div :style="`width:${Math.round((detail.uploaded_count / (detail.required_count || 7)) * 100)}%; background:${detail.is_complete ? '#10b981' : '#f59e0b'}; height:100%; transition: width 0.2s;`"></div>
+          </div>
+        </div>
+
+        <template x-if="errorMsg">
+          <div style="margin-top: 10px; padding: 9px 12px; border-radius: 8px; background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.45); color: #f87171; font-size: 12.5px;" x-text="errorMsg"></div>
+        </template>
+
+        <template x-if="loading">
+          <div style="padding: 36px; text-align: center; color: var(--muted, #94a3b8);">Carregando ângulos do checklist...</div>
+        </template>
+
+        <template x-if="!loading">
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 12px; margin-top: 14px;">
+            <template x-for="slot in detail.slots" :key="slot.key">
+              <div style="padding: 10px; border-radius: 10px; background: var(--panel2, #1a2234); border: 1px solid var(--line, #2a3244); display: flex; flex-direction: column; gap: 8px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px;">
+                  <strong style="font-size: 12.5px; color: var(--text, #f8fafc);" x-text="slot.label"></strong>
+                  <span style="font-size: 10.5px; font-weight: 700;" :style="slot.uploaded ? 'color: #10b981;' : 'color: #d97706;'" x-text="slot.uploaded ? '✓ Enviada' : 'Obrigatória'"></span>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 74px 1fr; gap: 8px; align-items: center;">
+                  <div @click="zoomRefUrl = slot.ref_url; zoomLabel = 'Referência: ' + slot.label" style="cursor: zoom-in; text-align: center;">
+                    <img :src="slot.ref_url" alt="Guia" style="width: 74px; height: 58px; object-fit: cover; border-radius: 6px; border: 1px solid var(--line, #2a3244);">
+                    <span style="display: block; font-size: 9.5px; color: var(--muted, #94a3b8); margin-top: 2px;">Guia (ampliar)</span>
+                  </div>
+                  <div style="text-align: center;">
+                    <template x-if="slot.uploaded">
+                      <div>
+                        <img :src="slot.uploaded.image_url" @click="zoomRefUrl = slot.uploaded.image_url; zoomLabel = slot.label" alt="Foto" style="width: 100%; height: 58px; object-fit: cover; border-radius: 6px; border: 1px solid rgba(16,185,129,0.5); cursor: zoom-in;">
+                        <span style="display: block; font-size: 9.5px; color: var(--muted, #94a3b8); margin-top: 2px;" x-text="'Por ' + slot.uploaded.uploaded_by_name"></span>
+                      </div>
+                    </template>
+                    <template x-if="!slot.uploaded">
+                      <div style="height: 58px; border-radius: 6px; border: 1px dashed var(--line, #2a3244); display: flex; align-items: center; justify-content: center; font-size: 11px; color: var(--muted, #94a3b8);">Sem foto</div>
+                    </template>
+                  </div>
+                </div>
+
+                <template x-if="item?.can_photo_check">
+                  <div style="display: flex; gap: 6px; align-items: center;">
+                    <label class="btn small" style="flex: 1; text-align: center; cursor: pointer; font-size: 11.5px;">
+                      <span x-text="uploadingSlot === slot.key ? 'Enviando...' : (slot.uploaded ? '🔄 Trocar' : '📷 Tirar / Enviar')"></span>
+                      <input type="file" accept="image/*" capture="environment" style="display: none;" :disabled="uploadingSlot === slot.key" @change="uploadSlot(slot.key, $event)">
+                    </label>
+                    <template x-if="slot.uploaded">
+                      <button type="button" class="btn small" style="color: var(--tone-red); padding: 4px 8px;" @click="removeSlot(slot.key)" title="Remover">🗑</button>
+                    </template>
+                  </div>
+                </template>
+              </div>
+            </template>
+          </div>
+        </template>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 16px;">
+          <div>
+            <template x-if="workshopLevel === 'manager' && !detail.is_complete && item?.status !== 'concluida'">
+              <button type="button" class="btn small" style="color: #d97706; border-color: rgba(245,158,11,0.45);" :disabled="completing" @click="completeCheck(true)">⚡ Concluir sem 7/7 (Gerência)</button>
+            </template>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <button type="button" class="btn" @click="showModal = false">Fechar</button>
+            <template x-if="item?.status !== 'concluida' && item?.can_photo_check">
+              <button type="button" class="btn primary" :disabled="!detail.is_complete || completing" @click="completeCheck(false)" x-text="completing ? 'Finalizando...' : '✅ Concluir Check (7/7)'"></button>
+            </template>
+          </div>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <!-- LIGHTBOX ZOOM FOTO / GUIA -->
+  <template x-teleport="body">
+    <div class="modal" :class="{ 'show': Boolean(zoomRefUrl) }">
+      <div class="modal-card" style="max-width: 680px; width: 95%; text-align: center;">
+        <div class="modal-head">
+          <h3 style="margin: 0; color: var(--text, #f8fafc);" x-text="zoomLabel"></h3>
+          <button type="button" class="modal-close-btn" @click="zoomRefUrl = ''" aria-label="Fechar">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+        <img :src="zoomRefUrl" alt="Zoom" style="max-width: 100%; max-height: 70vh; border-radius: 10px; margin-top: 12px;">
+      </div>
+    </div>
+  </template>
+</div>

@@ -7,6 +7,7 @@
   x-init="init()"
   data-is-manager="{{ 'true' if is_manager else 'false' }}"
   data-workshop-level="{{ workshop_level }}"
+  data-can-photo-check="{{ 'true' if can_photo_check else 'false' }}"
   data-tv-token="{{ tv_token }}"
   style="display: flex; flex-direction: column; gap: 18px;"
 >
@@ -32,6 +33,9 @@
         <span x-show="workshopLevel === 'viewer'" style="font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--panel2); color: var(--text-dim); border: 1px solid var(--line);">
           👁️ Somente Consulta
         </span>
+        <span x-show="workshopLevel === 'mechanic'" style="font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--tone-sky-bg); color: var(--tone-sky); border: 1px solid var(--tone-sky-border);">
+          🔧 Mecânico / Oficina (Somente Check)
+        </span>
         {% if is_super_admin %}
         <a href="{{ url_for('users') }}" style="font-size: 12px; color: var(--tone-sky); text-decoration: none; font-weight: 600;">
           👥 Delegar testador
@@ -47,7 +51,7 @@
       <button type="button" class="btn" @click="goToWeek(week.prev_week)">◀ Semana</button>
       <button type="button" class="btn" @click="goToWeek('')" x-text="'📅 ' + (week.label || 'Semana Atual')"></button>
       <button type="button" class="btn" @click="goToWeek(week.next_week)">Semana ▶</button>
-      {% if workshop_level != 'viewer' %}
+      {% if workshop_level not in ('viewer', 'mechanic') %}
       <button type="button" class="btn primary" @click="openNewScheduleModal()">+ Novo Agendamento</button>
       {% endif %}
     </div>
@@ -179,7 +183,7 @@
             <tr><td :colspan="workshopLevel === 'viewer' ? 9 : 10" style="padding: 28px; text-align: center; color: var(--muted, #94a3b8);">Nenhum agendamento encontrado.</td></tr>
           </template>
           <template x-for="item in items" :key="item.id">
-            <tr style="border-bottom: 1px solid rgba(255,255,255,0.06);">
+            <tr style="border-bottom: 1px solid var(--line);">
               <td style="padding: 10px 8px; font-weight: 600; color: var(--text, #f8fafc);" x-text="serviceLabel(item.service_type)"></td>
               <td style="padding: 10px 8px;">
                 <div style="font-weight: 600; color: var(--text, #f8fafc);" x-text="item.customer_name"></div>
@@ -198,6 +202,15 @@
                 <template x-if="item.overflow_approved">
                   <span style="display: inline-block; margin-left: 4px; padding: 2px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 700; background: rgba(245, 158, 11, 0.15); color: #d97706; border: 1px solid rgba(245, 158, 11, 0.35);">⚡ Excedente</span>
                 </template>
+                <template x-if="canPhotoCheck && item.status !== 'cancelada'">
+                  <div style="margin-top: 4px;">
+                    <span
+                      style="display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 700;"
+                      :style="item.photo_complete ? 'background: rgba(16, 185, 129, 0.14); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.35);' : 'background: rgba(245, 158, 11, 0.14); color: #d97706; border: 1px solid rgba(245, 158, 11, 0.35);'"
+                      x-text="item.photo_complete ? '✓ Checklist 7/7' : (item.status === 'concluida' ? '⚡ Concluída sem 7/7' : '⏳ Checklist pendente (' + (item.photo_count || 0) + '/7)')"
+                    ></span>
+                  </div>
+                </template>
               </td>
               <td style="padding: 10px 8px; white-space: nowrap;">
                 <template x-if="(item.registration_alerts || []).length > 0">
@@ -208,17 +221,22 @@
                 </template>
               </td>
               <td x-show="workshopLevel !== 'viewer'" style="padding: 10px 8px; text-align: right; white-space: nowrap;">
-                <template x-if="item.can_edit">
-                  <div style="display: inline-flex; gap: 6px;">
-                    <button type="button" class="btn" style="padding: 4px 8px; font-size: 12px;" x-show="item.status === 'agendada'" @click="quickUpdateStatus(item, 'em_montagem')" title="Iniciar">▶</button>
-                    <button type="button" class="btn" style="padding: 4px 8px; font-size: 12px;" x-show="item.status !== 'concluida'" @click="quickUpdateStatus(item, 'concluida')" title="Concluir">✓</button>
-                    <button type="button" class="btn" style="padding: 4px 8px; font-size: 12px;" @click="openEditScheduleModal(item)" title="Editar">✎</button>
-                    <button type="button" class="btn" style="padding: 4px 8px; font-size: 12px; color: var(--tone-red);" @click="deleteScheduleItem(item)" title="Excluir">🗑</button>
-                  </div>
-                </template>
-                <template x-if="!item.can_edit">
-                  <span style="font-size: 11px; color: var(--muted, #94a3b8); padding: 3px 8px; border-radius: 6px; border: 1px solid var(--line, #e2e8f0);" title="Apenas o vendedor responsável ou a gerência pode editar">🔒 Outro vendedor</span>
-                </template>
+                <div style="display: inline-flex; gap: 6px; align-items: center;">
+                  <template x-if="canPhotoCheck && (item.can_photo_check || item.photo_count > 0)">
+                    <button type="button" class="btn" style="padding: 4px 10px; font-size: 11.5px; font-weight: 700;" :style="item.photo_complete ? 'color:#10b981;border-color:rgba(16,185,129,0.45);' : 'color:#d97706;border-color:rgba(245,158,11,0.45);'" @click="openPhotoCheck(item)" x-text="item.photo_complete ? '✅ Checklist 7/7' : ('📷 Concluir Checklist (' + (item.photo_count || 0) + '/7)')"></button>
+                  </template>
+                  <template x-if="item.can_edit">
+                    <div style="display: inline-flex; gap: 6px;">
+                      <button type="button" class="btn" style="padding: 4px 8px; font-size: 12px;" x-show="item.status === 'agendada'" @click="quickUpdateStatus(item, 'em_montagem')" title="Iniciar">▶</button>
+                      <button type="button" class="btn" style="padding: 4px 8px; font-size: 12px;" x-show="item.status !== 'concluida'" @click="quickUpdateStatus(item, 'concluida')" title="Concluir">✓</button>
+                      <button type="button" class="btn" style="padding: 4px 8px; font-size: 12px;" @click="openEditScheduleModal(item)" title="Editar">✎</button>
+                      <button type="button" class="btn" style="padding: 4px 8px; font-size: 12px; color: var(--tone-red);" @click="deleteScheduleItem(item)" title="Excluir">🗑</button>
+                    </div>
+                  </template>
+                  <template x-if="!item.can_edit && !(canPhotoCheck && item.can_photo_check)">
+                    <span style="font-size: 11px; color: var(--muted, #94a3b8); padding: 3px 8px; border-radius: 6px; border: 1px solid var(--line, #e2e8f0);" title="Apenas o vendedor responsável ou a gerência pode editar">🔒 Outro vendedor</span>
+                  </template>
+                </div>
               </td>
             </tr>
           </template>
@@ -227,8 +245,10 @@
     </div>
   </div>
 
-  <!-- ABA 2: AGENDA SEMANAL DA OFICINA -->
+  <!-- ABA 2: AGENDA SEMANAL DA OFICINA (ESTILO GOOGLE AGENDA) -->
   <div x-show="activeTab === 'calendar'" style="display: flex; flex-direction: column; gap: 14px;">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/workshop-schedule.css') }}?v=20261214" />
+
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px;">
       <template x-for="emp in employeeLoad" :key="emp.id">
         <div class="panel" style="padding: 14px 16px;">
@@ -240,51 +260,75 @@
             <span>Hoje: <strong x-text="emp.today_assemblies + ' / ' + emp.effective_daily_assembly + 'M'"></strong></span>
             <span>Semana: <strong x-text="emp.assemblies_count + ' / ' + emp.effective_weekly_assembly + 'M'"></strong></span>
           </div>
-          <div style="margin-top: 6px; height: 6px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden;">
+          <div style="margin-top: 6px; height: 6px; border-radius: 999px; background: var(--line); overflow: hidden;">
             <div :style="`width:${quotaPercent(emp.today_assemblies, emp.effective_daily_assembly)}%; background:${quotaColor(emp.today_assemblies, emp.effective_daily_assembly)}; height:100%;`"></div>
           </div>
         </div>
       </template>
     </div>
 
-    <div class="panel" style="padding: 16px; overflow-x: auto;">
-      <table style="width: 100%; border-collapse: collapse; min-width: 860px;">
+    <div class="gcal-wrap">
+      <table class="gcal-table">
         <thead>
-          <tr style="border-bottom: 1px solid var(--line, #2a3244);">
-            <th style="padding: 10px; text-align: left; color: var(--muted, #94a3b8); width: 140px;">Funcionário</th>
+          <tr>
+            <th class="gcal-th-emp">Funcionário</th>
             <template x-for="d in week.days" :key="d.date">
-              <th style="padding: 10px; text-align: left; color: var(--text, #f8fafc);">
-                <div x-text="d.label + ' (' + d.short + ')'"></div>
-                <div style="font-size: 10.5px; color: var(--tone-amber);" x-show="d.is_maintenance_day">🔧 Manutenção</div>
+              <th class="gcal-th-day" :class="{ 'is-today': d.is_today, 'is-maint': d.is_maintenance_day }">
+                <div class="gcal-day-pill">
+                  <span x-text="d.label"></span>
+                  <span style="opacity: 0.85;" x-text="d.short"></span>
+                </div>
+                <div style="font-size: 10.5px; font-weight: 700; color: var(--tone-amber); margin-top: 3px;" x-show="d.is_maintenance_day">🔧 Manutenção</div>
               </th>
             </template>
           </tr>
         </thead>
         <tbody>
           <template x-for="emp in activeEmployees" :key="emp.id">
-            <tr style="border-bottom: 1px solid rgba(255,255,255,0.06); vertical-align: top;">
-              <td style="padding: 10px; font-weight: 700; color: var(--text, #f8fafc);" x-text="emp.name"></td>
+            <tr class="gcal-tr">
+              <td class="gcal-td-emp">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <span style="width: 26px; height: 26px; border-radius: 999px; background: var(--tone-sky-bg); color: var(--tone-sky); border: 1px solid var(--tone-sky-border); display: inline-flex; align-items: center; justify-content: center; font-size: 11.5px; font-weight: 800; flex-shrink: 0;" x-text="(emp.name || '?').slice(0,1).toUpperCase()"></span>
+                  <span style="font-weight: 700; color: var(--text); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" x-text="emp.name"></span>
+                </div>
+              </td>
               <template x-for="d in week.days" :key="emp.id + '-' + d.date">
-                <td style="padding: 8px; border-left: 1px solid rgba(255,255,255,0.04);">
-                  <div style="display: flex; flex-direction: column; gap: 6px;">
+                <td class="gcal-td-day" :class="{ 'is-today': d.is_today }">
+                  <div style="display: flex; flex-direction: column; gap: 7px;">
                     <template x-for="card in itemsForDayAndEmployee(d.date, emp.id)" :key="card.id">
-                      <div @click="openEditScheduleModal(card)" style="padding: 7px 9px; border-radius: 8px; background: var(--panel2, #1a2234); border: 1px solid var(--line, #2a3244); cursor: pointer; font-size: 12px;">
-                        <div style="font-weight: 700; color: var(--text, #f8fafc);" x-text="card.vehicle_model"></div>
+                      <div
+                        class="gcal-card"
+                        :class="'st-' + (card.effective_status || 'agendada')"
+                        @click="canPhotoCheck && (!card.can_edit || workshopLevel === 'mechanic') ? openPhotoCheck(card) : openEditScheduleModal(card)"
+                      >
+                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 4px;">
+                          <span style="font-weight: 700; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" x-text="card.vehicle_model"></span>
+                          <span x-show="card.service_type === 'manutencao'" style="font-size: 10px;" title="Manutenção">🔧</span>
+                        </div>
                         <template x-if="card.missing_chassis_alert">
-                          <div style="margin: 2px 0;"><span style="display: inline-block; padding: 1px 6px; border-radius: 999px; font-size: 10px; font-weight: 700; background: rgba(245, 158, 11, 0.16); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.45);">⚠️ Sem Chassi</span></div>
+                          <div><span style="display: inline-block; padding: 1px 6px; border-radius: 999px; font-size: 10px; font-weight: 700; background: rgba(245, 158, 11, 0.16); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.45);">⚠️ Sem Chassi</span></div>
                         </template>
                         <template x-if="!card.missing_chassis_alert">
-                          <div style="color: var(--tone-sky); font-size: 10.5px;" class="mono" x-text="card.chassis"></div>
+                          <div style="color: var(--tone-sky); font-size: 10.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" class="mono" x-text="card.chassis"></div>
                         </template>
-                        <div style="color: var(--muted, #94a3b8); font-size: 11px;" x-text="card.customer_name + ' • ' + card.seller_name"></div>
-                        <div style="margin-top: 4px; display: flex; justify-content: space-between; align-items: center;">
-                          <span style="font-size: 10.5px; padding: 1px 6px; border-radius: 999px;" :style="statusBadgeClass(card.effective_status)" x-text="statusLabel(card.effective_status)"></span>
-                          <span style="font-size: 10.5px; color: var(--muted, #94a3b8);" x-text="'Ent: ' + formatDateBr(card.scheduled_delivery_date).slice(0,5)"></span>
+                        <div style="color: var(--muted); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" :title="card.customer_name + ' • ' + card.seller_name" x-text="card.customer_name + ' • ' + card.seller_name"></div>
+                        <div style="margin-top: 3px; display: flex; justify-content: space-between; align-items: center; gap: 4px;">
+                          <span style="font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 999px;" :style="statusBadgeClass(card.effective_status)" x-text="statusLabel(card.effective_status)"></span>
+                          <span style="font-size: 10px; color: var(--muted); white-space: nowrap;" x-text="'Ent: ' + formatDateBr(card.scheduled_delivery_date).slice(0,5)"></span>
                         </div>
+                        <template x-if="canPhotoCheck && card.status !== 'cancelada'">
+                          <div style="margin-top: 3px;">
+                            <span
+                              style="display: block; text-align: center; padding: 2px 6px; border-radius: 6px; font-size: 10px; font-weight: 700;"
+                              :style="card.photo_complete ? 'background: rgba(16, 185, 129, 0.14); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.35);' : 'background: rgba(245, 158, 11, 0.14); color: #d97706; border: 1px solid rgba(245, 158, 11, 0.35);'"
+                              x-text="card.photo_complete ? '✓ Checklist 7/7' : (card.status === 'concluida' ? '⚡ Concluída sem 7/7' : '⏳ Checklist pendente (' + (card.photo_count || 0) + '/7)')"
+                            ></span>
+                          </div>
+                        </template>
                       </div>
                     </template>
-                    {% if workshop_level != 'viewer' %}
-                    <button type="button" class="btn" style="padding: 3px 6px; font-size: 11px; opacity: 0.7;" @click="openNewScheduleModal(d.date, emp.id)">+ Agendar</button>
+                    {% if workshop_level not in ('viewer', 'mechanic') %}
+                    <button type="button" class="gcal-add-btn" @click="openNewScheduleModal(d.date, emp.id)">+ Agendar</button>
                     {% endif %}
                   </div>
                 </td>
@@ -316,7 +360,7 @@
             <tr><td colspan="6" style="padding: 20px; text-align: center; color: var(--muted, #94a3b8);">Sem agendamentos na semana.</td></tr>
           </template>
           <template x-for="s in bySeller" :key="s.seller_username">
-            <tr style="border-bottom: 1px solid rgba(255,255,255,0.06);">
+            <tr style="border-bottom: 1px solid var(--line);">
               <td style="padding: 10px 8px; font-weight: 700; color: var(--text, #f8fafc);" x-text="s.seller_name"></td>
               <td style="padding: 10px 8px; font-weight: 700; color: var(--text, #f8fafc);" x-text="s.total"></td>
               <td style="padding: 10px 8px; color: var(--tone-sky);" x-text="s.agendada"></td>
@@ -373,7 +417,7 @@
             </thead>
             <tbody>
               <template x-for="emp in employees" :key="emp.id">
-                <tr style="border-bottom: 1px solid rgba(255,255,255,0.06);">
+                <tr style="border-bottom: 1px solid var(--line);">
                   <td style="padding: 10px 8px; font-weight: 700; color: var(--text, #f8fafc);" x-text="emp.name + ' (' + emp.role_label + ')'"></td>
                   <td style="padding: 10px 8px; color: var(--tone-sky); font-weight: 600;" x-text="emp.quota_period === 'daily' ? 'Por Dia' : 'Por Semana'"></td>
                   <td style="padding: 10px 8px; font-weight: 700; color: var(--tone-emerald);" x-text="emp.quota_period === 'daily' ? (emp.daily_assembly_quota + ' / dia (' + emp.effective_weekly_assembly + '/sem)') : (emp.weekly_assembly_quota + ' / sem')"></td>
@@ -409,13 +453,14 @@
             </thead>
             <tbody>
               <template x-for="r in accessRules" :key="r.username">
-                <tr style="border-bottom: 1px solid rgba(255,255,255,0.06);">
+                <tr style="border-bottom: 1px solid var(--line);">
                   <td style="padding: 8px; font-weight: 700; color: var(--text, #f8fafc);" x-text="r.name + ' (@' + r.username + ')'"></td>
                   <td style="padding: 8px; color: var(--muted, #94a3b8);" x-text="r.role"></td>
                   <td style="padding: 8px;">
                     <select class="form-input" style="max-width: 260px;" x-model="r.access_level" @change="updateAccessRule(r.username, r.access_level)">
                       <option value="manager">Acesso Total Oficina</option>
                       <option value="seller">Vendedor (Agenda Própria)</option>
+                      <option value="mechanic">Mecânico / Oficina (Somente Check &amp; Fotos)</option>
                       <option value="viewer">Somente Consulta</option>
                     </select>
                   </td>
@@ -429,8 +474,14 @@
   </template>
 
   {% include 'workshop_schedule_modals.html' %}
+  {% if can_photo_check %}
+    {% include 'workshop_photo_check_modal.html' %}
+  {% endif %}
 </div>
 
 <script src="{{ url_for('static', filename='js/workshop-schedule-summary.js', v='20261211_01') }}"></script>
-<script src="{{ url_for('static', filename='js/workshop-schedule.js', v='20261211_01') }}"></script>
+<script src="{{ url_for('static', filename='js/workshop-schedule.js', v='20261214_01') }}"></script>
+{% if can_photo_check %}
+<script src="{{ url_for('static', filename='js/workshop-photo-check.js', v='20261214_01') }}"></script>
+{% endif %}
 {% endblock %}

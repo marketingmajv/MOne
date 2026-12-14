@@ -48,6 +48,7 @@ from routes.product_hub_routes import product_hub_bp
 from routes.internal_analysis_routes import internal_analysis_bp
 from routes.workshop_schedule_routes import workshop_schedule_bp
 from routes.lgpd_offboarding_routes import lgpd_offboarding_bp
+from routes.workshop_photo_routes import workshop_photo_bp
 from routes.cycle_pages_routes import cycle_pages_bp
 from routes.seo_routes import seo_bp
 
@@ -99,6 +100,7 @@ ALL_BLUEPRINTS = [
     seo_bp,
     workshop_schedule_bp,
     lgpd_offboarding_bp,
+    workshop_photo_bp,
 ]
 
 

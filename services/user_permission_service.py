@@ -132,6 +132,14 @@ ALL_PERMISSIONS = {
         "default_roles": ["super_admin"],
         "super_admin_only": True,
     },
+    "workshop_photo_check": {
+        "category": "comercial",
+        "label": "Checklist por Foto Oficina (Beta)",
+        "icon": "🧪",
+        "description": "Libera o checklist fotográfico obrigatório (7 ângulos) e perfil Mecânico na oficina em modo de teste (delegação exclusiva Jam/Fauzer)",
+        "default_roles": ["super_admin"],
+        "super_admin_only": True,
+    },
     "workshop_quota_moderation": {
         "category": "comercial",
         "label": "Moderação de Estouro de Cotas",

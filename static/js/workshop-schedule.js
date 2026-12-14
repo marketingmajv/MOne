@@ -6,15 +6,17 @@
 function workshopScheduleApp(rootEl) {
   const isManager = rootEl?.dataset?.isManager === "true";
   const workshopLevel = rootEl?.dataset?.workshopLevel || "seller";
+  const canPhotoCheck = rootEl?.dataset?.canPhotoCheck === "true";
   const initialTvToken = rootEl?.dataset?.tvToken || "";
 
   return {
     isManager,
     workshopLevel,
+    canPhotoCheck,
     tvToken: initialTvToken,
     loading: false,
     saving: false,
-    activeTab: "list",
+    activeTab: workshopLevel === "mechanic" ? "calendar" : "list",
     weekRef: "",
     week: { week_start: "", week_end: "", prev_week: "", next_week: "", label: "", days: [] },
     kpis: {
@@ -74,10 +76,12 @@ function workshopScheduleApp(rootEl) {
     },
 
     async init() {
+      window.addEventListener("workshop-photo-check-updated", () => this.loadDashboard());
       const tasks = [this.loadDashboard(), this.loadHints()];
       if (this.isManager) tasks.push(this.loadAccessRules());
       await Promise.all(tasks);
     },
+    openPhotoCheck(item) { window.dispatchEvent(new CustomEvent("open-workshop-photo-check", { detail: { item } })); },
 
     notify(message, type = "success") {
       this.toast = { show: true, message, type };

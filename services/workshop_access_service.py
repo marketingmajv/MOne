@@ -14,7 +14,7 @@ from services.user_permission_service import SUPER_ADMINS
 
 _workshop_schema_ensured = False
 
-VALID_ACCESS_LEVELS = {"manager", "seller", "viewer"}
+VALID_ACCESS_LEVELS = {"manager", "seller", "mechanic", "viewer"}
 VALID_QUOTA_PERIODS = {"daily", "weekly"}
 
 
@@ -191,12 +191,12 @@ def rotate_tv_token() -> str:
 
 
 def get_user_workshop_level(user: Optional[Dict[str, Any]]) -> str:
-    """Retorna o nível específico do usuário na oficina: manager | seller | viewer."""
+    """Retorna o nível específico do usuário na oficina: manager | seller | mechanic | viewer."""
     if not user:
         return "viewer"
     uname = (user.get("username") or "").strip().lower()
     role = (user.get("role") or "").strip().lower()
-    if uname in SUPER_ADMINS or role in ("admin", "support"):
+    if uname in SUPER_ADMINS or role == "admin":
         return "manager"
 
     with db() as conn:
@@ -206,6 +206,8 @@ def get_user_workshop_level(user: Optional[Dict[str, Any]]) -> str:
             lvl = (row_to_dict(row).get("access_level") or "seller").strip().lower()
             if lvl in VALID_ACCESS_LEVELS:
                 return lvl
+    if role == "support":
+        return "manager"
     return "seller" if role == "sales" else "viewer"
 
 
@@ -227,9 +229,10 @@ def list_access_rules() -> List[Dict[str, Any]]:
             ud = row_to_dict(u)
             uname = (ud.get("username") or "").lower()
             role = (ud.get("role") or "").lower()
-            if uname in SUPER_ADMINS or role in ("admin", "support"):
+            if uname in SUPER_ADMINS or role == "admin" or uname.startswith("desligado_"):
                 continue
-            lvl = rules_map.get(uname, "seller" if role == "sales" else "viewer")
+            default_lvl = "manager" if role == "support" else ("seller" if role == "sales" else "viewer")
+            lvl = rules_map.get(uname, default_lvl)
             result.append({
                 "username": uname,
                 "name": ud.get("name") or uname,

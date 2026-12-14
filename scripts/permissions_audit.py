@@ -83,6 +83,7 @@ BLUEPRINT_TO_PERMISSION_MAP: Dict[str, str] = {
     "product_hub": "product_hub",
     "pricing_sync": "outlet",
     "workshop_schedule": "workshop_schedule",
+    "workshop_photo": "workshop_photo_check",
 }
 
 

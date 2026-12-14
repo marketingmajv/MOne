@@ -83,7 +83,12 @@ def get_week_bounds(ref_date_str: Optional[str] = None) -> Dict[str, Any]:
     }
 
 
-def _enrich_schedule(row_dict: Dict[str, Any], emp_map: Dict[int, Dict[str, Any]], user: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+def _enrich_schedule(
+    row_dict: Dict[str, Any],
+    emp_map: Dict[int, Dict[str, Any]],
+    user: Optional[Dict[str, Any]],
+    photos_map: Optional[Dict[int, Dict[str, Any]]] = None,
+) -> Dict[str, Any]:
     today_iso = date.today().isoformat()
     emp_id = row_dict.get("employee_id")
     emp = emp_map.get(int(emp_id)) if emp_id else None
@@ -116,7 +121,8 @@ def _enrich_schedule(row_dict: Dict[str, Any], emp_map: Dict[int, Dict[str, Any]
     else:
         row_dict["can_edit"] = False
         row_dict["can_delete"] = False
-    return row_dict
+    from services.workshop_photo_check_service import attach_photo_check_metadata
+    return attach_photo_check_metadata(row_dict, user, photos_map=photos_map)
 
 
 def list_schedules_dashboard(
@@ -147,7 +153,10 @@ def list_schedules_dashboard(
             "SELECT * FROM workshop_schedules WHERE status NOT IN ('concluida', 'cancelada')"
         ).fetchall()
 
-    week_items = [_enrich_schedule(row_to_dict(r), emp_map, user) for r in week_rows]
+    from services.workshop_photo_check_service import get_photos_map_for_schedules
+    week_ids = [int(row_to_dict(r)["id"]) for r in week_rows]
+    photos_map = get_photos_map_for_schedules(week_ids)
+    week_items = [_enrich_schedule(row_to_dict(r), emp_map, user, photos_map=photos_map) for r in week_rows]
     today_iso = date.today().isoformat()
     active_week = [i for i in week_items if i["status"] != "cancelada"]
 
@@ -190,34 +199,19 @@ def list_schedules_dashboard(
         filtered = [i for i in filtered if (not i.get("employee_id") if feid == "unassigned" else str(i.get("employee_id") or "") == feid)]
     if filters.get("search"):
         q = filters["search"].strip().lower()
-        filtered = [
-            i for i in filtered
-            if q in (i.get("customer_name") or "").lower()
-            or q in (i.get("vehicle_model") or "").lower()
-            or q in (i.get("order_number") or "").lower()
-            or q in (i.get("chassis") or "").lower()
-            or q in (i.get("seller_name") or "").lower()
-        ]
+        filtered = [i for i in filtered if any(q in (i.get(f) or "").lower() for f in ("customer_name", "vehicle_model", "order_number", "chassis", "seller_name"))]
 
     return {
-        "week": week,
-        "today_iso": today_iso,
-        "employees": all_employees,
-        "active_employees": active_employees,
-        "employee_load": emp_load,
+        "week": week, "today_iso": today_iso, "employees": all_employees,
+        "active_employees": active_employees, "employee_load": emp_load,
         "by_seller": sorted(seller_stats.values(), key=lambda x: x["total"], reverse=True),
-        "items": filtered,
-        "all_week_items": week_items,
+        "items": filtered, "all_week_items": week_items,
         "overflow_alerts": _detect_quota_overflows(week_items, active_employees),
         "kpis": {
-            "assemblies_today": assemblies_today,
-            "daily_assemblies_quota": sum(e["effective_daily_assembly"] for e in active_employees),
-            "revisions_today": revisions_today,
-            "daily_revisions_quota": sum(e["effective_daily_revision"] for e in active_employees),
-            "assemblies_week": assemblies_week,
-            "assemblies_quota": sum(e["effective_weekly_assembly"] for e in active_employees),
-            "revisions_week": revisions_week,
-            "revisions_quota": sum(e["effective_weekly_revision"] for e in active_employees),
+            "assemblies_today": assemblies_today, "daily_assemblies_quota": sum(e["effective_daily_assembly"] for e in active_employees),
+            "revisions_today": revisions_today, "daily_revisions_quota": sum(e["effective_daily_revision"] for e in active_employees),
+            "assemblies_week": assemblies_week, "assemblies_quota": sum(e["effective_weekly_assembly"] for e in active_employees),
+            "revisions_week": revisions_week, "revisions_quota": sum(e["effective_weekly_revision"] for e in active_employees),
             "in_progress_count": sum(1 for i in active_week if i["status"] == "em_montagem"),
             "pending_deliveries": len(all_pending_rows),
             "overdue_count": sum(1 for r in all_pending_rows if ((row_to_dict(r).get("scheduled_delivery_date") or "")[:10] < today_iso)),
@@ -228,8 +222,8 @@ def list_schedules_dashboard(
 
 def create_schedule(data: Dict[str, Any], user: Dict[str, Any]) -> Dict[str, Any]:
     """Cria novo agendamento exigindo Chassi e Nº do Pedido obrigatórios."""
-    if get_user_workshop_level(user) == "viewer":
-        raise PermissionError("Seu nível na oficina é apenas de consulta.")
+    if get_user_workshop_level(user) in ("viewer", "mechanic"):
+        raise PermissionError("Seu nível na oficina não permite criar agendamentos.")
 
     customer_name = (data.get("customer_name") or "").strip()
     vehicle_model = (data.get("vehicle_model") or "").strip()
@@ -385,8 +379,8 @@ def moderate_schedule_overflow(item_id: int, action: str, user: Dict[str, Any]) 
 def update_schedule(item_id: int, data: Dict[str, Any], user: Dict[str, Any]) -> Dict[str, Any]:
     """Atualiza agendamento respeitando nível de acesso e obrigatoriedade de Chassi/Pedido."""
     lvl = get_user_workshop_level(user)
-    if lvl == "viewer":
-        raise PermissionError("Seu nível na oficina é apenas de consulta.")
+    if lvl in ("viewer", "mechanic"):
+        raise PermissionError("Seu nível na oficina não permite alterar dados de pedidos ou agendamentos.")
 
     with db() as conn:
         ensure_workshop_schema(conn)
@@ -417,6 +411,9 @@ def update_schedule(item_id: int, data: Dict[str, Any], user: Dict[str, Any]) ->
         emp_raw = data.get("employee_id", curr.get("employee_id"))
         employee_id = int(emp_raw) if emp_raw not in (None, "", "null") else None
         completed_at = curr.get("completed_at")
+        if status == "concluida" and curr.get("status") != "concluida":
+            from services.workshop_photo_check_service import enforce_photo_check_on_conclude
+            enforce_photo_check_on_conclude(item_id, user, force_without_photos=bool(data.get("force_without_photos")))
         if status == "concluida" and not completed_at:
             completed_at = datetime.now().isoformat(timespec="seconds")
         elif status != "concluida":
@@ -457,8 +454,8 @@ def update_schedule(item_id: int, data: Dict[str, Any], user: Dict[str, Any]) ->
 def delete_schedule(item_id: int, user: Dict[str, Any]) -> None:
     """Exclui agendamento respeitando nível de acesso (gerência ou dono)."""
     lvl = get_user_workshop_level(user)
-    if lvl == "viewer":
-        raise PermissionError("Seu nível na oficina é apenas de consulta.")
+    if lvl in ("viewer", "mechanic"):
+        raise PermissionError("Seu nível na oficina não permite excluir agendamentos.")
     with db() as conn:
         ensure_workshop_schema(conn)
         row = exec_sql(conn, "SELECT * FROM workshop_schedules WHERE id = ?", (item_id,)).fetchone()

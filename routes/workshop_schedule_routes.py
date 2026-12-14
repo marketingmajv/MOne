@@ -49,6 +49,7 @@ def agenda_montagens_page():
     is_super_admin = ((me.get("username") or "").strip().lower() in {"jam", "fauzer"}) if me else False
     workshop_level = get_user_workshop_level(me)
     can_quota_moderation = bool(me and workshop_level == "manager")
+    can_photo_check = bool(me and user_has_permission(me, "workshop_photo_check"))
     return render_template(
         "workshop_schedule.html",
         me=me,
@@ -56,6 +57,7 @@ def agenda_montagens_page():
         workshop_level=workshop_level,
         is_super_admin=is_super_admin,
         can_quota_moderation=can_quota_moderation,
+        can_photo_check=can_photo_check,
         tv_token=get_tv_token() if workshop_level == "manager" else "",
     )
 
