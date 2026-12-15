@@ -46,12 +46,20 @@ def _build_alert_summary(force: bool = False, channel: str = "all") -> dict:
 
         report = audit_channels_vs_pricing_sheet()
         master_keys = set()
+        disabled_master_keys = set()
         with db() as conn:
-            for r in conn.execute("SELECT slug, name FROM master_products").fetchall():
+            for r in conn.execute("SELECT slug, name, status FROM master_products").fetchall():
                 d = dict(r)
-                master_keys.add(_norm_text(d.get("name") or ""))
-                master_keys.add(_norm_text((d.get("slug") or "").replace("-", " ")))
-                master_keys.add(_norm_text(normalize_outlet_model_name(d.get("name") or "")))
+                keys_for_row = {
+                    _norm_text(d.get("name") or ""),
+                    _norm_text((d.get("slug") or "").replace("-", " ")),
+                    _norm_text(normalize_outlet_model_name(d.get("name") or "")),
+                }
+                keys_for_row.discard("")
+                if (d.get("status") or "active").strip().lower() != "active":
+                    disabled_master_keys.update(keys_for_row)
+                else:
+                    master_keys.update(keys_for_row)
 
         alerts = []
         for channel_key, channel_label in (("outlet", "Varejo / Outlet"), ("atacado", "Atacado CNPJ")):
@@ -65,7 +73,16 @@ def _build_alert_summary(force: bool = False, channel: str = "all") -> dict:
                         continue
 
                 model_name = item.get("model") or item.get("canonical") or ""
-                in_master = _norm_text(model_name) in master_keys or _norm_text(item.get("canonical") or "") in master_keys
+                item_keys = {
+                    _norm_text(model_name),
+                    _norm_text(item.get("canonical") or ""),
+                    _norm_text(normalize_outlet_model_name(model_name)),
+                }
+                item_keys.discard("")
+                if item_keys & disabled_master_keys:
+                    continue
+
+                in_master = bool(item_keys & master_keys)
 
                 if st == "price_diff":
                     alerts.append({
@@ -78,6 +95,8 @@ def _build_alert_summary(force: bool = False, channel: str = "all") -> dict:
                         "sheet_price": item.get("sheet_price"),
                         "db_p12": item.get("db_p12"),
                         "sheet_p12": item.get("sheet_p12"),
+                        "db_p18": item.get("db_p18"),
+                        "sheet_p18": item.get("sheet_p18"),
                         "resolution": "admin_sync",
                         "resolution_badge": "✅ Resolve pelo Admin (1 clique)",
                         "action_hint": "Preço na planilha difere do banco. Clique em 'Sincronizar Preços Agora' para atualizar.",

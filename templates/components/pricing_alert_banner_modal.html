@@ -130,10 +130,35 @@
                             x-text="a.type_label"></span>
                     </div>
                     <div style="font-size: 0.8rem; color: var(--muted, #94a3b8); margin-top: 6px;">
+                      <span x-show="a.channel === 'outlet' && a.type === 'price_diff'" style="font-weight: 700; color: var(--text, #f8fafc); margin-right: 4px;">PIX:</span>
                       <span>Banco: <strong style="color: var(--text, #f8fafc);" x-text="formatMoney(a.db_price)"></strong></span>
                       <span style="margin: 0 6px;">→</span>
                       <span>Planilha: <strong style="color: var(--brand-emerald, #059669);" x-text="formatMoney(a.sheet_price)"></strong></span>
+                      <span x-show="a.channel === 'outlet' && a.type === 'price_diff' && !hasPriceDiff(a.db_price, a.sheet_price)"
+                            style="margin-left: 6px; font-size: 0.72rem; color: var(--brand-emerald, #059669); font-weight: 700;">(PIX igual)</span>
                     </div>
+                    <template x-if="a.type === 'price_diff' && (a.db_p12 != null || a.sheet_p12 != null || a.db_p18 != null || a.sheet_p18 != null)">
+                      <div style="display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 5px; font-size: 0.76rem; color: var(--muted, #94a3b8);">
+                        <template x-if="a.db_p12 != null || a.sheet_p12 != null">
+                          <div :style="hasPriceDiff(a.db_p12, a.sheet_p12) ? 'padding: 2px 8px; border-radius: 6px; background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.38);' : ''">
+                            <strong :style="hasPriceDiff(a.db_p12, a.sheet_p12) ? 'color: #f59e0b;' : 'color: var(--muted, #94a3b8);'">12x:</strong>
+                            <span>Banco <strong style="color: var(--text, #f8fafc);" x-text="formatMoney(a.db_p12)"></strong></span>
+                            <span style="margin: 0 4px;">→</span>
+                            <span>Planilha <strong :style="hasPriceDiff(a.db_p12, a.sheet_p12) ? 'color: #f59e0b;' : 'color: var(--brand-emerald, #059669);'" x-text="formatMoney(a.sheet_p12)"></strong></span>
+                            <span x-show="hasPriceDiff(a.db_p12, a.sheet_p12)" style="margin-left: 4px; color: #f59e0b; font-weight: 700;">⚠️</span>
+                          </div>
+                        </template>
+                        <template x-if="a.db_p18 != null || a.sheet_p18 != null">
+                          <div :style="hasPriceDiff(a.db_p18, a.sheet_p18) ? 'padding: 2px 8px; border-radius: 6px; background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.38);' : ''">
+                            <strong :style="hasPriceDiff(a.db_p18, a.sheet_p18) ? 'color: #f59e0b;' : 'color: var(--muted, #94a3b8);'">18x:</strong>
+                            <span>Banco <strong style="color: var(--text, #f8fafc);" x-text="formatMoney(a.db_p18)"></strong></span>
+                            <span style="margin: 0 4px;">→</span>
+                            <span>Planilha <strong :style="hasPriceDiff(a.db_p18, a.sheet_p18) ? 'color: #f59e0b;' : 'color: var(--brand-emerald, #059669);'" x-text="formatMoney(a.sheet_p18)"></strong></span>
+                            <span x-show="hasPriceDiff(a.db_p18, a.sheet_p18)" style="margin-left: 4px; color: #f59e0b; font-weight: 700;">⚠️</span>
+                          </div>
+                        </template>
+                      </div>
+                    </template>
                     <div style="font-size: 0.78rem; color: var(--text, #f8fafc); margin-top: 6px; line-height: 1.4;" x-text="a.action_hint"></div>
                   </div>
                   <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 6px;">
@@ -191,6 +216,10 @@
       formatMoney(v) {
         if (v === null || v === undefined || v === '') return '—';
         return Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+      },
+      hasPriceDiff(v1, v2) {
+        if (v1 === null || v1 === undefined || v2 === null || v2 === undefined) return false;
+        return Math.abs(Number(v1) - Number(v2)) >= 0.01;
       },
       async loadSummary(force) {
         this.loading = true;
