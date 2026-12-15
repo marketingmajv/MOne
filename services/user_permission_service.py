@@ -117,6 +117,14 @@ ALL_PERMISSIONS = {
         "default_roles": ["super_admin"],
         "super_admin_only": True,
     },
+    "outlet_header_v2": {
+        "category": "comercial",
+        "label": "Cabeçalho Compacto Outlet (Beta)",
+        "icon": "🧪",
+        "description": "Ativa o novo cabeçalho organizado do /admin/outlet com KPIs compactos, automação recolhível e painel focado em Nome da Promoção e Frases (delegação exclusiva Jam/Fauzer)",
+        "default_roles": ["super_admin"],
+        "super_admin_only": True,
+    },
     "showroom": {
         "category": "comercial",
         "label": "Modelos & Showroom",

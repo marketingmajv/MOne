@@ -74,15 +74,15 @@ def catalog():
     outlet_settings = get_all_outlet_settings()
     raw_wa = outlet_settings.get("whatsapp_number") or "5527996051538"
     whatsapp_number = re.sub(r"\D", "", str(raw_wa)) or "5527996051538"
+    title = outlet_settings.get("outlet_title") or "OUTLET MAJ MOBILIDADE"
     whatsapp_message = outlet_settings.get(
         "whatsapp_message",
-        "Olá! Gostei do {model} na Black November MAJ Mobilidade por {price} e quero aproveitar a promoção. Ainda está disponível?"
-    )
+        "Olá! Gostei do {model} da promoção {campanha} por {price} e quero aproveitar a promoção. Ainda está disponível?"
+    ).replace("{campanha}", title)
     whatsapp_floating_message = outlet_settings.get(
         "whatsapp_floating_message",
-        "Olá! Estou navegando na Black November MAJ Mobilidade e gostaria de tirar algumas dúvidas com um consultor."
-    )
-    title = outlet_settings.get("outlet_title") or "OUTLET MAJ MOBILIDADE"
+        "Olá! Estou navegando na promoção {campanha} e gostaria de tirar algumas dúvidas com um consultor."
+    ).replace("{campanha}", title)
     subtitle = outlet_settings.get("outlet_subtitle") or "Queima de Estoque Oficial • Veículos Elétricos com Descontos Exclusivos"
     urgency_text = outlet_settings.get("outlet_urgency_text") or "ÚLTIMAS UNIDADES A PRONTA ENTREGA • PARCELAMENTO EM ATÉ 18X"
 
@@ -163,8 +163,8 @@ def admin_outlet():
 
     settings = {
         "whatsapp_number": get_outlet_setting("whatsapp_number", "5527999999999"),
-        "whatsapp_message": get_outlet_setting("whatsapp_message", "Olá! Gostei do {model} na Black November MAJ Mobilidade por {price} e quero aproveitar a promoção. Ainda está disponível?"),
-        "whatsapp_floating_message": get_outlet_setting("whatsapp_floating_message", "Olá! Estou navegando na Black November MAJ Mobilidade e gostaria de tirar algumas dúvidas com um consultor."),
+        "whatsapp_message": get_outlet_setting("whatsapp_message", "Olá! Gostei do {model} da promoção {campanha} por {price} e quero aproveitar a promoção. Ainda está disponível?"),
+        "whatsapp_floating_message": get_outlet_setting("whatsapp_floating_message", "Olá! Estou navegando na promoção {campanha} e gostaria de tirar algumas dúvidas com um consultor."),
         "outlet_title": get_outlet_setting("outlet_title", "OUTLET MAJ MOBILIDADE"),
         "outlet_subtitle": get_outlet_setting("outlet_subtitle", "Queima de Estoque Oficial • Mais de 440 Veículos Elétricos"),
         "outlet_urgency_text": get_outlet_setting("outlet_urgency_text", "ÚLTIMAS UNIDADES A PRONTA ENTREGA • PARCELAMENTO EM ATÉ 18X"),
@@ -181,9 +181,12 @@ def admin_outlet():
 
     from services.outlet_specs import get_all_canonical_specs
     from services.pricing_lock_service import get_channel_admin_lock_context
+    from services.user_permission_service import user_has_permission_check
     from routes.helpers import current_user
     canonical_models = get_all_canonical_specs()
-    lock_ctx = get_channel_admin_lock_context("outlet", current_user(), items)
+    me_user = current_user()
+    lock_ctx = get_channel_admin_lock_context("outlet", me_user, items)
+    can_outlet_header_v2 = user_has_permission_check(me_user, "outlet_header_v2")
 
     return render_template(
         "outlet/admin.html",
@@ -195,6 +198,7 @@ def admin_outlet():
         current_status=status_filter,
         search_query=search,
         canonical_models=canonical_models,
+        can_outlet_header_v2=can_outlet_header_v2,
         **lock_ctx,
     )
 

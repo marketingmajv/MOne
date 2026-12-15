@@ -1,0 +1,193 @@
+<!-- Cabeçalho Compacto do Outlet v2 (Beta Restrito: outlet_header_v2) -->
+<script>
+  function outletHeaderV2() {
+    const init = {
+      promoTitle: {{ (settings.outlet_title or '')|tojson }},
+      waMsg: {{ (settings.whatsapp_message or '')|tojson }},
+      waFloatMsg: {{ (settings.whatsapp_floating_message or '')|tojson }}
+    };
+
+    const DEFAULT_WA_MSG = 'Olá! Gostei do {model} da promoção {campanha} por {price} e quero aproveitar a promoção. Ainda está disponível?';
+    const DEFAULT_WA_FLOAT = 'Olá! Estou navegando na promoção {campanha} e gostaria de tirar algumas dúvidas com um consultor.';
+
+    function normalizeCampaignTpl(raw, fallbackTpl) {
+      const s = (raw || '').trim();
+      if (!s) return fallbackTpl;
+      if (s.includes('{campanha}')) return s;
+      // Pré-configura automaticamente frases antigas do ar (Dezembro Majico / Black November) para usar {campanha}
+      if (/dezembro\s+maj[ií]co|black\s+november/i.test(s)) return fallbackTpl;
+      return s;
+    }
+
+    return {
+      showAutomation: false,
+      promoOpen: false,
+      advOpen: false,
+      promoTitle: init.promoTitle || 'OUTLET MAJ MOBILIDADE',
+      waMsg: normalizeCampaignTpl(init.waMsg, DEFAULT_WA_MSG),
+      waFloatMsg: normalizeCampaignTpl(init.waFloatMsg, DEFAULT_WA_FLOAT),
+      resetCampaignTemplates() {
+        this.waMsg = DEFAULT_WA_MSG;
+        this.waFloatMsg = DEFAULT_WA_FLOAT;
+      },
+      previewText(tpl) {
+        const camp = (this.promoTitle || '').trim() || 'OUTLET MAJ MOBILIDADE';
+        return (tpl || '').replace(/\{campanha\}/g, camp);
+      }
+    };
+  }
+</script>
+
+<div x-data="outletHeaderV2()"
+     @toggle-outlet-automation.window="showAutomation = !showAutomation"
+     style="margin-bottom: 18px; display: flex; flex-direction: column; gap: 12px;">
+
+  <!-- Faixa Compacta de KPIs (4 métricas em 1 linha enxuta) + Selo Beta Restrito -->
+  <div class="panel" style="padding: 12px 16px; margin-bottom: 0;">
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; flex: 1; min-width: 280px;">
+        <div style="display: flex; flex-direction: column; gap: 2px;">
+          <small class="muted" style="font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;">Modelos Ativos</small>
+          <span style="font-size: 1.25rem; font-weight: 800; color: var(--accent);">{{ items|length }} <small class="muted" style="font-size: 0.72rem; font-weight: 600;">no catálogo</small></span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 2px;">
+          <small class="muted" style="font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;">Estoque Galpões</small>
+          <span style="font-size: 1.25rem; font-weight: 800; color: #00cc88;">{{ total_qty }} <small class="muted" style="font-size: 0.72rem; font-weight: 600;">un pronta entrega</small></span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 2px;">
+          <small class="muted" style="font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;">Valor do Lote</small>
+          <span style="font-size: 1.25rem; font-weight: 800; color: #e5a93b;">R$ {{ "{:,.2f}".format(total_revenue).replace(",", "X").replace(".", ",").replace("X", ".") }}</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 2px;">
+          <small class="muted" style="font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;">WhatsApp Oficial</small>
+          <span style="font-size: 1.05rem; font-weight: 800; color: var(--text); white-space: nowrap;">{{ settings.whatsapp_number | format_phone }}</span>
+        </div>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+        <span style="font-size: 0.68rem; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: rgba(168, 85, 247, 0.16); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.35);">
+          🧪 Beta Restrito
+        </span>
+        {% if (me.username or '')|lower in ['jam', 'fauzer'] %}
+        <a href="{{ url_for('users') }}" style="font-size: 0.72rem; color: var(--brand-blue, #38bdf8); text-decoration: underline; font-weight: 700;">
+          👥 Delegar testador
+        </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Acordeon 1: Planilha, Automação & Sincronização (Fechado por padrão; apenas o Alerta de Reconciliação pula fora quando há divergência) -->
+  <div class="panel" style="padding: 12px 16px; margin-bottom: 0; border-left: 4px solid var(--accent);">
+    <div @click="showAutomation = !showAutomation"
+         style="display: flex; justify-content: space-between; align-items: center; gap: 12px; cursor: pointer; flex-wrap: wrap;">
+      <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+        <span style="font-size: 1rem;">⚡</span>
+        <strong style="font-size: 0.92rem; color: var(--text);">Planilha, Automação &amp; Sincronização</strong>
+        <span style="font-size: 0.7rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(0, 229, 153, 0.12); color: var(--accent); border: 1px solid rgba(0, 229, 153, 0.3);">
+          24/7 • 1h
+        </span>
+        <span class="muted" style="font-size: 0.76rem;">
+          Último sync: <strong style="color: var(--text);">{{ settings.outlet_last_sync_at or 'Hoje' }}</strong>
+        </span>
+      </div>
+      <button type="button" class="btn sm" @click.stop="showAutomation = !showAutomation" style="font-size: 0.75rem;">
+        <span x-text="showAutomation ? '▲ Recolher' : '▼ Abrir Planilha & Automação'"></span>
+      </button>
+    </div>
+
+    <div x-show="showAutomation" x-cloak style="margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line);">
+      <div style="display: flex; justify-content: flex-end; gap: 8px; margin-bottom: 10px; flex-wrap: wrap;">
+        <a href="{{ url_for('outlet.view_spreadsheet') }}" target="_blank" class="btn sm" style="text-decoration: none;">📊 Ver Planilha CSV</a>
+        <form action="{{ url_for('outlet.sync_outlet') }}" method="POST" style="display: inline-block; margin: 0;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn sm">🔄 Sincronizar CSV</button>
+        </form>
+      </div>
+      {% include 'outlet/automation_panel.html' %}
+    </div>
+  </div>
+
+  <!-- Acordeon 2: Promoção & Mensagens do WhatsApp (Fechado por padrão — zero campos visíveis no cabeçalho) -->
+  <div class="panel" style="padding: 12px 16px; margin-bottom: 0;">
+    <div @click="promoOpen = !promoOpen"
+         style="display: flex; justify-content: space-between; align-items: center; gap: 12px; cursor: pointer; flex-wrap: wrap;">
+      <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+        <span style="font-size: 1rem;">📱</span>
+        <strong style="font-size: 0.92rem; color: var(--text);">Promoção &amp; Mensagens do WhatsApp</strong>
+        <span style="font-size: 0.72rem; font-weight: 700; padding: 2px 10px; border-radius: 999px; background: var(--panel2); color: var(--text); border: 1px solid var(--line);"
+              x-text="promoTitle || 'OUTLET MAJ MOBILIDADE'"></span>
+      </div>
+      <button type="button" class="btn sm" @click.stop="promoOpen = !promoOpen" style="font-size: 0.75rem;">
+        <span x-text="promoOpen ? '▲ Recolher' : '▼ Alterar Campanha / Frases'"></span>
+      </button>
+    </div>
+
+    <div x-show="promoOpen" x-cloak style="margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line);">
+      <form action="{{ url_for('outlet.update_settings') }}" method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px;">
+          <p class="muted" style="margin: 0; font-size: 0.76rem;">
+            As frases já usam <code>{campanha}</code>: basta alterar o <strong>Nome da Promoção</strong> e salvar.
+          </p>
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <button type="button" class="btn sm" @click="resetCampaignTemplates()" title="Restaurar as duas frases padrão com {campanha}">
+              ✨ Restaurar frases padrão
+            </button>
+            <button type="submit" class="btn sm primary">💾 Salvar</button>
+          </div>
+        </div>
+
+        <!-- Linha 1: Nome da Promoção + Fita de Urgência -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-bottom: 12px;">
+          <div>
+            <label style="display: block; font-size: 0.76rem; font-weight: 700; color: var(--text); margin-bottom: 4px;">Nome da Promoção (Título da Campanha)</label>
+            <input type="text" name="outlet_title" x-model="promoTitle" class="form-input" style="width: 100%; background: var(--panel2); color: var(--text); border: 1px solid var(--line);" placeholder="Ex: DEZEMBRO MAJICO - MAJ MOBILIDADE">
+          </div>
+          <div>
+            <label style="display: block; font-size: 0.76rem; font-weight: 700; color: var(--text); margin-bottom: 4px;">Fita de Urgência (Topo do Catálogo)</label>
+            <input type="text" name="outlet_urgency_text" value="{{ settings.outlet_urgency_text }}" class="form-input" style="width: 100%; background: var(--panel2); color: var(--text); border: 1px solid var(--line);">
+          </div>
+        </div>
+
+        <!-- Linha 2: Frases de WhatsApp (pré-configuradas com {campanha}) -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; margin-bottom: 10px;">
+          <div>
+            <label style="display: block; font-size: 0.76rem; font-weight: 700; color: var(--text); margin-bottom: 4px;">
+              Frase dos Produtos <span class="muted" style="font-weight: 500;">(<code>{model}</code>, <code>{price}</code>, <code>{campanha}</code>)</span>
+            </label>
+            <input type="text" name="whatsapp_message" x-model="waMsg" required class="form-input" style="width: 100%; background: var(--panel2); color: var(--text); border: 1px solid var(--line);">
+            <div class="muted" style="font-size: 0.71rem; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+              Prévia: <span style="color: var(--text);" x-text="previewText(waMsg)"></span>
+            </div>
+          </div>
+          <div>
+            <label style="display: block; font-size: 0.76rem; font-weight: 700; color: var(--text); margin-bottom: 4px;">
+              Frase do Botão Flutuante <span class="muted" style="font-weight: 500;">(<code>{campanha}</code>)</span>
+            </label>
+            <input type="text" name="whatsapp_floating_message" x-model="waFloatMsg" required class="form-input" style="width: 100%; background: var(--panel2); color: var(--text); border: 1px solid var(--line);">
+            <div class="muted" style="font-size: 0.71rem; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+              Prévia: <span style="color: var(--text);" x-text="previewText(waFloatMsg)"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sub-acordeon: Configurações Avançadas (Número WhatsApp + 4 Cards do Hero) -->
+        <div style="border-top: 1px solid var(--line); padding-top: 10px; margin-top: 8px;">
+          <button type="button" class="btn sm" @click="advOpen = !advOpen" style="font-size: 0.74rem; color: var(--muted);">
+            <span x-text="advOpen ? '▲ Ocultar Configurações Avançadas (Número WhatsApp & 4 Cards do Hero)' : '▼ Configurações Avançadas (Número WhatsApp & 4 Cards do Hero)'"></span>
+          </button>
+
+          <div x-show="advOpen" x-cloak style="margin-top: 12px;">
+            <div style="max-width: 320px; margin-bottom: 12px;">
+              <label style="display: block; font-size: 0.76rem; font-weight: 700; color: var(--text); margin-bottom: 4px;">Número do WhatsApp (com DDI + DDD)</label>
+              <input type="text" name="whatsapp_number" id="whatsapp_number_input" value="{{ settings.whatsapp_number | format_phone }}" placeholder="+55 (27) 99999-9999" oninput="this.value = maskPhoneInput(this.value)" required class="form-input" style="width: 100%; background: var(--panel2); color: var(--text); border: 1px solid var(--line);">
+            </div>
+            {% include 'outlet/hero_stats_settings.html' %}
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

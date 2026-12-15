@@ -628,8 +628,13 @@ def sync_atacado_catalog() -> Dict[str, Any]:
             specs_obj["Localização do Estoque"] = sources_str
             specs_obj.pop("Cores Disponíveis", None)
 
-            # Verificar se produto já existe no banco atacado
-            existing = run_exec(conn, "SELECT id, image_main, images_gallery, show_on_demand, is_best_seller, specs_json, badge, description, notes, category, price_outlet, price_original, price_atacado_plus, installment_12, installment_18 FROM atacado_items WHERE name = ?", (model,)).fetchone()
+            # Verificar se produto já existe no banco atacado (por nome ou slug, evitando colisão de unique slug)
+            model_slug = slugify(model)
+            existing = run_exec(
+                conn,
+                "SELECT id, name, status, image_main, images_gallery, show_on_demand, is_best_seller, specs_json, badge, description, notes, category, price_outlet, price_original, price_atacado_plus, installment_12, installment_18 FROM atacado_items WHERE name = ? OR slug = ? LIMIT 1",
+                (model, model_slug),
+            ).fetchone()
             show_on_demand_val = False
             is_best_seller_val = False
             badge_val = "VENDA ATACADO CNPJ"
@@ -681,8 +686,8 @@ def sync_atacado_catalog() -> Dict[str, Any]:
                 final_status = existing.get("status")
 
             item_data = {
-                "name": model,
-                "slug": slugify(model),
+                "name": (dict(existing).get("name") if existing else None) or model,
+                "slug": model_slug,
                 "category": category_val,
                 "condition": "Novo na caixa / Revisado",
                 "color": colors_str,
@@ -715,18 +720,27 @@ def sync_atacado_catalog() -> Dict[str, Any]:
         # Limpar registros antigos/obsoletos que não pertencem ao catálogo unificado atual
         # Regra Anti-Reset: Preservar produtos vinculados à Central de Produtos (master_products) e produtos ativos
         active_slugs_set = set(slugify(m) for m in updated_models)
+        is_pg = hasattr(conn, "conn") or type(conn).__name__ == "PGConnWrapper"
         try:
-            mp_rows = run_exec(conn, "SELECT slug FROM master_products WHERE sync_atacado = true OR sync_atacado = 1").fetchall()
+            mp_sql = (
+                "SELECT slug FROM master_products WHERE sync_atacado IS TRUE"
+                if is_pg
+                else "SELECT slug FROM master_products WHERE sync_atacado = 1"
+            )
+            mp_rows = run_exec(conn, mp_sql).fetchall()
             for mpr in mp_rows:
                 mp_slug = mpr["slug"] if isinstance(mpr, dict) else mpr[0]
                 if mp_slug:
                     active_slugs_set.add(mp_slug)
         except Exception as e:
             logger.warning("Erro ao carregar slugs da Central de Produtos para proteção anti-reset: %s", e)
+            try:
+                conn.rollback()
+            except Exception:
+                pass
 
         active_slugs = list(active_slugs_set)
         if active_slugs:
-            is_pg = hasattr(conn, "conn") or type(conn).__name__ == "PGConnWrapper"
             placeholders = ", ".join(["%s" if is_pg else "?"] * len(active_slugs))
             run_exec(conn, f"DELETE FROM atacado_items WHERE slug NOT IN ({placeholders}) AND status != 'active'", tuple(active_slugs))
             conn.commit()

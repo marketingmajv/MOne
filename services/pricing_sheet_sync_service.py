@@ -374,7 +374,13 @@ def audit_channels_vs_pricing_sheet() -> Dict[str, Any]:
                 "db_status": r.get("status"),
             })
 
-    a_by_key = {_norm_text(r["name"]): r for r in a_rows}
+    from services.atacado_service import normalize_model_name as _norm_atacado_model
+
+    a_by_key: Dict[str, Dict[str, Any]] = {}
+    for r in a_rows:
+        a_by_key[_norm_text(r["name"])] = r
+        a_by_key[_norm_text((r.get("slug") or "").replace("-", " "))] = r
+        a_by_key[_norm_text(_norm_atacado_model(r["name"]))] = r
     for model, sdata in atacado_sheet.items():
         db_item = a_by_key.get(_norm_text(model))
         if not db_item:
