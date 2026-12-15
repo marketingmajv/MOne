@@ -1,0 +1,230 @@
+<!-- Cabeçalho Compacto do Atacado v2 (Beta Restrito: atacado_header_v2) -->
+<script>
+  function atacadoHeaderV2() {
+    const init = {
+      promoTitle: {{ (settings.atacado_title or '')|tojson }},
+      waMsg: {{ (settings.whatsapp_message or '')|tojson }},
+      waFloatMsg: {{ (settings.whatsapp_floating_message or '')|tojson }}
+    };
+
+    const DEFAULT_WA_MSG = 'Olá! Tenho interesse no modelo {model} no {campanha} (CNPJ) por {price} (valor a partir de 3 unidades). Gostaria de solicitar uma cotação/pedido.';
+    const DEFAULT_WA_FLOAT = 'Olá! Estou navegando no {campanha} (CNPJ) e gostaria de falar com um consultor comercial de vendas no atacado.';
+
+    function normalizeCampaignTpl(raw, fallbackTpl) {
+      const s = (raw || '').trim();
+      if (!s) return fallbackTpl;
+      if (s.includes('{campanha}')) return s;
+      if (/cat[aá]logo\s+maj\s+atacado|atacado\s+maj\s+mobilidade/i.test(s)) return fallbackTpl;
+      return s;
+    }
+
+    return {
+      showSync: false,
+      promoOpen: false,
+      advOpen: false,
+      promoTitle: init.promoTitle || 'MAJ ATACADO MOBILIDADE',
+      waMsg: normalizeCampaignTpl(init.waMsg, DEFAULT_WA_MSG),
+      waFloatMsg: normalizeCampaignTpl(init.waFloatMsg, DEFAULT_WA_FLOAT),
+      resetCampaignTemplates() {
+        this.waMsg = DEFAULT_WA_MSG;
+        this.waFloatMsg = DEFAULT_WA_FLOAT;
+      },
+      previewText(tpl) {
+        const camp = (this.promoTitle || '').trim() || 'MAJ ATACADO MOBILIDADE';
+        return (tpl || '').replace(/\{campanha\}/g, camp);
+      }
+    };
+  }
+</script>
+
+<div x-data="atacadoHeaderV2()" style="margin-bottom: 18px; display: flex; flex-direction: column; gap: 12px;">
+
+  <!-- Topo Enxuto do Painel -->
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">
+    <div>
+      <h1 style="font-size: 1.65rem; font-weight: 800; color: var(--text); margin: 0; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+        <span style="color: #00cc88;">🏢 MAJ ATACADO</span>
+        <span class="badge" style="background: rgba(0, 204, 136, 0.15); color: #00cc88; font-size: 0.72rem; padding: 3px 9px;">VENDA EXCLUSIVA CNPJ</span>
+        <span style="font-size: 0.68rem; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: rgba(168, 85, 247, 0.16); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.35);">🧪 Beta Restrito</span>
+        {% if (me.username or '')|lower in ['jam', 'fauzer'] %}
+        <a href="{{ url_for('users') }}" style="font-size: 0.72rem; color: var(--brand-blue, #38bdf8); text-decoration: underline; font-weight: 700;">👥 Delegar testador</a>
+        {% endif %}
+      </h1>
+      <p style="color: var(--muted); font-size: 0.85rem; margin: 3px 0 0;">Gestão do Catálogo CNPJ, Estoques Unificados (MAJ + COLVIX) e Tabela de Preços.</p>
+    </div>
+
+    <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+      <button type="button" @click="showSync = !showSync" class="btn"
+              style="border: 1px solid rgba(0, 229, 153, 0.4); background: rgba(0, 229, 153, 0.08); color: var(--primary); font-weight: 700; display: inline-flex; align-items: center; gap: 6px;">
+        <span>⚡ Planilha &amp; Sync</span>
+      </button>
+
+      <a href="{{ url_for('atacado.catalog') }}" target="_blank" class="btn"
+         style="background: rgba(0, 204, 136, 0.15); color: #00cc88; border: 1px solid rgba(0, 204, 136, 0.35); font-weight: 700; text-decoration: none;">
+        🌐 Ver Catálogo
+      </a>
+
+      <!-- Menu Compacto: Sem Preço & Catálogos Anteriores -->
+      <div x-data="{ open: false }" @click.away="open = false" style="position: relative; display: inline-block;">
+        <button type="button" @click="open = !open" class="btn" style="font-size: 0.82rem; font-weight: 600;">
+          <span>📜 Catálogos ▾</span>
+        </button>
+        <div x-show="open" x-cloak
+             style="position: absolute; right: 0; top: calc(100% + 6px); z-index: 1000; min-width: 240px; background: var(--panel, #0f172a); border: 1px solid var(--line, #334155); border-radius: 10px; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.6); padding: 6px 0;">
+          <a href="{{ url_for('atacado.catalog_no_prices') }}" target="_blank" style="display: block; padding: 9px 14px; font-size: 0.82rem; color: var(--tone-sky); text-decoration: none; font-weight: 700;">👁️ Catálogo sem Preço ↗</a>
+          <div style="border-top: 1px solid var(--line, #334155); margin: 4px 0;"></div>
+          <a href="{{ url_for('atacado.catalog_v1') }}" target="_blank" style="display: block; padding: 8px 14px; font-size: 0.8rem; color: var(--text); text-decoration: none;">📜 Versão V1 (Legada) ↗</a>
+          <a href="{{ url_for('atacado.catalog_v2') }}?preview=1" target="_blank" style="display: block; padding: 8px 14px; font-size: 0.8rem; color: var(--text); text-decoration: none;">🔍 Versão V2 (Preview) ↗</a>
+        </div>
+      </div>
+
+      <a href="/admin/central-produtos" class="btn primary" style="font-weight: 700; text-decoration: none;" title="Hierarquia M-One: todo novo produto nasce na Central de Produtos">
+        📦 Novo Produto
+      </a>
+    </div>
+  </div>
+
+  <!-- Alerta de Reconciliação (pula fora apenas quando há discrepância na aba Atacado) -->
+  {% if can_pricing_alert %}{% set pricing_alert_channel = 'atacado' %}{% include 'components/pricing_alert_banner_modal.html' %}{% endif %}
+
+  <!-- Faixa Compacta dos 4 KPIs -->
+  <div class="panel" style="padding: 12px 16px; margin-bottom: 0;">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px;">
+      <div style="display: flex; flex-direction: column; gap: 2px;">
+        <small class="muted" style="font-size: 0.7rem; font-weight: 700; text-transform: uppercase;">Modelos CNPJ</small>
+        <span style="font-size: 1.25rem; font-weight: 800; color: #00cc88;">{{ items|length }} <small class="muted" style="font-size: 0.72rem; font-weight: 600;">ativos</small></span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 2px;">
+        <small class="muted" style="font-size: 0.7rem; font-weight: 700; text-transform: uppercase;">Estoque Unificado</small>
+        <span style="font-size: 1.25rem; font-weight: 800; color: var(--tone-sky);">{{ total_qty }} <small class="muted" style="font-size: 0.72rem; font-weight: 600;">un pronta entrega</small></span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 2px;">
+        <small class="muted" style="font-size: 0.7rem; font-weight: 700; text-transform: uppercase;">Potencial Atacado</small>
+        <span style="font-size: 1.25rem; font-weight: 800; color: #e5a93b;">R$ {{ "{:,.2f}".format(total_revenue).replace(",", "X").replace(".", ",").replace("X", ".") }}</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 2px;">
+        <small class="muted" style="font-size: 0.7rem; font-weight: 700; text-transform: uppercase;">WhatsApp CNPJ</small>
+        <span style="font-size: 1.05rem; font-weight: 800; color: var(--text); white-space: nowrap;">{{ settings.whatsapp_number | format_phone }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Acordeon 1: Planilha Oficial, Auditoria, Trava & Sincronização (Fechado por padrão) -->
+  <div class="panel" style="padding: 12px 16px; margin-bottom: 0; border-left: 4px solid #00cc88;">
+    <div @click="showSync = !showSync"
+         style="display: flex; justify-content: space-between; align-items: center; gap: 12px; cursor: pointer; flex-wrap: wrap;">
+      <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+        <span style="font-size: 1rem;">⚡</span>
+        <strong style="font-size: 0.92rem; color: var(--text);">Planilha Oficial, Auditoria &amp; Sincronização (COLVIX + MAJ)</strong>
+        <span style="font-size: 0.7rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(0, 229, 153, 0.12); color: var(--accent); border: 1px solid rgba(0, 229, 153, 0.3);">Aba Atacado</span>
+      </div>
+      <button type="button" class="btn sm" @click.stop="showSync = !showSync" style="font-size: 0.75rem;">
+        <span x-text="showSync ? '▲ Recolher' : '▼ Abrir Planilha & Sync'"></span>
+      </button>
+    </div>
+
+    <div x-show="showSync" x-cloak style="margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between;">
+      <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+        <a href="https://docs.google.com/spreadsheets/d/1xtZaD2vxOj1NwvQ3CFBJJcONh_TL5AtVKjftNJPUIAc/edit" target="_blank" rel="noopener noreferrer" class="btn sm" style="text-decoration: none;">
+          📊 Abrir Planilha Oficial (Atacado)
+        </a>
+        <button type="button" class="btn sm" onclick="openPricingAuditModal()">
+          🔍 Auditoria Planilha
+        </button>
+        {% include "partials/pricing_lock_toggle_btn.html" %}
+      </div>
+      <form action="{{ url_for('atacado.admin_atacado_sync') }}" method="POST" style="margin: 0;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn sm primary">
+          ⚡ Sincronizar Estoques &amp; Preços Agora
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Acordeon 2: Campanha & Mensagens do WhatsApp CNPJ (Fechado por padrão — zero campos visíveis) -->
+  <div class="panel" style="padding: 12px 16px; margin-bottom: 0;">
+    <div @click="promoOpen = !promoOpen"
+         style="display: flex; justify-content: space-between; align-items: center; gap: 12px; cursor: pointer; flex-wrap: wrap;">
+      <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+        <span style="font-size: 1rem;">📱</span>
+        <strong style="font-size: 0.92rem; color: var(--text);">Campanha &amp; Mensagens do WhatsApp (CNPJ)</strong>
+        <span style="font-size: 0.72rem; font-weight: 700; padding: 2px 10px; border-radius: 999px; background: var(--panel2); color: var(--text); border: 1px solid var(--line);"
+              x-text="promoTitle || 'MAJ ATACADO MOBILIDADE'"></span>
+      </div>
+      <button type="button" class="btn sm" @click.stop="promoOpen = !promoOpen" style="font-size: 0.75rem;">
+        <span x-text="promoOpen ? '▲ Recolher' : '▼ Alterar Campanha / Frases'"></span>
+      </button>
+    </div>
+
+    <div x-show="promoOpen" x-cloak style="margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line);">
+      <form action="{{ url_for('atacado.admin_atacado_settings') }}" method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px;">
+          <p class="muted" style="margin: 0; font-size: 0.76rem;">
+            As frases já usam <code>{campanha}</code>: basta alterar o <strong>Título da Campanha</strong> e salvar.
+          </p>
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <button type="button" class="btn sm" @click="resetCampaignTemplates()" title="Restaurar frases padrão CNPJ com {campanha}">
+              ✨ Restaurar frases padrão
+            </button>
+            <button type="submit" class="btn sm primary">💾 Salvar</button>
+          </div>
+        </div>
+
+        <div style="margin-bottom: 12px;">
+          <label style="display: block; font-size: 0.76rem; font-weight: 700; color: var(--text); margin-bottom: 4px;">Título da Campanha / Catálogo Atacado</label>
+          <input type="text" name="atacado_title" x-model="promoTitle" class="form-input" style="width: 100%; background: var(--panel2); color: var(--text); border: 1px solid var(--line);">
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; margin-bottom: 10px;">
+          <div>
+            <label style="display: block; font-size: 0.76rem; font-weight: 700; color: var(--text); margin-bottom: 4px;">
+              Frase dos Produtos <span class="muted" style="font-weight: 500;">(<code>{model}</code>, <code>{price}</code>, <code>{campanha}</code>)</span>
+            </label>
+            <input type="text" name="whatsapp_message" x-model="waMsg" required class="form-input" style="width: 100%; background: var(--panel2); color: var(--text); border: 1px solid var(--line);">
+            <div class="muted" style="font-size: 0.71rem; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+              Prévia: <span style="color: var(--text);" x-text="previewText(waMsg)"></span>
+            </div>
+          </div>
+          <div>
+            <label style="display: block; font-size: 0.76rem; font-weight: 700; color: var(--text); margin-bottom: 4px;">
+              Frase do Botão Flutuante <span class="muted" style="font-weight: 500;">(<code>{campanha}</code>)</span>
+            </label>
+            <input type="text" name="whatsapp_floating_message" x-model="waFloatMsg" required class="form-input" style="width: 100%; background: var(--panel2); color: var(--text); border: 1px solid var(--line);">
+            <div class="muted" style="font-size: 0.71rem; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+              Prévia: <span style="color: var(--text);" x-text="previewText(waFloatMsg)"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sub-acordeon: Configurações Avançadas -->
+        <div style="border-top: 1px solid var(--line); padding-top: 10px; margin-top: 8px;">
+          <button type="button" class="btn sm" @click="advOpen = !advOpen" style="font-size: 0.74rem; color: var(--muted);">
+            <span x-text="advOpen ? '▲ Ocultar Configurações Avançadas (WhatsApp, Subtítulo, Fita & Lote Mínimo)' : '▼ Configurações Avançadas (WhatsApp, Subtítulo, Fita & Lote Mínimo)'"></span>
+          </button>
+
+          <div x-show="advOpen" x-cloak style="margin-top: 12px; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px;">
+            <div>
+              <label style="display: block; font-size: 0.76rem; font-weight: 700; color: var(--text); margin-bottom: 4px;">WhatsApp Comercial (DDI + DDD)</label>
+              <input type="text" name="whatsapp_number" id="whatsapp_number_input" value="{{ settings.whatsapp_number | format_phone }}" placeholder="+55 (27) 99605-1538" oninput="this.value = maskPhoneInput(this.value)" required class="form-input" style="width: 100%; background: var(--panel2); color: var(--text); border: 1px solid var(--line);">
+            </div>
+            <div>
+              <label style="display: block; font-size: 0.76rem; font-weight: 700; color: var(--text); margin-bottom: 4px;">Subtítulo do Catálogo</label>
+              <input type="text" name="atacado_subtitle" value="{{ settings.atacado_subtitle }}" class="form-input" style="width: 100%; background: var(--panel2); color: var(--text); border: 1px solid var(--line);">
+            </div>
+            <div>
+              <label style="display: block; font-size: 0.76rem; font-weight: 700; color: var(--text); margin-bottom: 4px;">Fita de Urgência (Topo)</label>
+              <input type="text" name="atacado_urgency_text" value="{{ settings.atacado_urgency_text }}" class="form-input" style="width: 100%; background: var(--panel2); color: var(--text); border: 1px solid var(--line);">
+            </div>
+            <div>
+              <label style="display: block; font-size: 0.76rem; font-weight: 700; color: var(--text); margin-bottom: 4px;">🏷️ Regra de Lote Mínimo</label>
+              <input type="text" name="atacado_min_qty_text" value="{{ settings.atacado_min_qty_text or 'Valor a partir de 3 unidades' }}" class="form-input" style="width: 100%; background: var(--panel2); color: var(--text); border: 1px solid var(--line);">
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

@@ -61,11 +61,12 @@ def _render_atacado_v3_catalog(show_prices: bool = True):
     raw_wa = get_atacado_setting("whatsapp_number", "5527996051538")
     whatsapp_number = re.sub(r"\D", "", str(raw_wa)) or "5527996051538"
     
+    title = get_atacado_setting("atacado_title", "MAJ ATACADO MOBILIDADE")
     if show_prices:
         whatsapp_message = get_atacado_setting(
             "whatsapp_message",
-            "Olá! Tenho interesse no modelo {model} no Atacado MAJ Mobilidade (CNPJ) por {price} (valor a partir de 3 unidades). Gostaria de solicitar uma cotação/pedido."
-        )
+            "Olá! Tenho interesse no modelo {model} no {campanha} (CNPJ) por {price} (valor a partir de 3 unidades). Gostaria de solicitar uma cotação/pedido."
+        ).replace("{campanha}", title)
         subtitle = get_atacado_setting(
             "atacado_subtitle",
             "Catálogo Oficial de Atacado • Modelos Elétricos com Condições e Preços Exclusivos para CNPJ"
@@ -76,9 +77,8 @@ def _render_atacado_v3_catalog(show_prices: bool = True):
 
     whatsapp_floating_message = get_atacado_setting(
         "whatsapp_floating_message",
-        "Olá! Estou navegando no Catálogo MAJ Atacado (CNPJ) e gostaria de falar com um consultor comercial de vendas no atacado."
-    )
-    title = get_atacado_setting("atacado_title", "MAJ ATACADO MOBILIDADE")
+        "Olá! Estou navegando no {campanha} (CNPJ) e gostaria de falar com um consultor comercial de vendas no atacado."
+    ).replace("{campanha}", title)
     urgency_text = get_atacado_setting(
         "atacado_urgency_text",
         "CONDIÇÕES EXCLUSIVAS PARA REVENDEDORES E CNPJ • MODELOS A PRONTA ENTREGA"
@@ -120,11 +120,12 @@ def _render_atacado_v1_catalog(show_prices: bool = True):
     raw_wa = get_atacado_setting("whatsapp_number", "5527996051538")
     whatsapp_number = re.sub(r"\D", "", str(raw_wa)) or "5527996051538"
 
+    title = get_atacado_setting("atacado_title", "MAJ ATACADO MOBILIDADE (V1 Guardada)")
     if show_prices:
         whatsapp_message = get_atacado_setting(
             "whatsapp_message",
-            "Olá! Tenho interesse no modelo {model} no Atacado MAJ Mobilidade (CNPJ) por {price} (valor a partir de 3 unidades). Gostaria de solicitar uma cotação/pedido."
-        )
+            "Olá! Tenho interesse no modelo {model} no {campanha} (CNPJ) por {price} (valor a partir de 3 unidades). Gostaria de solicitar uma cotação/pedido."
+        ).replace("{campanha}", title)
         subtitle = get_atacado_setting(
             "atacado_subtitle",
             "Catálogo Oficial de Atacado • Modelos Elétricos com Condições e Preços Exclusivos para CNPJ"
@@ -135,9 +136,8 @@ def _render_atacado_v1_catalog(show_prices: bool = True):
 
     whatsapp_floating_message = get_atacado_setting(
         "whatsapp_floating_message",
-        "Olá! Estou navegando no Catálogo MAJ Atacado (CNPJ) e gostaria de falar com um consultor comercial de vendas no atacado."
-    )
-    title = get_atacado_setting("atacado_title", "MAJ ATACADO MOBILIDADE (V1 Guardada)")
+        "Olá! Estou navegando no {campanha} (CNPJ) e gostaria de falar com um consultor comercial de vendas no atacado."
+    ).replace("{campanha}", title)
     total_vehicles = sum(int(i.get("stock_qty") or 0) for i in items)
     urgency_text = get_atacado_setting(
         "atacado_urgency_text",
@@ -282,8 +282,11 @@ def admin_atacado():
     }
 
     from services.pricing_lock_service import get_channel_admin_lock_context
+    from services.user_permission_service import user_has_permission_check
     from routes.helpers import current_user
-    lock_ctx = get_channel_admin_lock_context("atacado", current_user(), items)
+    me_user = current_user()
+    lock_ctx = get_channel_admin_lock_context("atacado", me_user, items)
+    can_atacado_header_v2 = user_has_permission_check(me_user, "atacado_header_v2")
 
     return render_template(
         "atacado/admin.html",
@@ -293,6 +296,7 @@ def admin_atacado():
         total_revenue=total_potential_revenue,
         status_filter=status_filter,
         search=search,
+        can_atacado_header_v2=can_atacado_header_v2,
         **lock_ctx,
     )
 

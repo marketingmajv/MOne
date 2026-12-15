@@ -125,6 +125,14 @@ ALL_PERMISSIONS = {
         "default_roles": ["super_admin"],
         "super_admin_only": True,
     },
+    "atacado_header_v2": {
+        "category": "comercial",
+        "label": "Cabeçalho Compacto Atacado (Beta)",
+        "icon": "🧪",
+        "description": "Ativa o novo cabeçalho organizado do /admin/atacado com KPIs compactos, planilha/sync em acordeon e painel focado em Campanha e Frases CNPJ (delegação exclusiva Jam/Fauzer)",
+        "default_roles": ["super_admin"],
+        "super_admin_only": True,
+    },
     "showroom": {
         "category": "comercial",
         "label": "Modelos & Showroom",
