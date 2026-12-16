@@ -84,14 +84,22 @@
     const isPromoBanner = found.effective_banner_type === 'promocional' && Boolean(found.promo_banner_image);
     const rawBanner = isPromoBanner ? found.promo_banner_image : (found.active_banner || found.banner_image || bannerMap[slug]);
     const bannerUrl = rawBanner ? (rawBanner.startsWith('data:') ? rawBanner : `${rawBanner}?v=20261105`) : '', offX = isNext ? 40 : -40;
+    const mobileBannerUrl = (rawBanner && rawBanner.startsWith('/public/images/models/banners/') && rawBanner.endsWith('.webp'))
+      ? `${rawBanner.slice(0, -5)}-mobile.webp?v=20261105`
+      : ((rawBanner && rawBanner.startsWith('/media/products/')) ? `${rawBanner}?w=800&v=20261105` : bannerUrl);
     if (bannerElem) {
       const hasBanner = Boolean(bannerUrl);
-      if (hasBanner) {
-        const pSource = document.getElementById('modelPanoramicSource'), pImg = document.getElementById('modelPanoramicImg');
-        if (pImg) {
+      const pSourceMobile = document.getElementById('modelPanoramicSourceMobile'), pSource = document.getElementById('modelPanoramicSource'), pImg = document.getElementById('modelPanoramicImg');
+      if (hasBanner && pImg) {
+        if (!updateUrl && (pImg.getAttribute('src') || '') === bannerUrl) {
+          if (pSourceMobile) pSourceMobile.srcset = mobileBannerUrl;
+          if (pSource) pSource.srcset = bannerUrl;
+          pImg.style.opacity = '1';
+        } else {
           pImg.style.transition = 'opacity 0.22s ease, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1)';
           pImg.style.opacity = '0'; pImg.style.transform = `translateX(${-offX}px)`;
           setTimeout(() => {
+            if (pSourceMobile) pSourceMobile.srcset = mobileBannerUrl;
             if (pSource) pSource.srcset = bannerUrl;
             pImg.src = bannerUrl; pImg.alt = `${found.modelo} - MAJ Mobilidade`;
             pImg.style.transform = `translateX(${offX}px)`;
@@ -316,7 +324,7 @@
       const card = document.createElement('div');
       card.className = 'gallery-photo-card';
       card.onclick = () => openGalleryLightbox(idx);
-      card.innerHTML = `<img src="${url}" alt="${model.modelo} - Foto ${idx + 1}" loading="lazy"><div class="gallery-photo-card-hover-icon"><svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="11" y1="8" x2="11" y2="14"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg></div>`;
+      card.innerHTML = `<img src="${url}" width="400" height="300" alt="${model.modelo} - Foto ${idx + 1}" loading="lazy" decoding="async"><div class="gallery-photo-card-hover-icon"><svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="11" y1="8" x2="11" y2="14"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg></div>`;
       grid.appendChild(card);
     });
   }

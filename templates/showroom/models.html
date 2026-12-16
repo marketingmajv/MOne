@@ -11,10 +11,34 @@
   <link rel="icon" type="image/png" href="{{ url_for('static', filename='logo.png') }}">
   <link rel="apple-touch-icon" href="{{ url_for('static', filename='logo.png') }}">
   
-  <!-- Fontes de Alta Performance Estilo Gogoro Pulse / Apple / Tesla -->
+  <!-- Fontes de Alta Performance Estilo Gogoro Pulse / Apple / Tesla (Non-blocking) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700;800&family=Inter:wght@300;400;500;600;700&family=Michroma&family=Space+Grotesk:wght@500;700;800&family=Syncopate:wght@700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700;800&family=Inter:wght@300;400;500;600;700&family=Michroma&family=Space+Grotesk:wght@500;700;800&family=Syncopate:wght@700&family=Syne:wght@700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700;800&family=Inter:wght@300;400;500;600;700&family=Michroma&family=Space+Grotesk:wght@500;700;800&family=Syncopate:wght@700&family=Syne:wght@700;800&display=swap" rel="stylesheet"></noscript>
+
+  {% set current_slug = active_model.slug if active_model else 'max-12' %}
+  {% set promo_active = (active_model and active_model.effective_banner_type == 'promocional') %}
+  {% set banner_lookup = {
+    'max-12': '/public/images/models/banners/max-12-banner.webp', 'gp-1000': '/public/images/models/banners/gp-1000-banner.webp', 'flow-one': '/public/images/models/banners/flow-one-banner.webp',
+    'classic-1000': '/public/images/models/banners/classic-1000-banner.webp', 'db-zero': '/public/images/models/banners/db-zero-banner.webp', 'vittoria': '/public/images/models/banners/vittoria-banner.webp',
+    'nova': '/public/images/models/banners/nova-banner.webp', 'ride-on': '/public/images/models/banners/ride-on-banner.webp', 'm2': '/public/images/models/banners/m2-banner.webp',
+    'm9-pro': '/public/images/models/banners/m9-pro-banner.webp', 'v20-ultra': '/public/images/models/banners/v20-ultra-banner.webp', 'v8-mini': '/public/images/models/banners/v8-mini-banner.webp',
+    'rz-110': '/public/images/models/banners/rz-110-banner.webp', 'm50-pro': '/public/images/models/banners/m50-pro-banner.webp'
+  } %}
+  {% set raw_banner = (active_model.promo_banner_image if promo_active and active_model.promo_banner_image else (active_model.banner_image or banner_lookup.get(current_slug))) %}
+  {% set active_banner = (raw_banner if raw_banner and raw_banner.startswith('data:') else (raw_banner ~ '?v=20261105' if raw_banner else '')) %}
+  {% if raw_banner and raw_banner.startswith('/public/images/models/banners/') and raw_banner.endswith('.webp') %}
+    {% set active_banner_mobile = raw_banner[:-5] ~ '-mobile.webp?v=20261105' %}
+  {% elif raw_banner and raw_banner.startswith('/media/products/') %}
+    {% set active_banner_mobile = raw_banner ~ '?w=800&v=20261105' %}
+  {% else %}
+    {% set active_banner_mobile = active_banner %}
+  {% endif %}
+  {% if active_banner_mobile %}
+  <link rel="preload" as="image" href="{{ active_banner_mobile }}" media="(max-width: 768px)" fetchpriority="high">
+  <link rel="preload" as="image" href="{{ active_banner }}" media="(min-width: 769px)" fetchpriority="high">
+  {% endif %}
   
   <!-- Critical Inline CSS (Prevents FOUC and guarantees white studio navbar) -->
   <style>
@@ -50,8 +74,8 @@
     .hero-vehicle-cutout { position: relative; z-index: 3; max-width: 90%; max-height: 58vh; object-fit: contain; }
     .hero-contact-shadow { display: none; }
     .model-panoramic-banner-wrapper { width: 100%; margin: 0; padding: 0; overflow: hidden; line-height: 0; display: none; position: relative; background: #ffffff; }
-    .model-panoramic-banner-container { width: 100%; margin: 0; padding: 0; line-height: 0; }
-    .model-panoramic-banner-img { width: 100% !important; max-width: 100% !important; height: auto !important; display: block; margin: 0; padding: 0; }
+    .model-panoramic-banner-container { width: 100%; margin: 0; padding: 0; line-height: 0; aspect-ratio: 16 / 9; background: #ffffff; overflow: hidden; }
+    .model-panoramic-banner-img { width: 100% !important; max-width: 100% !important; height: 100% !important; aspect-ratio: 16 / 9; object-fit: cover; display: block; margin: 0; padding: 0; }
     .model-identity-strip { width: 100%; background: #ffffff; padding: 24px 20px 8px; text-align: center; }
     .identity-strip-inner { max-width: 920px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; }
     .identity-eyebrow-row { display: flex; align-items: center; gap: 8px; font-family: 'Space Grotesk', 'Inter', monospace, sans-serif; font-size: 11px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; color: #64748b; margin-bottom: 6px; }
@@ -105,7 +129,8 @@
     .btn-cat-text-short { display: none; }
   </style>
 
-  <link rel="stylesheet" href="/static/css/showroom.css?v={{ cache_id or '20261130_v1' }}">
+  <link rel="preload" as="style" href="/static/css/showroom.css?v={{ cache_id or '20261130_v1' }}" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="/static/css/showroom.css?v={{ cache_id or '20261130_v1' }}"></noscript>
   {% include "components/meta_pixel.html" %}
 </head>
 <body class="showroom-body">
@@ -114,7 +139,7 @@
   <header class="showroom-header">
     <div class="header-inner">
       <a href="/show-room" class="brand-maj-logo-link" title="MAJ Mobilidade Elétrica">
-        <img src="/static/img/maj-logo-official.png" onerror="this.onerror=null; this.src='/static/images/maj-logo-official.png'" alt="MAJ Mobilidade Elétrica" class="brand-maj-logo-img">
+        <img src="/static/img/maj-logo-official.webp" width="75" height="32" onerror="this.onerror=null; this.src='/static/img/maj-logo-official.png'" alt="MAJ Mobilidade Elétrica" class="brand-maj-logo-img" decoding="async">
       </a>
       
       <div class="header-center-title">
@@ -137,6 +162,8 @@
       </div>
       <button class="subnav-arrow-btn next" id="subnavArrowNext" aria-label="Rolar para direita" title="Próximo">
         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+      </button>
+    </div>
   </nav>
 
   <!-- Container Promocional Black November MAJ (400px de altura) -->
@@ -148,22 +175,12 @@
   <main class="showroom-viewport">
     
     <!-- Banner Panorâmico Full-Width Widescreen (Para modelos com foto widescreen de estúdio) -->
-    {% set current_slug = active_model.slug if active_model else 'max-12' %}
-    {% set promo_active = (active_model and active_model.effective_banner_type == 'promocional') %}
-    {% set banner_lookup = {
-      'max-12': '/public/images/models/banners/max-12-banner.webp', 'gp-1000': '/public/images/models/banners/gp-1000-banner.webp', 'flow-one': '/public/images/models/banners/flow-one-banner.webp',
-      'classic-1000': '/public/images/models/banners/classic-1000-banner.webp', 'db-zero': '/public/images/models/banners/db-zero-banner.webp', 'vittoria': '/public/images/models/banners/vittoria-banner.webp',
-      'nova': '/public/images/models/banners/nova-banner.webp', 'ride-on': '/public/images/models/banners/ride-on-banner.webp', 'm2': '/public/images/models/banners/m2-banner.webp',
-      'm9-pro': '/public/images/models/banners/m9-pro-banner.webp', 'v20-ultra': '/public/images/models/banners/v20-ultra-banner.webp', 'v8-mini': '/public/images/models/banners/v8-mini-banner.webp',
-      'rz-110': '/public/images/models/banners/rz-110-banner.webp', 'm50-pro': '/public/images/models/banners/m50-pro-banner.webp'
-    } %}
-    {% set raw_banner = (active_model.promo_banner_image if promo_active and active_model.promo_banner_image else (active_model.banner_image or banner_lookup.get(current_slug))) %}
-    {% set active_banner = (raw_banner if raw_banner and raw_banner.startswith('data:') else (raw_banner ~ '?v=20261105' if raw_banner else '')) %}
     <section class="model-panoramic-banner-wrapper" id="max12PanoramicBanner" style="display: {{ 'block' if active_banner else 'none' }}; opacity: {{ '1' if active_banner else '0' }};" aria-label="Apresentação Widescreen {{ active_model.modelo if active_model else '' }}">
       <div class="model-panoramic-banner-container">
         <picture id="modelPanoramicPicture">
+          <source id="modelPanoramicSourceMobile" media="(max-width: 768px)" srcset="{{ active_banner_mobile or '/public/images/models/banners/max-12-banner-mobile.webp' }}" type="image/webp">
           <source id="modelPanoramicSource" srcset="{{ active_banner or '/public/images/models/banners/max-12-banner.webp' }}" type="image/webp">
-          <img id="modelPanoramicImg" src="{{ active_banner or '/public/images/models/banners/max-12-banner.webp' }}" alt="{{ active_model.modelo if active_model else 'MAX 12 MAJ' }} - E-Scooter Urbana de Alta Performance" class="model-panoramic-banner-img" loading="eager" decoding="async">
+          <img id="modelPanoramicImg" src="{{ active_banner or '/public/images/models/banners/max-12-banner.webp' }}" width="2560" height="1440" alt="{{ active_model.modelo if active_model else 'MAX 12 MAJ' }} - E-Scooter Urbana de Alta Performance" class="model-panoramic-banner-img" loading="eager" fetchpriority="high" decoding="async">
         </picture>
       </div>
     </section>
@@ -194,7 +211,7 @@
       <!-- Palco Central com Cutout Transparente e Sombra de Contato de Piso -->
       <div class="hero-vehicle-center">
         <!-- Recorte transparente do veículo com sombras naturais integradas -->
-        <img src="/public/images/models/cutouts/max-12.png?v=3" alt="MAX 12" class="hero-vehicle-cutout" id="heroVehicleImg">
+        <img src="/public/images/models/cutouts/max-12.webp?v=3" width="1027" height="1427" alt="MAX 12" class="hero-vehicle-cutout" id="heroVehicleImg" loading="lazy" decoding="async">
       </div>
 
       <!-- Tagline Técnica de Canto Inferior Esquerdo (Exatamente como no Gogoro Pulse) -->
@@ -463,7 +480,7 @@
     </span>
   </a>
 
-  <script src="/static/js/showroom.js?v={{ cache_id or '20261130_v1' }}"></script>
-  <script src="/static/js/showroom-tv.js?v={{ cache_id or '20261130_v1' }}"></script>
+  <script src="/static/js/showroom.js?v={{ cache_id or '20261130_v1' }}" defer></script>
+  <script>(function(){var l=0;function f(){if(l)return;l=1;var s=document.createElement('script');s.src="/static/js/showroom-tv.js?v={{ cache_id or '20261130_v1' }}";s.defer=true;document.body.appendChild(s);}if(/tv=|#tv/.test(location.search+location.hash))f();else window.addEventListener('keydown',function(e){if((e.key==='t'||e.key==='T')&&!/INPUT|TEXTAREA|SELECT/.test((e.target||{}).tagName||''))f();},{once:true});})();</script>
 </body>
 </html>

@@ -75,6 +75,37 @@ def audit_logs():
     return render_template("audit_logs.html", logs=rows, q=q)
 
 
+_RESIZED_MEDIA_CACHE = {}
+
+
+def _resize_product_media_bytes(filename: str, raw_bytes: bytes, mime: str, target_w: int):
+    """Redimensiona imagem de produto sob demanda para mobile/cards com cache em memória."""
+    cache_key = (filename, target_w)
+    if cache_key in _RESIZED_MEDIA_CACHE:
+        return _RESIZED_MEDIA_CACHE[cache_key]
+    try:
+        from io import BytesIO
+        from PIL import Image
+
+        with Image.open(BytesIO(raw_bytes)) as im:
+            w, h = im.size
+            if w <= target_w:
+                return raw_bytes, mime
+            nh = max(1, int(h * (target_w / w)))
+            if im.mode not in ("RGB", "RGBA"):
+                im = im.convert("RGBA" if "A" in im.getbands() else "RGB")
+            resized = im.resize((target_w, nh), Image.Resampling.LANCZOS)
+            buf = BytesIO()
+            resized.save(buf, "WEBP", quality=82, method=4)
+            out = (buf.getvalue(), "image/webp")
+            if len(_RESIZED_MEDIA_CACHE) > 96:
+                _RESIZED_MEDIA_CACHE.clear()
+            _RESIZED_MEDIA_CACHE[cache_key] = out
+            return out
+    except Exception:
+        return raw_bytes, mime
+
+
 @dashboard_bp.route("/media/products/<path:filename>")
 def serve_persistent_product_media(filename: str):
     """Serve imagens persistidas no PostgreSQL (à prova de disco efêmero no Render)."""
@@ -85,6 +116,9 @@ def serve_persistent_product_media(filename: str):
     if not res:
         abort(404)
     raw_bytes, mime = res
+    req_w = request.args.get("w", type=int)
+    if req_w in (400, 600, 800, 1200):
+        raw_bytes, mime = _resize_product_media_bytes(filename, raw_bytes, mime, req_w)
     return Response(
         raw_bytes,
         mimetype=mime,

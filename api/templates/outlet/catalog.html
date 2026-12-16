@@ -19,9 +19,29 @@
   <link rel="apple-touch-icon" href="{{ url_for('static', filename='logo.png') }}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap"
-    rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/outlet.css') }}">
+  <link rel="preconnect" href="https://unpkg.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"></noscript>
+  {% if items and items[0].image_main %}
+  {% set _first_img = items[0].image_main %}
+  <link rel="preload" as="image" href="{{ (_first_img ~ '?w=600') if _first_img.startswith('/media/products/') else _first_img }}" fetchpriority="high">
+  {% endif %}
+  <style>
+    [x-cloak]{display:none!important}
+    html,body{margin:0;padding:0;background:#070b12;color:#f8fafc;font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;overflow-x:clip}
+    .outlet-container{width:100%;max-width:1320px;margin:0 auto;padding:0 20px;box-sizing:border-box}
+    .outlet-ribbon{background:linear-gradient(90deg,#b45309,#e5a93b,#b45309);color:#000;font-size:.75rem;font-weight:800;padding:7px 0;overflow:hidden;white-space:nowrap}
+    .outlet-header{background:rgba(10,14,23,.95);border-bottom:1px solid rgba(255,255,255,.08);position:sticky;top:0;z-index:100}
+    .header-inner{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:10px;padding-bottom:10px}
+    .header-logo{height:42px;width:42px;object-fit:contain;flex-shrink:0}
+    .outlet-hero{padding:28px 0 22px;text-align:center}
+    .catalog-grid-section{min-height:100vh}
+    .products-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px}
+    .card-image-box{width:100%;aspect-ratio:4/5;background:#090d16;overflow:hidden;position:relative}
+    .card-img{width:100%;height:100%;object-fit:cover;display:block}
+  </style>
+  <link rel="preload" as="style" href="{{ url_for('static', filename='css/outlet.css') }}?v=20261216_perf" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="{{ url_for('static', filename='css/outlet.css') }}?v=20261216_perf"></noscript>
   <!-- Alpine.js -->
   <script defer src="https://unpkg.com/alpinejs@3.14.3/dist/cdn.min.js"></script>
 
@@ -59,7 +79,7 @@
   <header class="outlet-header">
     <div class="outlet-container header-inner">
       <div class="logo-box">
-        <img src="{{ url_for('static', filename='logo.png') }}" alt="MAJ Mobilidade" class="header-logo"
+        <img src="{{ url_for('static', filename='logo.webp') }}" width="42" height="42" onerror="this.onerror=null;this.src='/static/logo.png'" alt="MAJ Mobilidade" class="header-logo"
           decoding="async">
         <div class="logo-text">
           <span class="brand-title">MAJ MOBILIDADE</span>
@@ -169,7 +189,7 @@
 
     <!-- Lista Dinâmica de Cards de Produtos -->
     <div class="products-grid" x-show="filteredItems().length > 0">
-      <template x-for="item in filteredItems()" :key="item.id">
+      <template x-for="(item, idx) in filteredItems()" :key="item.id">
         <div class="product-card" x-transition:enter="fade-in">
 
           <!-- Badges -->
@@ -193,8 +213,8 @@
 
           <!-- Imagem Principal -->
           <div class="card-image-box" @click="openModal(item.id)">
-            <img :src="item.image_main || '/static/logo.png'" :alt="item.name" loading="lazy" decoding="async"
-              class="card-img" @error="$event.target.src='/static/logo.png'">
+            <img :src="(item.image_main && item.image_main.startsWith('/media/products/')) ? (item.image_main + '?w=600') : (item.image_main || '/static/logo.webp')" :alt="item.name" width="400" height="500" :loading="idx < 2 ? 'eager' : 'lazy'" :fetchpriority="idx === 0 ? 'high' : 'auto'" decoding="async"
+              class="card-img" @error="$event.target.src='/static/logo.webp'">
             <div class="image-overlay-hover">
               <span>🔍 Ver Fotos e Ficha Técnica</span>
             </div>
@@ -467,7 +487,7 @@
   <footer class="outlet-footer">
     <div class="outlet-container footer-inner">
       <div class="footer-brand">
-        <img src="{{ url_for('static', filename='logo.png') }}" alt="MAJ Mobilidade" class="footer-logo"
+        <img src="{{ url_for('static', filename='logo.webp') }}" width="32" height="32" alt="MAJ Mobilidade" class="footer-logo"
           decoding="async" loading="lazy">
         <p>MAJ Mobilidade Elétrica • O Futuro em Movimento. Todos os direitos reservados.</p>
       </div>
