@@ -162,10 +162,7 @@
       </select>
     </div>
 
-    <style>
-      .ws-table-scroll { overflow-x: auto; position: relative; }
-      .ws-actions-sticky { position: sticky; right: 0; z-index: 2; background: var(--panel, #0f172a); box-shadow: -8px 0 14px -6px rgba(0, 0, 0, 0.18); border-left: 1px solid var(--line, #2a3244); }
-    </style>
+    <style>.ws-table-scroll{overflow-x:auto;position:relative}.ws-actions-sticky{position:sticky;right:0;z-index:2;background:var(--panel,#0f172a);box-shadow:-8px 0 14px -6px rgba(0,0,0,.18);border-left:1px solid var(--line,#2a3244)}.ws-actions-wrap{display:inline-flex;align-items:center;justify-content:flex-end;gap:8px}.ws-slot-check{width:108px;display:inline-flex;justify-content:flex-end;flex-shrink:0}.ws-slot-crud{width:112px;display:inline-flex;align-items:center;justify-content:flex-end;gap:4px;flex-shrink:0}</style>
     <div class="ws-table-scroll">
       <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
         <thead>
@@ -224,22 +221,26 @@
                   <span style="font-size: 12px; font-weight: 600; color: #059669;">✓ OK</span>
                 </template>
               </td>
-              <td x-show="workshopLevel !== 'viewer'" class="ws-actions-sticky" style="padding: 10px 10px; text-align: right; white-space: nowrap;">
-                <div style="display: inline-flex; gap: 6px; align-items: center;">
-                  <template x-if="canPhotoCheck && (item.can_photo_check || item.photo_count > 0)">
-                    <button type="button" class="btn" style="padding: 4px 10px; font-size: 11.5px; font-weight: 700;" :style="item.photo_complete ? 'color:#10b981;border-color:rgba(16,185,129,0.45);' : 'color:#d97706;border-color:rgba(245,158,11,0.45);'" @click="openPhotoCheck(item)" x-text="item.can_photo_check ? (item.photo_complete ? '✅ Checklist 7/7' : ('📷 Concluir Checklist (' + (item.photo_count || 0) + '/7)')) : ('👁️ Ver Fotos (' + (item.photo_count || 0) + '/7)')"></button>
-                  </template>
-                  <template x-if="item.can_edit">
-                    <div style="display: inline-flex; gap: 6px;">
-                      <button type="button" class="btn" style="padding: 4px 8px; font-size: 12px;" x-show="item.status === 'agendada'" @click="quickUpdateStatus(item, 'em_montagem')" title="Iniciar">▶</button>
-                      <button type="button" class="btn" style="padding: 4px 8px; font-size: 12px;" x-show="item.status !== 'concluida'" @click="quickUpdateStatus(item, 'concluida')" title="Concluir">✓</button>
-                      <button type="button" class="btn" style="padding: 4px 8px; font-size: 12px;" @click="openEditScheduleModal(item)" title="Editar">✎</button>
-                      <button type="button" class="btn" style="padding: 4px 8px; font-size: 12px; color: var(--tone-red);" @click="deleteScheduleItem(item)" title="Excluir">🗑</button>
-                    </div>
-                  </template>
-                  <template x-if="!item.can_edit && !(canPhotoCheck && item.can_photo_check)">
-                    <span style="font-size: 11px; color: var(--muted, #94a3b8); padding: 3px 8px; border-radius: 6px; border: 1px solid var(--line, #e2e8f0);" title="Apenas o vendedor responsável ou a gerência pode editar">🔒 Outro vendedor</span>
-                  </template>
+              <td x-show="workshopLevel !== 'viewer'" class="ws-actions-sticky" style="padding: 8px 10px; text-align: right; white-space: nowrap;">
+                <div class="ws-actions-wrap">
+                  <div class="ws-slot-check">
+                    <template x-if="canPhotoCheck && (item.can_photo_check || item.photo_count > 0)">
+                      <button type="button" class="btn" style="width: 100%; justify-content: center; padding: 4px 8px; font-size: 11.5px; font-weight: 700;" :style="item.photo_complete ? 'color:#10b981;border-color:rgba(16,185,129,0.45);' : 'color:#d97706;border-color:rgba(245,158,11,0.45);'" @click="openPhotoCheck(item)" x-text="item.can_photo_check ? (item.photo_complete ? '✅ Fotos 7/7' : ('📷 Fotos ' + (item.photo_count || 0) + '/7')) : ('👁️ Ver ' + (item.photo_count || 0) + '/7')"></button>
+                    </template>
+                  </div>
+                  <div class="ws-slot-crud">
+                    <template x-if="item.can_edit">
+                      <div style="display: inline-flex; gap: 4px;">
+                        <button type="button" class="btn" style="padding: 4px 7px; font-size: 12px;" x-show="item.status === 'agendada'" @click="quickUpdateStatus(item, 'em_montagem')" title="Iniciar">▶</button>
+                        <button type="button" class="btn" style="padding: 4px 7px; font-size: 12px;" x-show="item.status !== 'concluida'" @click="quickUpdateStatus(item, 'concluida')" title="Concluir">✓</button>
+                        <button type="button" class="btn" style="padding: 4px 7px; font-size: 12px;" @click="openEditScheduleModal(item)" title="Editar">✎</button>
+                        <button type="button" class="btn" style="padding: 4px 7px; font-size: 12px; color: var(--tone-red);" @click="deleteScheduleItem(item)" title="Excluir">🗑</button>
+                      </div>
+                    </template>
+                    <template x-if="!item.can_edit && !(canPhotoCheck && item.can_photo_check)">
+                      <span style="font-size: 13px; color: var(--muted, #94a3b8); opacity: 0.65; cursor: help; padding: 2px 6px;" title="Apenas o vendedor responsável ou a gerência pode editar">🔒</span>
+                    </template>
+                  </div>
                 </div>
               </td>
             </tr>
@@ -347,10 +348,7 @@
   <!-- ABA 3: PAINEL POR VENDEDOR -->
   <div x-show="activeTab === 'sellers'" class="panel" style="padding: 18px;">
     <h3 style="margin: 0 0 12px; font-size: 15px; color: var(--text, #f8fafc);">Consolidado Semanal por Vendedor</h3>
-    <style>
-      .ws-table-scroll { overflow-x: auto; position: relative; }
-      .ws-actions-sticky { position: sticky; right: 0; z-index: 2; background: var(--panel, #0f172a); box-shadow: -8px 0 14px -6px rgba(0, 0, 0, 0.18); border-left: 1px solid var(--line, #2a3244); }
-    </style>
+    <style>.ws-table-scroll{overflow-x:auto;position:relative}.ws-actions-sticky{position:sticky;right:0;z-index:2;background:var(--panel,#0f172a);box-shadow:-8px 0 14px -6px rgba(0,0,0,.18);border-left:1px solid var(--line,#2a3244)}.ws-actions-wrap{display:inline-flex;align-items:center;justify-content:flex-end;gap:8px}.ws-slot-check{width:108px;display:inline-flex;justify-content:flex-end;flex-shrink:0}.ws-slot-crud{width:112px;display:inline-flex;align-items:center;justify-content:flex-end;gap:4px;flex-shrink:0}</style>
     <div class="ws-table-scroll">
       <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
         <thead>
