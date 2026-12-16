@@ -413,6 +413,12 @@ def get_cycle_submissions_summary(cycle_id: int) -> Dict[str, Any]:
 
         # Formatação amigável de data e lista estruturada de perguntas com respostas
         submitted_at_fmt = format_brasilia_dt(submitted_at)
+        ai_eval_summary = ""
+        if rep and rep.get("ai_evaluation_json"):
+            try:
+                ai_eval_summary = (json.loads(rep["ai_evaluation_json"]) or {}).get("summary", "")
+            except Exception:
+                ai_eval_summary = ""
 
         q_list = []
         for q in meta.get("questions", []):
@@ -455,6 +461,10 @@ def get_cycle_submissions_summary(cycle_id: int) -> Dict[str, Any]:
             "edit_request_status": rep.get("edit_request_status") if rep else None,
             "edit_request_reason": rep.get("edit_request_reason") if rep else "",
             "is_feedback_released": bool(rep.get("is_feedback_released")) if rep else False,
+            "score_total": rep.get("score_total") if rep else None,
+            "score_badge": (rep.get("score_badge") or "neutral") if rep else "neutral",
+            "ai_summary": ai_eval_summary,
+            "evaluated_at": format_brasilia_dt(rep.get("evaluated_at")) if (rep and rep.get("evaluated_at")) else None,
         })
 
     counts["total"] = len(items)
@@ -462,6 +472,7 @@ def get_cycle_submissions_summary(cycle_id: int) -> Dict[str, Any]:
     total_submitted = counts["submitted_on_time"] + counts["submitted_late"]
     on_time_pct = int((counts["submitted_on_time"] / active_total) * 100) if active_total else 100
     total_completion_pct = int((total_submitted / active_total) * 100) if active_total else 100
+    scored = [int(i["score_total"]) for i in items if i.get("score_total") is not None]
 
     return {
         "cycle": cycle,
@@ -471,6 +482,8 @@ def get_cycle_submissions_summary(cycle_id: int) -> Dict[str, Any]:
         "total_submitted": total_submitted,
         "on_time_percent": on_time_pct,
         "completion_percent": total_completion_pct,
+        "ai_evaluated_count": len(scored),
+        "ai_avg_score": round(sum(scored) / len(scored)) if scored else None,
         "employees": items,
     }
 
