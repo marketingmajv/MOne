@@ -8,11 +8,34 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 from typing import Any, Dict, List, Optional
 
 from database import db
 
 logger = logging.getLogger(__name__)
+
+
+def _norm_key(val: str) -> str:
+    """Normaliza slug/nome removendo hífens, underscores e espaços para match resiliente."""
+    return re.sub(r"[-_\s]+", "", (val or "").strip().lower())
+
+
+def _find_channel_row(conn: Any, table: str, slugs: List[str], name: str) -> Optional[Dict[str, Any]]:
+    """Localiza registro no canal por slug exato, nome ou chave normalizada (ex: gp-1000 <-> gp1000)."""
+    norm_targets = {_norm_key(s) for s in slugs if s}
+    if name:
+        norm_targets.add(_norm_key(name))
+    rows = run_exec(conn, f"SELECT id, slug, name, specs_json, stock_qty FROM {table}").fetchall()
+    for r in rows:
+        d = dict(r) if not isinstance(r, dict) else r
+        if (d.get("slug") or "") in slugs or (d.get("name") or "").strip().lower() == (name or "").strip().lower():
+            return d
+    for r in rows:
+        d = dict(r) if not isinstance(r, dict) else r
+        if _norm_key(d.get("slug") or "") in norm_targets or _norm_key(d.get("name") or "") in norm_targets:
+            return d
+    return None
 
 
 def run_exec(conn: Any, sql: str, params: tuple = ()) -> Any:
@@ -56,12 +79,14 @@ def propagate_product_to_channels(
     channels_updated: List[str] = []
 
     with db() as conn:
+        is_discontinued = (prod.get("status") == "discontinued")
+
         # 1. Propagação para o Outlet MAJ B2C
         if prod.get("sync_outlet") is not False:
-            ou_row = run_exec(conn, "SELECT id, specs_json FROM outlet_items WHERE slug = ? OR name = ?", (slug, prod["name"])).fetchone()
+            ou_row = _find_channel_row(conn, "outlet_items", [slug], prod["name"])
             if ou_row:
-                ou_id = ou_row["id"] if isinstance(ou_row, dict) else ou_row[0]
-                curr_specs = ou_row.get("specs_json") if isinstance(ou_row, dict) else ou_row[1]
+                ou_id = ou_row["id"]
+                curr_specs = ou_row.get("specs_json")
                 if isinstance(curr_specs, str):
                     try:
                         curr_specs = json.loads(curr_specs)
@@ -76,6 +101,13 @@ def propagate_product_to_channels(
 
                 update_fields = ["name = ?", "specs_json = ?", "updated_at = CURRENT_TIMESTAMP"]
                 params = [prod["name"], json.dumps(merged_specs, ensure_ascii=False)]
+
+                if prod.get("sync_outlet") is True and not is_discontinued:
+                    update_fields.append("status = ?")
+                    params.append("active")
+                    if int(ou_row.get("stock_qty") or 0) <= 0:
+                        update_fields.append("show_on_demand = ?")
+                        params.append(True)
 
                 if copy_ou:
                     update_fields.append("description = ?")
@@ -99,9 +131,11 @@ def propagate_product_to_channels(
                 channels_updated.append("Outlet")
             else:
                 # Cria novo item no Outlet Varejo se não existir
+                ou_stock = int(prod.get("outlet_stock_qty") or 0)
+                ou_active = bool(prod.get("sync_outlet") is True and not is_discontinued)
                 run_exec(conn, """
-                    INSERT INTO outlet_items (slug, name, category, price_original, price_outlet, specs_json, description, image_main, images_gallery, status, stock_qty, location, color)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    INSERT INTO outlet_items (slug, name, category, price_original, price_outlet, specs_json, description, image_main, images_gallery, status, stock_qty, show_on_demand, location, color)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """, (
                     slug,
                     prod["name"],
@@ -112,8 +146,9 @@ def propagate_product_to_channels(
                     copy_ou,
                     img_main,
                     gallery_str,
-                    "inactive",
-                    prod.get("outlet_stock_qty") or 0,
+                    "active" if ou_active else "inactive",
+                    ou_stock,
+                    bool(ou_active and ou_stock <= 0),
                     "GALPÃO MAJ NOVO",
                     prod.get("colors") or ""
                 ))
@@ -122,11 +157,18 @@ def propagate_product_to_channels(
         # 2. Propagação para o MAJ Atacado CNPJ B2B
         if prod.get("sync_atacado") is not False:
             at_slug = "v8-mini-ultra" if slug == "v8-mini" else slug
-            at_row = run_exec(conn, "SELECT id, specs_json FROM atacado_items WHERE slug = ? OR slug = ? OR name = ?", (at_slug, slug, prod["name"])).fetchone()
+            at_row = _find_channel_row(conn, "atacado_items", [at_slug, slug], prod["name"])
             if at_row:
-                at_id = at_row["id"] if isinstance(at_row, dict) else at_row[0]
+                at_id = at_row["id"]
                 update_fields = ["name = ?", "specs_json = ?", "updated_at = CURRENT_TIMESTAMP"]
                 params = [prod["name"], json.dumps(specs, ensure_ascii=False)]
+
+                if prod.get("sync_atacado") is True and not is_discontinued:
+                    update_fields.append("status = ?")
+                    params.append("active")
+                    if int(at_row.get("stock_qty") or 0) <= 0:
+                        update_fields.append("show_on_demand = ?")
+                        params.append(True)
 
                 if copy_at:
                     update_fields.append("description = ?")
@@ -150,9 +192,11 @@ def propagate_product_to_channels(
                 channels_updated.append("Atacado B2B")
             else:
                 # Cria novo item no Atacado B2B se não existir
+                at_stock = int(prod.get("atacado_stock_qty") or 0)
+                at_active = bool(prod.get("sync_atacado") is True and not is_discontinued)
                 run_exec(conn, """
-                    INSERT INTO atacado_items (slug, name, category, price_original, price_outlet, price_atacado_plus, specs_json, description, image_main, images_gallery, status, stock_qty, badge, location, color)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    INSERT INTO atacado_items (slug, name, category, price_original, price_outlet, price_atacado_plus, specs_json, description, image_main, images_gallery, status, stock_qty, show_on_demand, badge, location, color)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """, (
                     at_slug,
                     prod["name"],
@@ -164,8 +208,9 @@ def propagate_product_to_channels(
                     copy_at,
                     img_main,
                     gallery_str,
-                    prod.get("status") or "active",
-                    prod.get("atacado_stock_qty") or 0,
+                    "active" if at_active else (prod.get("status") or "inactive"),
+                    at_stock,
+                    bool(at_active and at_stock <= 0),
                     "EXCLUSIVO CNPJ",
                     "GALPÃO M-ONE / GALPÃO MAJ NOVO",
                     prod.get("colors") or ""
