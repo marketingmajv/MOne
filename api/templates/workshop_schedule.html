@@ -162,7 +162,11 @@
       </select>
     </div>
 
-    <div style="overflow-x: auto;">
+    <style>
+      .ws-table-scroll { overflow-x: auto; position: relative; }
+      .ws-actions-sticky { position: sticky; right: 0; z-index: 2; background: var(--panel, #0f172a); box-shadow: -8px 0 14px -6px rgba(0, 0, 0, 0.18); border-left: 1px solid var(--line, #2a3244); }
+    </style>
+    <div class="ws-table-scroll">
       <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
         <thead>
           <tr style="border-bottom: 1px solid var(--line, #2a3244); text-align: left; color: var(--muted, #94a3b8);">
@@ -175,7 +179,7 @@
             <th style="padding: 10px 8px;">Entrega</th>
             <th style="padding: 10px 8px;">Status</th>
             <th style="padding: 10px 8px;">Alerta Cadastro</th>
-            <th x-show="workshopLevel !== 'viewer'" style="padding: 10px 8px; text-align: right;">Ações</th>
+            <th x-show="workshopLevel !== 'viewer'" class="ws-actions-sticky" style="padding: 10px 10px; text-align: right;">Ações</th>
           </tr>
         </thead>
         <tbody>
@@ -220,7 +224,7 @@
                   <span style="font-size: 12px; font-weight: 600; color: #059669;">✓ OK</span>
                 </template>
               </td>
-              <td x-show="workshopLevel !== 'viewer'" style="padding: 10px 8px; text-align: right; white-space: nowrap;">
+              <td x-show="workshopLevel !== 'viewer'" class="ws-actions-sticky" style="padding: 10px 10px; text-align: right; white-space: nowrap;">
                 <div style="display: inline-flex; gap: 6px; align-items: center;">
                   <template x-if="canPhotoCheck && (item.can_photo_check || item.photo_count > 0)">
                     <button type="button" class="btn" style="padding: 4px 10px; font-size: 11.5px; font-weight: 700;" :style="item.photo_complete ? 'color:#10b981;border-color:rgba(16,185,129,0.45);' : 'color:#d97706;border-color:rgba(245,158,11,0.45);'" @click="openPhotoCheck(item)" x-text="item.can_photo_check ? (item.photo_complete ? '✅ Checklist 7/7' : ('📷 Concluir Checklist (' + (item.photo_count || 0) + '/7)')) : ('👁️ Ver Fotos (' + (item.photo_count || 0) + '/7)')"></button>
@@ -343,7 +347,11 @@
   <!-- ABA 3: PAINEL POR VENDEDOR -->
   <div x-show="activeTab === 'sellers'" class="panel" style="padding: 18px;">
     <h3 style="margin: 0 0 12px; font-size: 15px; color: var(--text, #f8fafc);">Consolidado Semanal por Vendedor</h3>
-    <div style="overflow-x: auto;">
+    <style>
+      .ws-table-scroll { overflow-x: auto; position: relative; }
+      .ws-actions-sticky { position: sticky; right: 0; z-index: 2; background: var(--panel, #0f172a); box-shadow: -8px 0 14px -6px rgba(0, 0, 0, 0.18); border-left: 1px solid var(--line, #2a3244); }
+    </style>
+    <div class="ws-table-scroll">
       <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
         <thead>
           <tr style="border-bottom: 1px solid var(--line, #2a3244); text-align: left; color: var(--muted, #94a3b8);">
