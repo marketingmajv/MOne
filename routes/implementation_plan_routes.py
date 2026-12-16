@@ -81,6 +81,9 @@ def index():
     fauzer_report = get_employee_report(cycle["id"], "fauzer")
     doc_links = get_all_doc_links()
 
+    from routes.helpers import user_has_permission
+    can_demands_ai_routing = bool(user_has_permission(me, "internal_demands_ai_routing"))
+
     return render_template(
         "admin/implementation_plan.html",
         me=me, is_admin_viewer=True, is_curator=is_curator, active_tab=active_tab,
@@ -88,6 +91,7 @@ def index():
         internal_analysis=internal_analysis, governance_status=governance_status,
         team=team, departments=departments, fauzer_meta=fauzer_meta,
         fauzer_report=fauzer_report, doc_links=doc_links,
+        can_demands_ai_routing=can_demands_ai_routing,
     )
 
 

@@ -75,6 +75,12 @@
           <span>⚡ Aferir Respostas com IA (Todos)</span>
         </button>
 
+        {% if can_demands_ai_routing %}
+        <button type="button" class="btn" style="background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(16, 185, 129, 0.45); color: #10b981; font-size: 0.82rem; font-weight: 800; padding: 8px 14px; border-radius: 8px; display: inline-flex; align-items: center; gap: 6px;" @click="$dispatch('open-consolidated-demands-modal', { cycleId: currentCycleId })" title="Ver demandas detectadas pela IA para Jam, Geysa e Fauzer">
+          <span>⚡ Demandas da Diretoria</span><span style="font-size:0.65rem;padding:1px 6px;border-radius:999px;background:rgba(56,189,248,0.18);color:#38bdf8;">🧪 Beta</span>
+        </button>
+        {% endif %}
+
         <button type="button" class="btn primary" style="font-size: 0.82rem; font-weight: 800; padding: 8px 16px; border-radius: 8px; display: inline-flex; align-items: center; gap: 6px;" @click="syncAllDocs()">
           <span>⚡ Sincronizar Todos os Docs</span>
         </button>
@@ -114,8 +120,9 @@
   <div class="panel" style="margin-bottom: 18px; padding: 14px 18px; border-left: 4px solid #38bdf8; border-radius: 12px;">
     <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px;">
       <div><strong style="color: var(--text); font-size: 0.96rem;">🤖 Relatório de Aferição IA ({{ summary.ai_evaluated_count }}/{{ summary.employees|length }} aferidos • Média Geral: {{ summary.ai_avg_score }}/100)</strong><div class="muted" style="font-size: 0.78rem;">Clique em um colaborador para abrir o parecer da IA ou avance para a Análise Interna Setorizada.</div></div>
-      <button type="button" class="btn primary sm" style="font-size: 0.78rem; font-weight: 800; padding: 7px 14px; border-radius: 8px;" @click="activeTab = 'consolidation'">📑 Abrir Análise Interna Consolidada →</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">{% if can_demands_ai_routing %}<button type="button" class="btn sm" style="background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.45);color:#10b981;font-size:0.78rem;font-weight:800;padding:7px 14px;border-radius:8px;" @click="$dispatch('open-consolidated-demands-modal', { cycleId: currentCycleId })">⚡ Abrir Demandas da Diretoria →</button>{% endif %}<button type="button" class="btn primary sm" style="font-size: 0.78rem; font-weight: 800; padding: 7px 14px; border-radius: 8px;" @click="activeTab = 'consolidation'">📑 Abrir Análise Interna Consolidada →</button></div>
     </div>
+    <script>window.__CAN_DEMANDS_AI_ROUTING__ = {{ 'true' if can_demands_ai_routing else 'false' }};</script>
     <div style="display: flex; flex-wrap: wrap; gap: 8px;">{% for emp in summary.employees if emp.score_total is not none %}<button type="button" class="btn sm" @click="openEvaluation('{{ emp.key }}')" title="{{ emp.ai_summary or 'Abrir parecer da IA' }}" style="font-size: 0.76rem; padding: 5px 10px; border-radius: 8px; background: var(--panel2); border: 1px solid var(--line); color: var(--text); display: inline-flex; align-items: center; gap: 6px;"><strong>{{ emp.name.split()[0] }}</strong><span style="font-weight: 800; color: {{ '#10b981' if emp.score_total >= 80 else ('#f59e0b' if emp.score_total >= 60 else '#ef4444') }};">{{ emp.score_total }}/100</span></button>{% endfor %}</div>
   </div>
   {% endif %}

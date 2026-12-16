@@ -98,6 +98,9 @@ def cycle_detail(cycle_id: int):
     governance_status = get_cycle_governance_status(cycle["id"])
     doc_links = get_all_doc_links()
 
+    from routes.helpers import user_has_permission
+    can_demands_ai_routing = bool(user_has_permission(me, "internal_demands_ai_routing"))
+
     return render_template(
         "admin/cycle_detail.html",
         me=me,
@@ -114,5 +117,6 @@ def cycle_detail(cycle_id: int):
         internal_analysis=internal_analysis,
         governance_status=governance_status,
         doc_links=doc_links,
+        can_demands_ai_routing=can_demands_ai_routing,
     )
 

@@ -62,7 +62,7 @@ function implementationPlanApp() {
         this.isSyncingDoc = false;
         if (data.success) {
           alert('✅ ' + (data.message || 'Aferição concluída!'));
-          window.location.reload();
+          if (window.__CAN_DEMANDS_AI_ROUTING__) { const u = new URL(window.location.href); u.searchParams.set('open_demands', '1'); window.location.href = u.toString(); } else { window.location.reload(); }
         } else {
           alert('❌ ' + (data.error || 'Erro ao processar'));
         }
@@ -330,7 +330,7 @@ function implementationPlanApp() {
         this.isSyncingDoc = false;
         if (data.success) {
           alert(`✅ Aferição em Lote Concluída!\n\n${data.message || 'Todos os colaboradores foram avaliados.'}`);
-          window.location.reload();
+          if (window.__CAN_DEMANDS_AI_ROUTING__) { const u = new URL(window.location.href); u.searchParams.set('open_demands', '1'); window.location.href = u.toString(); } else { window.location.reload(); }
         } else {
           alert('❌ ' + (data.error || 'Erro ao processar aferição em lote.'));
         }
@@ -418,3 +418,13 @@ window.formatReportAnswerHtml = function(text) {
 
   return `<div style="display: flex; flex-direction: column;">${htmlItems.join('')}</div>`;
 };
+
+document.addEventListener('DOMContentLoaded', () => {
+  const p = new URLSearchParams(window.location.search);
+  if (p.get('open_demands') === '1' && window.__CAN_DEMANDS_AI_ROUTING__) {
+    p.delete('open_demands');
+    const clean = window.location.pathname + (p.toString() ? '?' + p.toString() : '');
+    window.history.replaceState(null, '', clean);
+    setTimeout(() => window.dispatchEvent(new CustomEvent('open-consolidated-demands-modal', { detail: { cycleId: window.__CYCLE_ID__ } })), 250);
+  }
+});
