@@ -403,7 +403,7 @@ def evaluate_employee_with_gemini(cycle_id: int, employee_key: str) -> Dict[str,
 
     confront_text = "\n".join(confront_blocks)
 
-    from services.employee_demands_ai_service import build_demands_routing_prompt_block, normalize_detected_demands
+    from services.employee_demands_ai_service import build_demands_routing_prompt_block, fallback_extract_demands_from_triad, normalize_detected_demands
     prompt = (
         f"Auditor de Governança MAJ Mobilidade: Avalie o relatório de {emp_name} ({role_title} - {area}).\n"
         f"CONFRONTO:\n{confront_text}\n"
@@ -447,6 +447,7 @@ def evaluate_employee_with_gemini(cycle_id: int, employee_key: str) -> Dict[str,
                 "jam_geysa": [f"Alinhar rotina com {emp_name} na reunião de diretoria."],
                 "fauzer": [f"Validar processos e sistema M-One com {emp_name}."],
             },
+            "detected_demands": fallback_extract_demands_from_triad(triad, emp_name),
         }
 
     score_total = int(eval_result.get("score_total", 70))
