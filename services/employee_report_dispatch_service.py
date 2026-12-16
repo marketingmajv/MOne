@@ -335,15 +335,18 @@ def get_consolidated_cycle_demands(cycle_id: int) -> Dict[str, Any]:
         else:
             lead_lines.append("• Nenhum colaborador avaliado ainda.\n")
 
-        # Bloco 2: Demandas Detectadas pela IA nas Respostas
+        # Bloco 2: Demandas e Questionamentos Detectados nas Respostas (na íntegra)
         ai_list = ai_demands.get("fauzer" if lead_key == "fauzer" else "jam_geysa", []) + ai_demands.get("compartilhada", [])
         if ai_list:
-            lead_lines.append(f"🤖 *DEMANDAS DETECTADAS NAS RESPOSTAS ({len(ai_list)}):*")
+            lead_lines.append(f"🤖 *DEMANDAS & QUESTIONAMENTOS DETECTADOS ({len(ai_list)}):*")
             for idx_ai, ad in enumerate(ai_list, 1):
-                lead_lines.append(f"*{idx_ai}. [{ad.get('urgency', 'normal').upper()}] {ad['title']}* — _{ad['employee_name']}_")
+                emp_upper = (ad.get("employee_name") or "").upper()
+                lead_lines.append(f"*{idx_ai}. 👤 {emp_upper}* — [{ad.get('urgency', 'normal').upper()}] *{ad['title']}*")
+                if ad.get("question_label"):
+                    lead_lines.append(f"   📌 _{ad['question_label']}_")
                 if ad.get("excerpt"):
                     lead_lines.append(f"   💬 \"{ad['excerpt']}\"")
-            lead_lines.append("")
+                lead_lines.append("")
 
         # Bloco 3: Demandas e Ações Atribuídas Manualmente
         lead_lines.append(f"📝 *DEMANDAS & TAREFAS ATRIBUÍDAS AO {lead_name.upper()} ({len(items)}):*")

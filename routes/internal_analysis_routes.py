@@ -209,3 +209,21 @@ def api_reclassify_ai_demand():
     except Exception as e:
         return jsonify({"success": False, "error": str(e)}), 500
 
+
+@internal_analysis_bp.route("/api/relatorio/reextrair-demandas-ia/<int:cycle_id>", methods=["POST"])
+@login_required
+def api_reextract_ai_demands(cycle_id: int):
+    """Re-extrai e enriquece na íntegra os questionamentos a partir das respostas salvas do ciclo."""
+    me = current_user()
+    if not me or (me.get("role") or "").lower() not in ("admin", "support"):
+        return jsonify({"success": False, "error": "Acesso restrito."}), 403
+    from routes.helpers import user_has_permission
+    if not user_has_permission(me, "internal_demands_ai_routing"):
+        return jsonify({"success": False, "error": "Recurso em Beta Restrito."}), 403
+    try:
+        from services.employee_demands_ai_service import reextract_cycle_ai_demands
+        res = reextract_cycle_ai_demands(cycle_id)
+        return jsonify({"success": True, **res})
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e)}), 500
+

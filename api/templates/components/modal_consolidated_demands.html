@@ -124,25 +124,29 @@
                   <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
                     <div style="display: flex; align-items: center; gap: 8px;">
                       <span style="font-size: 1.05rem;">🤖</span>
-                      <strong style="font-size: 0.88rem; color: #ffffff;" x-text="'Demandas Detectadas nas Respostas (' + currentAiDemands.length + ')'"></strong>
+                      <strong style="font-size: 0.88rem; color: #ffffff;" x-text="'Demandas & Questionamentos Detectados (' + currentAiDemands.length + ')'"></strong>
                       <span style="font-size: 0.68rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.35);">🧪 Beta Restrito</span>
                     </div>
-                    <span style="font-size: 0.74rem; color: #94a3b8;">Extraídas automaticamente pela IA e roteadas pela matriz de competências</span>
+                    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                      <span style="font-size: 0.74rem; color: #94a3b8;">Questionamentos evidenciados na íntegra</span>
+                      <button type="button" @click="reextractAiDemands()" :disabled="reextracting" style="background: rgba(56, 189, 248, 0.14); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 6px; padding: 4px 10px; font-size: 0.72rem; font-weight: 700; cursor: pointer;" x-text="reextracting ? '⏳ Re-extraindo...' : '🔄 Re-extrair na Íntegra'"></button>
+                    </div>
                   </div>
                   <template x-if="currentAiDemands.length === 0">
                     <div style="font-size: 0.78rem; color: #94a3b8; padding: 8px 0;">Nenhuma demanda detectada para este destinatário neste ciclo.</div>
                   </template>
-                  <div style="display: flex; flex-direction: column; gap: 8px; max-height: 240px; overflow-y: auto; padding-right: 4px;">
+                  <div style="display: flex; flex-direction: column; gap: 10px; max-height: 360px; overflow-y: auto; padding-right: 4px;">
                     <template x-for="dm in currentAiDemands" :key="dm.employee_key + '_' + dm.id">
-                      <div style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap;">
+                      <div style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap;">
                         <div style="flex: 1; min-width: 240px;">
-                          <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px;">
+                            <span style="font-size: 0.76rem; font-weight: 800; padding: 3px 9px; border-radius: 6px; background: rgba(229, 169, 59, 0.18); color: #fbbf24; border: 1px solid rgba(229, 169, 59, 0.45); letter-spacing: 0.02em;" x-text="'👤 ' + (dm.employee_name || '').toUpperCase()"></span>
                             <span style="font-size: 0.68rem; font-weight: 800; padding: 2px 6px; border-radius: 4px; text-transform: uppercase;" :style="dm.urgency === 'alta' ? 'background:rgba(239,68,68,0.2);color:#f87171;' : (dm.urgency === 'media' ? 'background:rgba(245,158,11,0.2);color:#fbbf24;' : 'background:rgba(56,189,248,0.16);color:#38bdf8;')" x-text="dm.urgency"></span>
-                            <strong style="font-size: 0.84rem; color: #f8fafc;" x-text="dm.title"></strong>
-                            <span style="font-size: 0.72rem; color: #94a3b8;" x-text="'• ' + dm.employee_name"></span>
+                            <strong style="font-size: 0.85rem; color: #ffffff;" x-text="dm.title"></strong>
                           </div>
-                          <div x-show="dm.excerpt" style="font-size: 0.75rem; color: #cbd5e1; margin-top: 4px; font-style: italic;" x-text="'&quot;' + dm.excerpt + '&quot;'"></div>
-                          <div x-show="dm.reason" style="font-size: 0.71rem; color: #94a3b8; margin-top: 2px;" x-text="'Motivo: ' + dm.reason"></div>
+                          <div x-show="dm.question_label" style="font-size: 0.72rem; color: #38bdf8; font-weight: 600; margin-bottom: 4px;" x-text="'📌 Pergunta: ' + dm.question_label"></div>
+                          <div x-show="dm.excerpt" style="font-size: 0.82rem; color: #f1f5f9; background: rgba(15, 23, 42, 0.75); border-left: 3px solid #38bdf8; padding: 8px 10px; border-radius: 0 6px 6px 0; white-space: pre-wrap; line-height: 1.45;" x-text="dm.excerpt"></div>
+                          <div x-show="dm.reason" style="font-size: 0.71rem; color: #94a3b8; margin-top: 5px;" x-text="'Motivo: ' + dm.reason"></div>
                         </div>
                         <select :value="dm.owner" @change="reclassifyAiDemand(dm, $event.target.value)" style="background: #000; color: #f8fafc; border: 1px solid rgba(255,255,255,0.2); border-radius: 6px; padding: 4px 8px; font-size: 0.74rem; cursor: pointer;">
                           <option value="jam_geysa">👔 Jam / Geysa</option>
@@ -310,6 +314,23 @@ function consolidatedDemandsModal() {
       const shared = ad.compartilhada || [];
       if (this.activeLeader === 'fauzer') return [...(ad.fauzer || []), ...shared];
       return [...(ad.jam_geysa || []), ...shared];
+    },
+
+    reextracting: false,
+
+    async reextractAiDemands() {
+      if (!this.cycleId) return;
+      this.reextracting = true;
+      try {
+        const csrfToken = document.querySelector('input[name="csrf_token"]')?.value || '';
+        const resp = await fetch(`/api/relatorio/reextrair-demandas-ia/${this.cycleId}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken }
+        });
+        const res = await resp.json();
+        if (res.success) await this.fetchConsolidated();
+      } catch (e) { console.error('Erro ao re-extrair demandas:', e); }
+      finally { this.reextracting = false; }
     },
 
     async reclassifyAiDemand(dm, newOwner) {

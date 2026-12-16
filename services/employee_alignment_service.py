@@ -411,7 +411,7 @@ def evaluate_employee_with_gemini(cycle_id: int, employee_key: str) -> Dict[str,
         "Retorne JSON: {\"score_total\": 85, \"score_badge\": \"green\", \"summary\": \"Resumo\", "
         "\"questions_eval\": [{\"id\": \"id\", \"score\": 90, \"badge\": \"green\", \"gap\": \"gap\"}], "
         "\"alignment_suggestions\": {\"jam_geysa\": [\"Ação Jam/Geysa\"], \"fauzer\": [\"Ação Fauzer\"]}, "
-        "\"detected_demands\": [{\"id\": \"d1\", \"title\": \"Título\", \"excerpt\": \"Trecho\", \"owner\": \"jam_geysa\", \"reason\": \"Motivo\", \"urgency\": \"media\"}]}"
+        "\"detected_demands\": [{\"id\": \"d1\", \"question_id\": \"id_da_pergunta\", \"title\": \"Título\", \"excerpt\": \"Resposta completa na íntegra\", \"owner\": \"jam_geysa\", \"reason\": \"Motivo\", \"urgency\": \"media\"}]}"
     )
 
     payload = {
@@ -453,7 +453,7 @@ def evaluate_employee_with_gemini(cycle_id: int, employee_key: str) -> Dict[str,
     score_total = int(eval_result.get("score_total", 70))
     score_badge = eval_result.get("score_badge", "yellow")
     suggestions = eval_result.get("alignment_suggestions", {})
-    eval_result["detected_demands"] = normalize_detected_demands(eval_result.get("detected_demands"))
+    eval_result["detected_demands"] = normalize_detected_demands(eval_result.get("detected_demands"), triad=triad)
 
     now = get_brasilia_now()
     eval_json_str = json.dumps(eval_result, ensure_ascii=False)
