@@ -227,3 +227,23 @@ def api_reextract_ai_demands(cycle_id: int):
     except Exception as e:
         return jsonify({"success": False, "error": str(e)}), 500
 
+
+@internal_analysis_bp.route("/api/relatorio/demandas-consolidadas/<int:cycle_id>/pdf", methods=["GET"])
+@login_required
+def api_export_consolidated_demands_pdf(cycle_id: int):
+    """Exporta o Relatório Executivo por Colaborador em PDF estruturado (ReportLab)."""
+    me = current_user()
+    if not me or (me.get("role") or "").lower() not in ("admin", "support"):
+        return jsonify({"success": False, "error": "Acesso restrito."}), 403
+    from routes.helpers import user_has_permission
+    if not user_has_permission(me, "internal_demands_ai_routing"):
+        return jsonify({"success": False, "error": "Recurso em Beta Restrito."}), 403
+    leader = (request.args.get("leader") or "all").strip().lower()
+    try:
+        from flask import send_file
+        from services.employee_demands_pdf_service import build_cycle_demands_pdf
+        pdf_buf, filename = build_cycle_demands_pdf(cycle_id, leader=leader)
+        return send_file(pdf_buf, mimetype="application/pdf", as_attachment=True, download_name=filename)
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e)}), 500
+

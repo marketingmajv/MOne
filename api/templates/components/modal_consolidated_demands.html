@@ -99,10 +99,19 @@
             </button>
             <button
               type="button"
-              @click="printPauta()"
-              style="background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.18); color: #f8fafc; font-size: 0.76rem; font-weight: 700; padding: 5px 12px; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;"
+              @click="downloadPdf(activeLeader)"
+              style="background: rgba(56, 189, 248, 0.16); border: 1px solid rgba(56, 189, 248, 0.4); color: #38bdf8; font-size: 0.76rem; font-weight: 700; padding: 5px 12px; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;"
+              title="Baixar PDF estruturado por colaborador da aba selecionada"
             >
               <span>🖨️ PDF</span>
+            </button>
+            <button
+              type="button"
+              @click="downloadPdf('all')"
+              style="background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.18); color: #f8fafc; font-size: 0.76rem; font-weight: 700; padding: 5px 12px; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;"
+              title="Baixar PDF Geral com toda a diretoria e todos os colaboradores"
+            >
+              <span>📑 PDF Geral</span>
             </button>
           </div>
         </div>
@@ -347,12 +356,10 @@ function consolidatedDemandsModal() {
       } catch (e) { console.error('Erro ao reclassificar demanda:', e); }
     },
 
-    printPauta() {
-      const w = window.open('', '_blank', 'width=820,height=700');
-      if (!w) return;
-      w.document.write('<pre style="font-family:sans-serif;white-space:pre-wrap;padding:24px;line-height:1.5;">' + (this.currentMessage || '').replace(/</g, '&lt;') + '</pre>');
-      w.document.close();
-      w.print();
+    downloadPdf(leaderKey) {
+      if (!this.cycleId) return;
+      const leader = leaderKey || this.activeLeader || 'all';
+      window.location.href = `/api/relatorio/demandas-consolidadas/${this.cycleId}/pdf?leader=${encodeURIComponent(leader)}`;
     },
 
     setStatus(empKey, newStatus) {
