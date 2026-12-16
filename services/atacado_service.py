@@ -682,6 +682,8 @@ def sync_atacado_catalog() -> Dict[str, Any]:
                     final_status = "inactive"
                 elif m_rule.get("sync_atacado") is True:
                     final_status = "active"
+                    if total_qty <= 0:
+                        show_on_demand_val = True
             elif existing and existing.get("status"):
                 final_status = existing.get("status")
 
