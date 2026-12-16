@@ -252,6 +252,28 @@
           <input type="checkbox" name="is_best_seller" id="outlet_form_is_best_seller" value="1" style="width: 18px; height: 18px; cursor: pointer; accent-color: #00cc88;">
         </div>
 
+        {% if can_assembly_flag %}
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; padding: 12px 14px; border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 10px; background: rgba(56, 189, 248, 0.06);">
+          <div style="flex: 1; min-width: 220px;">
+            <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+              <label for="outlet_form_assembly_optional" style="font-size: 0.82rem; font-weight: 700; color: var(--text); cursor: pointer;">📦 Na caixa (sem montagem) • Montagem opcional</label>
+              <span style="font-size: 0.66rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: rgba(56,189,248,0.16); color: #38bdf8; border: 1px solid rgba(56,189,248,0.35);">🧪 Beta Restrito</span>
+              {% if me and (me.username or '')|lower in ['jam', 'fauzer'] %}
+              <a href="{{ url_for('users') }}" style="font-size: 0.7rem; color: #38bdf8; text-decoration: none;">👥 Delegar testador</a>
+              {% endif %}
+            </div>
+            <small class="muted" style="font-size: 0.72rem; display: block; margin-top: 2px;">Exibe o aviso de montagem opcional no card, no modal e na mensagem do WhatsApp.</small>
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <div style="display: flex; align-items: center; gap: 5px;">
+              <span style="font-size: 0.75rem; font-weight: 700; color: var(--muted);">R$</span>
+              <input type="number" step="0.01" min="0" name="assembly_fee" id="outlet_form_assembly_fee" value="300.00" style="width: 92px; padding: 5px 8px; font-size: 0.82rem; font-weight: 700;">
+            </div>
+            <input type="checkbox" name="assembly_optional" id="outlet_form_assembly_optional" value="1" checked style="width: 18px; height: 18px; cursor: pointer; accent-color: #38bdf8;">
+          </div>
+        </div>
+        {% endif %}
+
         <!-- Seção de Variações de Preço por Cor -->
         <div style="margin-bottom: 14px; padding: 14px; border: 1px solid rgba(0, 204, 136, 0.35); border-radius: 10px; background: rgba(0, 204, 136, 0.04);">
           <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--line, #cbd5e1);">

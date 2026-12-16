@@ -101,20 +101,16 @@ def catalog():
         "card_4_label": outlet_settings.get("stat_card_4_label") or "Revisados e com Garantia",
     }
 
+    from routes.helpers import current_user
+    from services.user_permission_service import user_has_permission_check
+    me_pub = current_user()
+    show_assembly_beta = bool(me_pub and user_has_permission_check(me_pub, "outlet_assembly_flag"))
     return render_template(
-        "outlet/catalog.html",
-        items=items,
-        whatsapp_number=whatsapp_number,
-        whatsapp_message=whatsapp_message,
-        whatsapp_floating_message=whatsapp_floating_message,
-        title=title,
-        subtitle=subtitle,
-        urgency_text=urgency_text,
-        categories=all_categories,
-        current_category=category,
-        search_query=search,
-        total_vehicles=total_vehicles,
-        hero_stats=hero_stats,
+        "outlet/catalog.html", items=items, whatsapp_number=whatsapp_number,
+        whatsapp_message=whatsapp_message, whatsapp_floating_message=whatsapp_floating_message,
+        title=title, subtitle=subtitle, urgency_text=urgency_text, categories=all_categories,
+        current_category=category, search_query=search, total_vehicles=total_vehicles,
+        hero_stats=hero_stats, show_assembly_beta=show_assembly_beta,
     )
 
 
@@ -187,22 +183,14 @@ def admin_outlet():
     me_user = current_user()
     lock_ctx = get_channel_admin_lock_context("outlet", me_user, items)
     can_outlet_header_v2 = user_has_permission_check(me_user, "outlet_header_v2")
+    can_assembly_flag = user_has_permission_check(me_user, "outlet_assembly_flag")
 
     return render_template(
-        "outlet/admin.html",
-        items=items,
-        total_qty=total_qty,
-        total_active=total_active,
-        total_revenue=total_potential_revenue,
-        settings=settings,
-        current_status=status_filter,
-        search_query=search,
-        canonical_models=canonical_models,
-        can_outlet_header_v2=can_outlet_header_v2,
-        **lock_ctx,
+        "outlet/admin.html", items=items, total_qty=total_qty, total_active=total_active,
+        total_revenue=total_potential_revenue, settings=settings, current_status=status_filter,
+        search_query=search, canonical_models=canonical_models,
+        can_outlet_header_v2=can_outlet_header_v2, can_assembly_flag=can_assembly_flag, **lock_ctx,
     )
-
-
 
 
 @outlet_bp.route("/admin/outlet/save", methods=["POST"])
@@ -276,6 +264,14 @@ def save_item():
             "sort_order": request.form.get("sort_order") if request.form.get("sort_order") is not None else (existing.get("sort_order", 0) if existing else 0),
             "notes": request.form.get("notes") if request.form.get("notes") is not None else (existing.get("notes") if existing else ""),
         }
+        from routes.helpers import current_user
+        from services.user_permission_service import user_has_permission_check
+        if user_has_permission_check(current_user(), "outlet_assembly_flag"):
+            data["assembly_optional"] = request.form.get("assembly_optional") in ["1", "true", "on", True]
+            data["assembly_fee"] = request.form.get("assembly_fee") or 300.0
+        elif existing:
+            data["assembly_optional"] = existing.get("assembly_optional", True)
+            data["assembly_fee"] = existing.get("assembly_fee", 300.0)
         from services.pricing_lock_service import enforce_channel_price_lock
         price_locked_applied = enforce_channel_price_lock("outlet", data, existing)
 

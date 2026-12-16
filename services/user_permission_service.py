@@ -94,6 +94,14 @@ ALL_PERMISSIONS = {
         "description": "Catálogo promocional B2C e queima de estoque",
         "default_roles": ["admin", "support"],
     },
+    "outlet_assembly_flag": {
+        "category": "comercial",
+        "label": "Flag Montagem Outlet (Beta)",
+        "icon": "🧪",
+        "description": "Libera a flag de montagem opcional (R$ 300,00 editável) em todos os produtos do Outlet (delegação exclusiva Jam/Fauzer)",
+        "default_roles": ["super_admin"],
+        "super_admin_only": True,
+    },
     "atacado": {
         "category": "comercial",
         "label": "MAJ Atacado CNPJ",

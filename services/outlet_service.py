@@ -54,6 +54,8 @@ def ensure_outlet_schema():
                         conn.execute("ALTER TABLE outlet_items ADD COLUMN IF NOT EXISTS show_on_demand BOOLEAN DEFAULT FALSE")
                         conn.execute("ALTER TABLE outlet_items ADD COLUMN IF NOT EXISTS show_color_prices BOOLEAN DEFAULT TRUE")
                         conn.execute("ALTER TABLE outlet_items ADD COLUMN IF NOT EXISTS is_best_seller BOOLEAN DEFAULT FALSE")
+                        conn.execute("ALTER TABLE outlet_items ADD COLUMN IF NOT EXISTS assembly_optional BOOLEAN DEFAULT TRUE")
+                        conn.execute("ALTER TABLE outlet_items ADD COLUMN IF NOT EXISTS assembly_fee NUMERIC(10, 2) DEFAULT 300.00")
                         conn.commit()
                     except Exception as col_err:
                         logger.debug("Alter outlet_items pg warning: %s", col_err)
@@ -86,6 +88,8 @@ def ensure_outlet_schema():
                     show_on_demand BOOLEAN DEFAULT FALSE,
                     show_color_prices BOOLEAN DEFAULT TRUE,
                     is_best_seller BOOLEAN DEFAULT FALSE,
+                    assembly_optional BOOLEAN DEFAULT TRUE,
+                    assembly_fee NUMERIC(10, 2) DEFAULT 300.00,
                     sort_order INTEGER DEFAULT 0,
                     notes TEXT,
                     created_at TIMESTAMP WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP,
@@ -105,21 +109,18 @@ def ensure_outlet_schema():
                 except Exception as e:
                     logger.debug("Schema stmt error: %s", e)
         else:
-            try:
-                conn.execute("ALTER TABLE outlet_items ADD COLUMN show_on_demand BOOLEAN DEFAULT 0")
-                conn.commit()
-            except Exception:
-                pass
-            try:
-                conn.execute("ALTER TABLE outlet_items ADD COLUMN show_color_prices BOOLEAN DEFAULT 1")
-                conn.commit()
-            except Exception:
-                pass
-            try:
-                conn.execute("ALTER TABLE outlet_items ADD COLUMN is_best_seller BOOLEAN DEFAULT 0")
-                conn.commit()
-            except Exception:
-                pass
+            for col_sql in (
+                "ALTER TABLE outlet_items ADD COLUMN show_on_demand BOOLEAN DEFAULT 0",
+                "ALTER TABLE outlet_items ADD COLUMN show_color_prices BOOLEAN DEFAULT 1",
+                "ALTER TABLE outlet_items ADD COLUMN is_best_seller BOOLEAN DEFAULT 0",
+                "ALTER TABLE outlet_items ADD COLUMN assembly_optional BOOLEAN DEFAULT 1",
+                "ALTER TABLE outlet_items ADD COLUMN assembly_fee REAL DEFAULT 300.0",
+            ):
+                try:
+                    conn.execute(col_sql)
+                    conn.commit()
+                except Exception:
+                    pass
             schema_sql = """
             CREATE TABLE IF NOT EXISTS outlet_items (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -253,6 +254,8 @@ def get_all_outlet_items(status: Optional[str] = None, search: Optional[str] = N
             item["show_on_demand"] = bool(item.get("show_on_demand"))
             item["show_color_prices"] = True if item.get("show_color_prices") is None else bool(item.get("show_color_prices"))
             item["is_best_seller"] = bool(item.get("is_best_seller"))
+            item["assembly_optional"] = True if item.get("assembly_optional") is None else bool(item.get("assembly_optional"))
+            item["assembly_fee"] = float(item["assembly_fee"]) if item.get("assembly_fee") is not None else 300.0
             if item.get("images_gallery") and isinstance(item["images_gallery"], str):
                 try:
                     item["images_gallery"] = json.loads(item["images_gallery"])
@@ -286,6 +289,8 @@ def get_outlet_item_by_id_or_slug(identifier: Any) -> Optional[Dict[str, Any]]:
         item["show_on_demand"] = bool(item.get("show_on_demand"))
         item["show_color_prices"] = True if item.get("show_color_prices") is None else bool(item.get("show_color_prices"))
         item["is_best_seller"] = bool(item.get("is_best_seller"))
+        item["assembly_optional"] = True if item.get("assembly_optional") is None else bool(item.get("assembly_optional"))
+        item["assembly_fee"] = float(item["assembly_fee"]) if item.get("assembly_fee") is not None else 300.0
         if item.get("images_gallery") and isinstance(item["images_gallery"], str):
             try:
                 item["images_gallery"] = json.loads(item["images_gallery"])
@@ -373,6 +378,11 @@ def save_outlet_item(data: Dict[str, Any], item_id: Optional[int] = None) -> int
 
         status = (data.get("status") or "active").strip()
         is_best_seller = bool(data.get("is_best_seller"))
+        assembly_optional = True if data.get("assembly_optional") is None else bool(data.get("assembly_optional"))
+        try:
+            assembly_fee = round(float(str(data.get("assembly_fee") if data.get("assembly_fee") is not None else 300.0).replace(",", ".")), 2)
+        except Exception:
+            assembly_fee = 300.0
         sort_order = int(data.get("sort_order") or 0)
         notes = (data.get("notes") or "").strip()
 
@@ -384,21 +394,15 @@ def save_outlet_item(data: Dict[str, Any], item_id: Optional[int] = None) -> int
                 installment_12 = ?, installment_18 = ?, installments_text = ?,
                 stock_qty = ?, location = ?, badge = ?, specs_json = ?,
                 description = ?, image_main = ?, images_gallery = ?,
-                status = ?, show_on_demand = ?, show_color_prices = ?, is_best_seller = ?, sort_order = ?, notes = ?, updated_at = CURRENT_TIMESTAMP
+                status = ?, show_on_demand = ?, show_color_prices = ?, is_best_seller = ?, assembly_optional = ?, assembly_fee = ?, sort_order = ?, notes = ?, updated_at = CURRENT_TIMESTAMP
             WHERE id = ?
             """
-            run_exec(
-                conn,
-                query,
-                (
-                    slug, name, category, condition, color,
-                    price_orig, price_out, discount,
-                    inst12, inst18, inst_text,
-                    stock_qty, location, badge, specs_str,
-                    description, image_main, gallery_str,
-                    status, show_on_demand, show_color_prices, is_best_seller, sort_order, notes, item_id
-                )
-            )
+            run_exec(conn, query, (
+                slug, name, category, condition, color, price_orig, price_out, discount,
+                inst12, inst18, inst_text, stock_qty, location, badge, specs_str,
+                description, image_main, gallery_str, status, show_on_demand, show_color_prices,
+                is_best_seller, assembly_optional, assembly_fee, sort_order, notes, item_id,
+            ))
             conn.commit()
             return item_id
         else:
@@ -410,31 +414,17 @@ def save_outlet_item(data: Dict[str, Any], item_id: Optional[int] = None) -> int
                 installment_12, installment_18, installments_text,
                 stock_qty, location, badge, specs_json,
                 description, image_main, images_gallery,
-                status, show_on_demand, show_color_prices, is_best_seller, sort_order, notes
-            ) VALUES (
-                ?, ?, ?, ?, ?,
-                ?, ?, ?,
-                ?, ?, ?,
-                ?, ?, ?, ?,
-                ?, ?, ?,
-                ?, ?, ?, ?, ?, ?
-            )
+                status, show_on_demand, show_color_prices, is_best_seller, assembly_optional, assembly_fee, sort_order, notes
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """
             if is_pg:
                 query += " RETURNING id"
-
-            cur = run_exec(
-                conn,
-                query,
-                (
-                    slug, name, category, condition, color,
-                    price_orig, price_out, discount,
-                    inst12, inst18, inst_text,
-                    stock_qty, location, badge, specs_str,
-                    description, image_main, gallery_str,
-                    status, show_on_demand, show_color_prices, is_best_seller, sort_order, notes
-                )
-            )
+            cur = run_exec(conn, query, (
+                slug, name, category, condition, color, price_orig, price_out, discount,
+                inst12, inst18, inst_text, stock_qty, location, badge, specs_str,
+                description, image_main, gallery_str, status, show_on_demand, show_color_prices,
+                is_best_seller, assembly_optional, assembly_fee, sort_order, notes,
+            ))
             conn.commit()
             return cur.lastrowid or 0
 
