@@ -26,22 +26,8 @@
   {% set _first_img = items[0].image_main %}
   <link rel="preload" as="image" href="{{ (_first_img ~ '?w=600') if _first_img.startswith('/media/products/') else _first_img }}" fetchpriority="high">
   {% endif %}
-  <style>
-    [x-cloak]{display:none!important}
-    html,body{margin:0;padding:0;background:#070b12;color:#f8fafc;font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;overflow-x:clip}
-    .outlet-container{width:100%;max-width:1320px;margin:0 auto;padding:0 20px;box-sizing:border-box}
-    .outlet-ribbon{background:linear-gradient(90deg,#b45309,#e5a93b,#b45309);color:#000;font-size:.75rem;font-weight:800;padding:7px 0;overflow:hidden;white-space:nowrap}
-    .outlet-header{background:rgba(10,14,23,.95);border-bottom:1px solid rgba(255,255,255,.08);position:sticky;top:0;z-index:100}
-    .header-inner{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:10px;padding-bottom:10px}
-    .header-logo{height:42px;width:42px;object-fit:contain;flex-shrink:0}
-    .outlet-hero{padding:28px 0 22px;text-align:center}
-    .catalog-grid-section{min-height:100vh}
-    .products-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px}
-    .card-image-box{width:100%;aspect-ratio:4/5;background:#090d16;overflow:hidden;position:relative}
-    .card-img{width:100%;height:100%;object-fit:cover;display:block}
-  </style>
-  <link rel="preload" as="style" href="{{ url_for('static', filename='css/outlet.css') }}?v=20261216_perf" onload="this.onload=null;this.rel='stylesheet'">
-  <noscript><link rel="stylesheet" href="{{ url_for('static', filename='css/outlet.css') }}?v=20261216_perf"></noscript>
+  <style>[x-cloak]{display:none!important}</style>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/outlet.css') }}?v=20261216_perf2">
   <!-- Alpine.js -->
   <script defer src="https://unpkg.com/alpinejs@3.14.3/dist/cdn.min.js"></script>
 
@@ -167,7 +153,7 @@
           </div>
         </div>
 
-        <div class="category-pills-bar" x-show="hasActiveFilters()">
+        <div class="category-pills-bar" x-show="hasActiveFilters()" x-cloak>
           <div class="filter-counter-badge">
             <span x-text="filteredItems().length + ' produtos encontrados'"></span>
             <button type="button" class="btn-reset-filters" @click="clearFilters()">Limpar Filtros</button>
@@ -190,7 +176,7 @@
     <!-- Lista Dinâmica de Cards de Produtos -->
     <div class="products-grid" x-show="filteredItems().length > 0">
       <template x-for="(item, idx) in filteredItems()" :key="item.id">
-        <div class="product-card" x-transition:enter="fade-in">
+        <div class="product-card">
 
           <!-- Badges -->
           <div class="card-badges">

@@ -24,7 +24,7 @@
   --radius-full: 9999px;
   --shadow-card: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
   --shadow-gold: 0 0 25px rgba(229, 169, 59, 0.2);
-  --transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  --transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
 }
 
 * {
@@ -402,7 +402,7 @@ body {
 }
 
 /* --- Product Grid & Cards --- */
-.catalog-grid-section { padding-bottom: 80px; }
+.catalog-grid-section { padding-bottom: 80px; min-height: 100vh; }
 
 .products-grid {
   display: grid;
@@ -648,7 +648,7 @@ body {
   align-items: center;
   gap: 6px;
   box-shadow: 0 0 12px rgba(229, 169, 59, 0.45) !important;
-  transition: all 0.25s ease-in-out !important;
+  transition: transform 0.25s ease-in-out, opacity 0.25s ease-in-out !important;
   margin-top: 2px;
 }
 
@@ -1051,7 +1051,7 @@ body {
   border-radius: 9999px;
   letter-spacing: 0.02em;
   box-shadow: 0 0 14px rgba(229, 169, 59, 0.25);
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s ease;
   vertical-align: middle;
 }
 

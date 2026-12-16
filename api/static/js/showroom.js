@@ -84,12 +84,9 @@
     const isPromoBanner = found.effective_banner_type === 'promocional' && Boolean(found.promo_banner_image);
     const rawBanner = isPromoBanner ? found.promo_banner_image : (found.active_banner || found.banner_image || bannerMap[slug]);
     const bannerUrl = rawBanner ? (rawBanner.startsWith('data:') ? rawBanner : `${rawBanner}?v=20261105`) : '', offX = isNext ? 40 : -40;
-    const mobileBannerUrl = (rawBanner && rawBanner.startsWith('/public/images/models/banners/') && rawBanner.endsWith('.webp'))
-      ? `${rawBanner.slice(0, -5)}-mobile.webp?v=20261105`
-      : ((rawBanner && rawBanner.startsWith('/media/products/')) ? `${rawBanner}?w=800&v=20261105` : bannerUrl);
+    const mobileBannerUrl = (rawBanner && rawBanner.startsWith('/public/images/models/banners/') && rawBanner.endsWith('.webp')) ? `${rawBanner.slice(0, -5)}-mobile.webp?v=20261105` : ((rawBanner && rawBanner.startsWith('/media/products/')) ? `${rawBanner}?w=800&v=20261105` : bannerUrl);
     if (bannerElem) {
-      const hasBanner = Boolean(bannerUrl);
-      const pSourceMobile = document.getElementById('modelPanoramicSourceMobile'), pSource = document.getElementById('modelPanoramicSource'), pImg = document.getElementById('modelPanoramicImg');
+      const hasBanner = Boolean(bannerUrl), pSourceMobile = document.getElementById('modelPanoramicSourceMobile'), pSource = document.getElementById('modelPanoramicSource'), pImg = document.getElementById('modelPanoramicImg');
       if (hasBanner && pImg) {
         if (!updateUrl && (pImg.getAttribute('src') || '') === bannerUrl) {
           if (pSourceMobile) pSourceMobile.srcset = mobileBannerUrl;
@@ -99,10 +96,8 @@
           pImg.style.transition = 'opacity 0.22s ease, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1)';
           pImg.style.opacity = '0'; pImg.style.transform = `translateX(${-offX}px)`;
           setTimeout(() => {
-            if (pSourceMobile) pSourceMobile.srcset = mobileBannerUrl;
-            if (pSource) pSource.srcset = bannerUrl;
-            pImg.src = bannerUrl; pImg.alt = `${found.modelo} - MAJ Mobilidade`;
-            pImg.style.transform = `translateX(${offX}px)`;
+            if (pSourceMobile) pSourceMobile.srcset = mobileBannerUrl; if (pSource) pSource.srcset = bannerUrl;
+            pImg.src = bannerUrl; pImg.alt = `${found.modelo} - MAJ Mobilidade`; pImg.style.transform = `translateX(${offX}px)`;
             requestAnimationFrame(() => { pImg.style.opacity = '1'; pImg.style.transform = 'translateX(0)'; });
           }, 150);
         }
