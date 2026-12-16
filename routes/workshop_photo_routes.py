@@ -23,7 +23,15 @@ def _deny():
     return jsonify({"status": "error", "message": "Acesso restrito ao Beta de Checklist por Foto."}), 403
 
 
-def _has_access(me) -> bool:
+def _has_view_access(me) -> bool:
+    return bool(
+        me
+        and user_has_permission(me, "workshop_schedule")
+        and (user_has_permission(me, "workshop_photo_check") or user_has_permission(me, "workshop_photo_view"))
+    )
+
+
+def _has_write_access(me) -> bool:
     return bool(me and user_has_permission(me, "workshop_schedule") and user_has_permission(me, "workshop_photo_check"))
 
 
@@ -31,7 +39,7 @@ def _has_access(me) -> bool:
 @login_required
 def api_get_schedule_photos(item_id: int):
     me = current_user()
-    if not _has_access(me):
+    if not _has_view_access(me):
         return _deny()
     try:
         detail = get_schedule_photos_detail(item_id)
@@ -45,7 +53,7 @@ def api_get_schedule_photos(item_id: int):
 @login_required
 def api_upload_schedule_photo(item_id: int, slot: str):
     me = current_user()
-    if not _has_access(me):
+    if not _has_write_access(me):
         return _deny()
     file_obj = request.files.get("photo") or request.files.get("file")
     if not file_obj:
@@ -67,7 +75,7 @@ def api_upload_schedule_photo(item_id: int, slot: str):
 @login_required
 def api_delete_schedule_photo(item_id: int, slot: str):
     me = current_user()
-    if not _has_access(me):
+    if not _has_write_access(me):
         return _deny()
     try:
         detail = delete_check_photo(item_id, slot, me)
@@ -86,7 +94,7 @@ def api_delete_schedule_photo(item_id: int, slot: str):
 @login_required
 def api_complete_schedule_check(item_id: int):
     me = current_user()
-    if not _has_access(me):
+    if not _has_write_access(me):
         return _deny()
     payload = request.get_json(silent=True) or {}
     force = bool(payload.get("force_without_photos"))

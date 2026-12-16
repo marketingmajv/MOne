@@ -156,6 +156,14 @@ ALL_PERMISSIONS = {
         "default_roles": ["super_admin"],
         "super_admin_only": True,
     },
+    "workshop_photo_view": {
+        "category": "comercial",
+        "label": "Checklist Oficina • Consulta (Beta)",
+        "icon": "🧪",
+        "description": "Permite visualizar fotos e status do checklist da oficina em modo somente consulta para equipe de vendas (delegação exclusiva Jam/Fauzer)",
+        "default_roles": ["super_admin"],
+        "super_admin_only": True,
+    },
     "workshop_quota_moderation": {
         "category": "comercial",
         "label": "Moderação de Estouro de Cotas",

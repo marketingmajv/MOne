@@ -96,6 +96,15 @@ def ensure_workshop_schema(conn: Any) -> None:
         )
     """)
 
+    try:
+        conn.execute(f"ALTER TABLE workshop_schedules ADD COLUMN {if_not_exists}gcal_event_id TEXT")
+    except Exception:
+        if pg:
+            try:
+                conn.rollback()
+            except Exception:
+                pass
+
     conn.execute("""
         CREATE TABLE IF NOT EXISTS workshop_access_rules (
             username TEXT PRIMARY KEY,

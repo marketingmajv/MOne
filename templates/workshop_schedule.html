@@ -223,7 +223,7 @@
               <td x-show="workshopLevel !== 'viewer'" style="padding: 10px 8px; text-align: right; white-space: nowrap;">
                 <div style="display: inline-flex; gap: 6px; align-items: center;">
                   <template x-if="canPhotoCheck && (item.can_photo_check || item.photo_count > 0)">
-                    <button type="button" class="btn" style="padding: 4px 10px; font-size: 11.5px; font-weight: 700;" :style="item.photo_complete ? 'color:#10b981;border-color:rgba(16,185,129,0.45);' : 'color:#d97706;border-color:rgba(245,158,11,0.45);'" @click="openPhotoCheck(item)" x-text="item.photo_complete ? '✅ Checklist 7/7' : ('📷 Concluir Checklist (' + (item.photo_count || 0) + '/7)')"></button>
+                    <button type="button" class="btn" style="padding: 4px 10px; font-size: 11.5px; font-weight: 700;" :style="item.photo_complete ? 'color:#10b981;border-color:rgba(16,185,129,0.45);' : 'color:#d97706;border-color:rgba(245,158,11,0.45);'" @click="openPhotoCheck(item)" x-text="item.can_photo_check ? (item.photo_complete ? '✅ Checklist 7/7' : ('📷 Concluir Checklist (' + (item.photo_count || 0) + '/7)')) : ('👁️ Ver Fotos (' + (item.photo_count || 0) + '/7)')"></button>
                   </template>
                   <template x-if="item.can_edit">
                     <div style="display: inline-flex; gap: 6px;">

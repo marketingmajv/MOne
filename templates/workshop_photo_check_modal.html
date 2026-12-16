@@ -15,6 +15,9 @@
 
         <div style="margin-top: 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
           <div style="font-size: 12.5px; font-weight: 700;" :style="detail.is_complete ? 'color: #10b981;' : 'color: #d97706;'" x-text="detail.is_complete ? '✓ Todas as 7 fotos obrigatórias enviadas' : ('Obrigatório 7/7 fotos para concluir • Enviadas: ' + detail.uploaded_count + '/7')"></div>
+          <template x-if="!item?.can_photo_check">
+            <span style="font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: rgba(56, 189, 248, 0.14); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.35);">👁️ Somente Consulta</span>
+          </template>
           <div style="flex: 1; min-width: 140px; max-width: 240px; height: 7px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden;">
             <div :style="`width:${Math.round((detail.uploaded_count / (detail.required_count || 7)) * 100)}%; background:${detail.is_complete ? '#10b981' : '#f59e0b'}; height:100%; transition: width 0.2s;`"></div>
           </div>

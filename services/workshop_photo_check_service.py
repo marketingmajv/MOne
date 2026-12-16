@@ -64,9 +64,23 @@ def ensure_photo_check_schema(conn) -> None:
     _photo_schema_ensured = True
 
 
+def can_user_view_check_photo(user: Optional[Dict[str, Any]]) -> bool:
+    """Retorna True se o usuário pode visualizar fotos do checklist (edição ou somente consulta)."""
+    if not user:
+        return False
+    from routes.helpers import user_has_permission
+    return bool(
+        user_has_permission(user, "workshop_photo_check")
+        or user_has_permission(user, "workshop_photo_view")
+    )
+
+
 def can_user_upload_check_photo(user: Optional[Dict[str, Any]], schedule_row: Dict[str, Any]) -> bool:
     """Mecânico e Gerência podem fotografar qualquer pedido; Vendedor pode fotografar recebimento de Manutenção ou seu pedido."""
     if not user:
+        return False
+    from routes.helpers import user_has_permission
+    if not user_has_permission(user, "workshop_photo_check"):
         return False
     lvl = get_user_workshop_level(user)
     if lvl in ("manager", "mechanic"):
@@ -237,6 +251,7 @@ def attach_photo_check_metadata(row_dict: Dict[str, Any], user: Optional[Dict[st
     row_dict["photo_required_total"] = REQUIRED_PHOTO_COUNT
     row_dict["photo_complete"] = len(slot_map) >= REQUIRED_PHOTO_COUNT
     row_dict["can_photo_check"] = can_user_upload_check_photo(user, row_dict)
+    row_dict["can_photo_view"] = can_user_view_check_photo(user)
     return row_dict
 
 
