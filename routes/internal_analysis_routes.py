@@ -184,3 +184,28 @@ def api_simular_dados_analise_interna():
     audit("plano.demo_seeded", f"Dados de simulação do Ciclo {cycle_id} carregados por {me.get('username')}")
     return jsonify({"status": "success", "message": "🧪 Respostas simuladas e Análise Interna geradas com sucesso para teste!", "analysis": analysis})
 
+
+@internal_analysis_bp.route("/api/relatorio/reclassificar-demanda-ia", methods=["POST"])
+@login_required
+def api_reclassify_ai_demand():
+    """Permite ajustar manualmente o destinatário de uma demanda detectada pela IA."""
+    me = current_user()
+    if not me or (me.get("role") or "").lower() not in ("admin", "support"):
+        return jsonify({"success": False, "error": "Acesso restrito."}), 403
+    from routes.helpers import user_has_permission
+    if not user_has_permission(me, "internal_demands_ai_routing"):
+        return jsonify({"success": False, "error": "Recurso em Beta Restrito."}), 403
+    payload = request.get_json(silent=True) or {}
+    cycle_id, employee_key = payload.get("cycle_id"), payload.get("employee_key")
+    demand_id, new_owner = payload.get("demand_id"), payload.get("new_owner")
+    if not all([cycle_id, employee_key, demand_id, new_owner]):
+        return jsonify({"success": False, "error": "Parâmetros obrigatórios ausentes."}), 400
+    try:
+        from services.employee_demands_ai_service import update_detected_demand_owner
+        ok = update_detected_demand_owner(int(cycle_id), str(employee_key), str(demand_id), str(new_owner))
+        if not ok:
+            return jsonify({"success": False, "error": "Demanda não encontrada."}), 404
+        return jsonify({"success": True})
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e)}), 500
+

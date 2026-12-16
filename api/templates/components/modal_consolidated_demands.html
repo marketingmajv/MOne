@@ -97,6 +97,13 @@
             >
               <span>📱 Enviar no WhatsApp</span>
             </button>
+            <button
+              type="button"
+              @click="printPauta()"
+              style="background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.18); color: #f8fafc; font-size: 0.76rem; font-weight: 700; padding: 5px 12px; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;"
+            >
+              <span>🖨️ PDF</span>
+            </button>
           </div>
         </div>
 
@@ -111,6 +118,43 @@
 
           <template x-if="!loading">
             <div style="display: flex; flex-direction: column; gap: 16px;">
+              <!-- Seção 0: Demandas Detectadas pela IA nas Respostas (Beta Restrito) -->
+              <template x-if="data.ai_demands && (data.ai_demands.all || []).length > 0">
+                <div style="background: #090e17; border: 1px solid rgba(56, 189, 248, 0.28); border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px;">
+                  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                      <span style="font-size: 1.05rem;">🤖</span>
+                      <strong style="font-size: 0.88rem; color: #ffffff;" x-text="'Demandas Detectadas nas Respostas (' + currentAiDemands.length + ')'"></strong>
+                      <span style="font-size: 0.68rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.35);">🧪 Beta Restrito</span>
+                    </div>
+                    <span style="font-size: 0.74rem; color: #94a3b8;">Extraídas automaticamente pela IA e roteadas pela matriz de competências</span>
+                  </div>
+                  <template x-if="currentAiDemands.length === 0">
+                    <div style="font-size: 0.78rem; color: #94a3b8; padding: 8px 0;">Nenhuma demanda detectada para este destinatário neste ciclo.</div>
+                  </template>
+                  <div style="display: flex; flex-direction: column; gap: 8px; max-height: 240px; overflow-y: auto; padding-right: 4px;">
+                    <template x-for="dm in currentAiDemands" :key="dm.employee_key + '_' + dm.id">
+                      <div style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap;">
+                        <div style="flex: 1; min-width: 240px;">
+                          <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                            <span style="font-size: 0.68rem; font-weight: 800; padding: 2px 6px; border-radius: 4px; text-transform: uppercase;" :style="dm.urgency === 'alta' ? 'background:rgba(239,68,68,0.2);color:#f87171;' : (dm.urgency === 'media' ? 'background:rgba(245,158,11,0.2);color:#fbbf24;' : 'background:rgba(56,189,248,0.16);color:#38bdf8;')" x-text="dm.urgency"></span>
+                            <strong style="font-size: 0.84rem; color: #f8fafc;" x-text="dm.title"></strong>
+                            <span style="font-size: 0.72rem; color: #94a3b8;" x-text="'• ' + dm.employee_name"></span>
+                          </div>
+                          <div x-show="dm.excerpt" style="font-size: 0.75rem; color: #cbd5e1; margin-top: 4px; font-style: italic;" x-text="'&quot;' + dm.excerpt + '&quot;'"></div>
+                          <div x-show="dm.reason" style="font-size: 0.71rem; color: #94a3b8; margin-top: 2px;" x-text="'Motivo: ' + dm.reason"></div>
+                        </div>
+                        <select :value="dm.owner" @change="reclassifyAiDemand(dm, $event.target.value)" style="background: #000; color: #f8fafc; border: 1px solid rgba(255,255,255,0.2); border-radius: 6px; padding: 4px 8px; font-size: 0.74rem; cursor: pointer;">
+                          <option value="jam_geysa">👔 Jam / Geysa</option>
+                          <option value="fauzer">⚡ Fauzer</option>
+                          <option value="compartilhada">🤝 Ambos</option>
+                        </select>
+                      </div>
+                    </template>
+                  </div>
+                </div>
+              </template>
+
               <!-- Seção 1: Status Geral dos Colaboradores (Edição Rápida da Liderança) -->
               <div style="background: #090e17; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px;">
                 <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
@@ -259,6 +303,35 @@ function consolidatedDemandsModal() {
       if (this.activeLeader === 'geysa') return this.data.status_geysa || [];
       if (this.activeLeader === 'fauzer') return this.data.status_fauzer || [];
       return [];
+    },
+
+    get currentAiDemands() {
+      const ad = this.data.ai_demands || {};
+      const shared = ad.compartilhada || [];
+      if (this.activeLeader === 'fauzer') return [...(ad.fauzer || []), ...shared];
+      return [...(ad.jam_geysa || []), ...shared];
+    },
+
+    async reclassifyAiDemand(dm, newOwner) {
+      if (!this.cycleId || !dm || !newOwner) return;
+      try {
+        const csrfToken = document.querySelector('input[name="csrf_token"]')?.value || '';
+        const resp = await fetch('/api/relatorio/reclassificar-demanda-ia', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken },
+          body: JSON.stringify({ cycle_id: this.cycleId, employee_key: dm.employee_key, demand_id: dm.id, new_owner: newOwner })
+        });
+        const res = await resp.json();
+        if (res.success) await this.fetchConsolidated();
+      } catch (e) { console.error('Erro ao reclassificar demanda:', e); }
+    },
+
+    printPauta() {
+      const w = window.open('', '_blank', 'width=820,height=700');
+      if (!w) return;
+      w.document.write('<pre style="font-family:sans-serif;white-space:pre-wrap;padding:24px;line-height:1.5;">' + (this.currentMessage || '').replace(/</g, '&lt;') + '</pre>');
+      w.document.close();
+      w.print();
     },
 
     setStatus(empKey, newStatus) {

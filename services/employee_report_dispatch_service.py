@@ -297,12 +297,15 @@ def get_consolidated_cycle_demands(cycle_id: int) -> Dict[str, Any]:
                     "demand": act["demand_fauzer"]
                 })
 
-    # Incluir Status Geral dos Gestores
+    # Incluir Status Geral dos Gestores e Demandas Detectadas por IA
     from services.manager_status_service import get_cycle_manager_status_overview
+    from services.employee_demands_ai_service import extract_cycle_ai_demands
     mgr_overview = get_cycle_manager_status_overview(cycle_id)
+    ai_demands = extract_cycle_ai_demands(cycle_id)
     consolidated["status_jam"] = mgr_overview["jam"]
     consolidated["status_geysa"] = mgr_overview["geysa"]
     consolidated["status_fauzer"] = mgr_overview["fauzer"]
+    consolidated["ai_demands"] = ai_demands
 
     # Formatar WhatsApp consolidado para cada um dos 3 líderes
     def _format_lead(lead_name, lead_icon, lead_key, items, team_statuses):
@@ -332,7 +335,17 @@ def get_consolidated_cycle_demands(cycle_id: int) -> Dict[str, Any]:
         else:
             lead_lines.append("• Nenhum colaborador avaliado ainda.\n")
 
-        # Bloco 2: Demandas e Ações Atribuídas
+        # Bloco 2: Demandas Detectadas pela IA nas Respostas
+        ai_list = ai_demands.get("fauzer" if lead_key == "fauzer" else "jam_geysa", []) + ai_demands.get("compartilhada", [])
+        if ai_list:
+            lead_lines.append(f"🤖 *DEMANDAS DETECTADAS NAS RESPOSTAS ({len(ai_list)}):*")
+            for idx_ai, ad in enumerate(ai_list, 1):
+                lead_lines.append(f"*{idx_ai}. [{ad.get('urgency', 'normal').upper()}] {ad['title']}* — _{ad['employee_name']}_")
+                if ad.get("excerpt"):
+                    lead_lines.append(f"   💬 \"{ad['excerpt']}\"")
+            lead_lines.append("")
+
+        # Bloco 3: Demandas e Ações Atribuídas Manualmente
         lead_lines.append(f"📝 *DEMANDAS & TAREFAS ATRIBUÍDAS AO {lead_name.upper()} ({len(items)}):*")
         if not items:
             lead_lines.append("• Nenhuma demanda pendente atribuída para esta semana! 🎉\n")

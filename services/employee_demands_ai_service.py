@@ -1,0 +1,134 @@
+"""
+M-One Employee Demands AI Routing Service (services/employee_demands_ai_service.py)
+Extrai e roteia demandas livres das respostas semanais para Jam/Geysa vs Fauzer.
+"""
+
+from __future__ import annotations
+
+import json
+import uuid
+from typing import Any, Dict, List
+
+VALID_OWNERS = {"jam_geysa", "fauzer", "compartilhada"}
+
+
+def build_demands_routing_prompt_block() -> str:
+    """Retorna instruções de matriz de competências para extração de demandas no Gemini."""
+    return (
+        "EXTRAÇÃO E ROTEAMENTO DE DEMANDAS (OBRIGATÓRIO):\n"
+        "Leia todas as respostas fornecidas pelo colaborador e extraia cada demanda, bloqueio, pendência ou solicitação.\n"
+        "Classifique o campo 'owner' usando estritamente esta matriz:\n"
+        "- 'jam_geysa': Administrativo, Fiscal, CNPJ, Nota Fiscal, Financeiro, Pagamentos, RH, Compras, Fornecedores, Estoque físico, Logística/Fretes, Oficina.\n"
+        "- 'fauzer': Marketing, Tráfego Pago, Sistemas M-One, Automações, Catálogos (/outlet, /atacado, /show-room), IA, BotConversa.\n"
+        "- 'compartilhada': Quando exigir ação conjunta de Diretoria Administrativa e Marketing/Sistemas.\n"
+        "Inclua no JSON o campo \"detected_demands\": [{\"id\": \"d1\", \"title\": \"Título curto\", "
+        "\"excerpt\": \"Trecho resumido da resposta\", \"owner\": \"jam_geysa\", "
+        "\"reason\": \"Motivo do direcionamento\", \"urgency\": \"alta|media|normal\"}]."
+    )
+
+
+def normalize_detected_demands(raw_list: Any) -> List[Dict[str, str]]:
+    """Normaliza lista de demandas extraídas pela IA."""
+    if not isinstance(raw_list, list):
+        return []
+    out: List[Dict[str, str]] = []
+    for idx, item in enumerate(raw_list, 1):
+        if not isinstance(item, dict):
+            continue
+        title = str(item.get("title") or "").strip()
+        if not title:
+            continue
+        owner = str(item.get("owner") or "jam_geysa").strip().lower()
+        if owner not in VALID_OWNERS:
+            owner = "jam_geysa"
+        urg = str(item.get("urgency") or "normal").strip().lower()
+        if urg not in {"alta", "media", "normal"}:
+            urg = "normal"
+        did = str(item.get("id") or f"d{idx}_{uuid.uuid4().hex[:6]}")
+        out.append({
+            "id": did,
+            "title": title[:160],
+            "excerpt": str(item.get("excerpt") or "").strip()[:320],
+            "owner": owner,
+            "reason": str(item.get("reason") or "").strip()[:220],
+            "urgency": urg,
+        })
+    return out
+
+
+def extract_cycle_ai_demands(cycle_id: int) -> Dict[str, Any]:
+    """Agrega todas as demandas detectadas pela IA no ciclo por destinatário."""
+    from database import db
+    from services.employee_reports_service import _is_pg
+
+    grouped: Dict[str, List[Dict[str, Any]]] = {
+        "jam_geysa": [],
+        "fauzer": [],
+        "compartilhada": [],
+        "all": [],
+    }
+    with db() as conn:
+        pg = _is_pg(conn)
+        ph = "%s" if pg else "?"
+        rows = conn.execute(
+            f"SELECT employee_key, employee_name, role_title, evaluation_json FROM maj_employee_reports WHERE cycle_id = {ph} ORDER BY employee_name ASC",
+            (cycle_id,),
+        ).fetchall()
+
+    for r in rows:
+        d = dict(r)
+        raw_eval = d.get("evaluation_json") or "{}"
+        try:
+            ev = json.loads(raw_eval) if isinstance(raw_eval, str) else (raw_eval or {})
+        except Exception:
+            ev = {}
+        demands = normalize_detected_demands(ev.get("detected_demands"))
+        emp_key = d.get("employee_key") or ""
+        emp_name = d.get("employee_name") or emp_key.capitalize()
+        role_title = d.get("role_title") or ""
+        for dm in demands:
+            entry = {
+                **dm,
+                "employee_key": emp_key,
+                "employee_name": emp_name,
+                "role_title": role_title,
+            }
+            grouped[dm["owner"]].append(entry)
+            grouped["all"].append(entry)
+    return grouped
+
+
+def update_detected_demand_owner(cycle_id: int, employee_key: str, demand_id: str, new_owner: str) -> bool:
+    """Reclassifica manualmente o destinatário de uma demanda detectada pela IA."""
+    if new_owner not in VALID_OWNERS:
+        raise ValueError("Destinatário inválido.")
+    from database import db
+    from services.employee_reports_service import _is_pg, get_brasilia_now
+
+    with db() as conn:
+        pg = _is_pg(conn)
+        ph = "%s" if pg else "?"
+        row = conn.execute(
+            f"SELECT evaluation_json FROM maj_employee_reports WHERE cycle_id = {ph} AND employee_key = {ph} LIMIT 1",
+            (cycle_id, employee_key),
+        ).fetchone()
+        if not row:
+            return False
+        raw_eval = dict(row).get("evaluation_json") or "{}"
+        ev = json.loads(raw_eval) if isinstance(raw_eval, str) else (raw_eval or {})
+        demands = normalize_detected_demands(ev.get("detected_demands"))
+        changed = False
+        for dm in demands:
+            if dm["id"] == demand_id:
+                dm["owner"] = new_owner
+                changed = True
+                break
+        if not changed:
+            return False
+        ev["detected_demands"] = demands
+        conn.execute(
+            f"UPDATE maj_employee_reports SET evaluation_json = {ph}, updated_at = {ph} WHERE cycle_id = {ph} AND employee_key = {ph}",
+            (json.dumps(ev, ensure_ascii=False), get_brasilia_now(), cycle_id, employee_key),
+        )
+        conn.commit()
+    return True

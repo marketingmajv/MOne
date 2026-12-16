@@ -414,9 +414,9 @@ def get_cycle_submissions_summary(cycle_id: int) -> Dict[str, Any]:
         # Formatação amigável de data e lista estruturada de perguntas com respostas
         submitted_at_fmt = format_brasilia_dt(submitted_at)
         ai_eval_summary = ""
-        if rep and rep.get("ai_evaluation_json"):
+        if rep and rep.get("evaluation_json"):
             try:
-                ai_eval_summary = (json.loads(rep["ai_evaluation_json"]) or {}).get("summary", "")
+                ai_eval_summary = (json.loads(rep["evaluation_json"]) or {}).get("summary", "")
             except Exception:
                 ai_eval_summary = ""
 

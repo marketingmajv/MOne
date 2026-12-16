@@ -403,12 +403,15 @@ def evaluate_employee_with_gemini(cycle_id: int, employee_key: str) -> Dict[str,
 
     confront_text = "\n".join(confront_blocks)
 
+    from services.employee_demands_ai_service import build_demands_routing_prompt_block, normalize_detected_demands
     prompt = (
         f"Auditor de Governança MAJ Mobilidade: Avalie o relatório de {emp_name} ({role_title} - {area}).\n"
         f"CONFRONTO:\n{confront_text}\n"
+        f"{build_demands_routing_prompt_block()}\n"
         "Retorne JSON: {\"score_total\": 85, \"score_badge\": \"green\", \"summary\": \"Resumo\", "
         "\"questions_eval\": [{\"id\": \"id\", \"score\": 90, \"badge\": \"green\", \"gap\": \"gap\"}], "
-        "\"alignment_suggestions\": {\"jam_geysa\": [\"Ação Jam/Geysa\"], \"fauzer\": [\"Ação Fauzer\"]}}"
+        "\"alignment_suggestions\": {\"jam_geysa\": [\"Ação Jam/Geysa\"], \"fauzer\": [\"Ação Fauzer\"]}, "
+        "\"detected_demands\": [{\"id\": \"d1\", \"title\": \"Título\", \"excerpt\": \"Trecho\", \"owner\": \"jam_geysa\", \"reason\": \"Motivo\", \"urgency\": \"media\"}]}"
     )
 
     payload = {
@@ -449,6 +452,7 @@ def evaluate_employee_with_gemini(cycle_id: int, employee_key: str) -> Dict[str,
     score_total = int(eval_result.get("score_total", 70))
     score_badge = eval_result.get("score_badge", "yellow")
     suggestions = eval_result.get("alignment_suggestions", {})
+    eval_result["detected_demands"] = normalize_detected_demands(eval_result.get("detected_demands"))
 
     now = get_brasilia_now()
     eval_json_str = json.dumps(eval_result, ensure_ascii=False)
@@ -480,18 +484,8 @@ def evaluate_all_employees_with_gemini(cycle_id: int) -> List[Dict[str, Any]]:
     for emp_key in REPORTING_EMPLOYEES.keys():
         try:
             res = evaluate_employee_with_gemini(cycle_id, emp_key)
-            results.append({
-                "employee_key": emp_key,
-                "name": res.get("employee_name"),
-                "score_total": res.get("score_total"),
-                "score_badge": res.get("score_badge"),
-                "success": True,
-            })
+            results.append({"employee_key": emp_key, "name": res.get("employee_name"), "score_total": res.get("score_total"), "score_badge": res.get("score_badge"), "success": True})
         except Exception as e:
             logger.error(f"Erro ao avaliar colaborador {emp_key} no ciclo {cycle_id}: {e}")
-            results.append({
-                "employee_key": emp_key,
-                "error": str(e),
-                "success": False,
-            })
+            results.append({"employee_key": emp_key, "error": str(e), "success": False})
     return results

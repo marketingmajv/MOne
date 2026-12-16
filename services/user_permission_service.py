@@ -285,6 +285,14 @@ ALL_PERMISSIONS = {
         "description": "Repositório oficial de contratos, certidões e arquivos",
         "default_roles": ["admin", "support"],
     },
+    "internal_demands_ai_routing": {
+        "category": "governanca",
+        "label": "Roteamento IA de Demandas (Beta)",
+        "icon": "🧪",
+        "description": "Detecta e direciona automaticamente demandas das respostas para Jam/Geysa ou Fauzer (delegação exclusiva Jam/Fauzer)",
+        "default_roles": ["super_admin"],
+        "super_admin_only": True,
+    },
     "implementation_plan": {
         "category": "governanca",
         "label": "Gestão Interna & Governança",

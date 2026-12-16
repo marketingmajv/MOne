@@ -241,8 +241,12 @@ def api_get_consolidated_demands(cycle_id: int):
     if not _is_admin():
         return jsonify({"success": False, "error": "Acesso restrito à Diretoria e Administradores."}), 403
     try:
+        from routes.helpers import current_user, user_has_permission
         from services.employee_report_dispatch_service import get_consolidated_cycle_demands
         data = get_consolidated_cycle_demands(cycle_id)
+        me = current_user()
+        if not user_has_permission(me, "internal_demands_ai_routing"):
+            data.pop("ai_demands", None)
         return jsonify({"success": True, "data": data})
     except Exception as e:
         logger.error(f"Erro ao consolidar demandas do ciclo {cycle_id}: {e}", exc_info=True)
