@@ -240,7 +240,7 @@
     <div class="panel portal-metric-card">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
         <span style="font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase;">Relatório Desta Semana</span>
-        <span style="font-size: 14px;" :title="currentReportStatus">
+        <span style="font-size: 14px;" :title="reportStatus">
           <template x-if="reportStatus === 'submitted_on_time'">
             <span class="badge badge-status-on-time">✓ Protocolado</span>
           </template>
@@ -281,6 +281,11 @@
     <button @click="currentTab = 'history'" class="btn portal-tab" :class="{ 'active': currentTab === 'history' }">
       📊 Meu Histórico & Linha do Tempo (<span x-text="profile.submitted_count || 0"></span>)
     </button>
+    {% if can_quality_report %}
+    <button @click="currentTab = 'quality'" class="btn portal-tab" :class="{ 'active': currentTab === 'quality' }">
+      ✨ Qualidade & Impacto <span class="badge" style="font-size: 10px; margin-left: 4px; background: rgba(168, 85, 247, 0.2); color: #c084fc;">🧪 Beta</span>
+    </button>
+    {% endif %}
   </div>
 
   <!-- ABA 1: FORMULÁRIO DE PREENCHIMENTO -->
@@ -423,6 +428,7 @@
   </div>
 
   {% include "employee_portal_history_tab.html" %}
+  {% include "components/employee_quality_report_tab.html" %}
 
   <!-- Modal Solicitar Edição à Gerência -->
   <template x-teleport="body">

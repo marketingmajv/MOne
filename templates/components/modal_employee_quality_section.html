@@ -1,0 +1,115 @@
+<!-- BLOCO BETA RESTRITO: RELATÓRIO DE QUALIDADE DA INFORMAÇÃO & IMPORTÂNCIA -->
+{% if can_quality_report %}
+<div x-data="employeeQualityReportSection()" x-init="initSection()" class="eval-section-card">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+    <div>
+      <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+        <h4 style="margin: 0; font-size: 0.96rem; font-weight: 800; color: var(--text);">
+          ✨ Relatório de Qualidade & Psicologia Social
+        </h4>
+        <span class="badge" style="font-size: 0.7rem; background: var(--panel2); color: var(--muted); border: 1px solid var(--line);">
+          🧪 Beta Restrito
+        </span>
+        {% if (me.username or '')|lower in ['jam', 'fauzer'] %}
+        <a href="{{ url_for('users') }}" style="font-size: 0.72rem; color: #2563eb; text-decoration: underline;">
+          👥 Delegar testador
+        </a>
+        {% endif %}
+        <template x-if="isReleased">
+          <span class="badge" style="font-size: 0.7rem; background: rgba(16, 185, 129, 0.14); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.35);">
+            ✅ Liberado no Portal
+          </span>
+        </template>
+      </div>
+      <p style="margin: 4px 0 0 0; font-size: 0.76rem; color: var(--muted);">
+        Avalia a qualidade das informações (sem expor respostas) e reforça que já estão com a Gerência.
+      </p>
+    </div>
+
+    <button
+      type="button"
+      class="btn"
+      @click="suggestWithAI()"
+      :disabled="suggesting"
+      style="font-size: 0.78rem; font-weight: 700; padding: 6px 14px; border-radius: 8px;"
+    >
+      <span x-text="suggesting ? '⏳ Gerando...' : '✨ Sugerir com IA'"></span>
+    </button>
+  </div>
+
+  <!-- 3 Pilares de Qualidade (1..5) -->
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px;">
+    {% for pillar_title, score_var, key_prefix in [
+      ('Clareza & Objetividade', 'clarityScore', 'c'),
+      ('Profundidade & Contexto', 'depthScore', 'd'),
+      ('Utilidade para Decisão', 'utilityScore', 'u')
+    ] %}
+    <div class="eval-surface-box">
+      <div style="font-size: 0.74rem; font-weight: 700; color: var(--text); margin-bottom: 6px;">{{ pillar_title }}</div>
+      <div style="display: flex; gap: 4px;">
+        <template x-for="n in [1,2,3,4,5]" :key="'{{ key_prefix }}'+n">
+          <button type="button" @click="{{ score_var }} = n" class="eval-score-btn"
+            :style="{{ score_var }} >= n
+              ? 'background: #2563eb !important; border-color: #2563eb !important; color: #ffffff !important;'
+              : 'background: var(--panel) !important; border-color: var(--line) !important; color: var(--muted) !important;'"
+            x-text="n"></button>
+        </template>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Selo de Impacto + Mensagem -->
+  <div style="display: grid; grid-template-columns: 1fr; gap: 10px;">
+    <div>
+      <label style="display: block; font-size: 0.74rem; font-weight: 700; color: var(--muted); margin-bottom: 4px;">
+        🏅 Selo de Impacto
+      </label>
+      <select class="eval-input" x-model="impactBadge">
+        <option value="🎯 Visão Estratégica">🎯 Visão Estratégica</option>
+        <option value="🛡️ Transparência Exemplar">🛡️ Transparência Exemplar</option>
+        <option value="⚡ Agilidade Operacional">⚡ Agilidade Operacional</option>
+        <option value="💎 Contribuição de Alto Valor">💎 Contribuição de Alto Valor</option>
+        <option value="🌱 Evolução Consistente">🌱 Evolução Consistente</option>
+      </select>
+    </div>
+
+    <div>
+      <label style="display: block; font-size: 0.74rem; font-weight: 700; color: var(--muted); margin-bottom: 4px;">
+        💡 Por que sua informação importa para a MAJ (mensagem motivacional para o colaborador)
+      </label>
+      <textarea
+        class="eval-input"
+        rows="3"
+        x-model="impactMessage"
+        placeholder="Ex: Suas informações sobre o fluxo da semana deram clareza para a Diretoria priorizar recursos..."
+        style="resize: vertical;"
+      ></textarea>
+    </div>
+  </div>
+
+  <!-- Ações de Salvamento e WhatsApp -->
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+    <span x-show="statusMsg" x-text="statusMsg" style="font-size: 0.78rem; font-weight: 700;" :style="statusOk ? 'color: #10b981;' : 'color: #ef4444;'"></span>
+
+    <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-left: auto;">
+      <button type="button" class="btn" @click="save(false)" :disabled="saving" style="font-size: 0.76rem; font-weight: 700;">
+        💾 Salvar Rascunho
+      </button>
+      <button type="button" class="btn primary" @click="save(true)" :disabled="saving" style="font-size: 0.76rem; font-weight: 800;">
+        🚀 Salvar & Liberar Qualidade
+      </button>
+      <template x-if="whatsappMessage">
+        <button type="button" class="btn" @click="copyWhatsApp()" style="font-size: 0.76rem; font-weight: 700;">
+          <span x-text="copied ? '✅ Copiado!' : '📋 Copiar WhatsApp'"></span>
+        </button>
+      </template>
+      <template x-if="whatsappMessage">
+        <button type="button" class="btn" @click="openWhatsApp()" style="font-size: 0.76rem; font-weight: 700; color: #16a34a; border-color: rgba(22,163,74,0.35);">
+          📱 WhatsApp Qualidade
+        </button>
+      </template>
+    </div>
+  </div>
+</div>
+{% endif %}

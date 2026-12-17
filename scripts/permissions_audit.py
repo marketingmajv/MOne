@@ -76,6 +76,7 @@ BLUEPRINT_TO_PERMISSION_MAP: Dict[str, str] = {
     "implementation_plan": "implementation_plan",
     "internal_analysis": "implementation_plan",
     "cycle_pages": "implementation_plan",
+    "employee_quality_report": "employee_quality_report",
     "prospector": "prospector",
     "radar": "radar",
     "imports": "imports",

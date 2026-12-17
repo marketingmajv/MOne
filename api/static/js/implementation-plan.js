@@ -387,13 +387,13 @@ window.formatReportAnswerHtml = function(text) {
       const label = escapeHtml(labelMatch[1]);
       let rest = escapeHtml(labelMatch[2]);
       if (rest.includes("-&gt;") || rest.includes("→")) {
-        rest = rest.replace(/\s*(?:-&gt;|→)\s*(.+)$/i, ' &rarr; <span style="color: #fbbf24; font-weight: 600;">$1</span>');
+        rest = rest.replace(/\s*(?:-&gt;|→)\s*(.+)$/i, ' &rarr; <span style="color: #d97706; font-weight: 600;">$1</span>');
       }
       return `<div style="display: flex; align-items: flex-start; gap: 8px; margin-bottom: 8px; line-height: 1.55;">
-  <span style="color: #38bdf8; font-weight: 800; font-size: 0.95rem; line-height: 1.5; flex-shrink: 0;">•</span>
+  <span style="color: #2563eb; font-weight: 800; font-size: 0.95rem; line-height: 1.5; flex-shrink: 0;">•</span>
   <div style="flex: 1; min-width: 0;">
-    <strong style="font-weight: 800; color: #38bdf8; letter-spacing: -0.01em;">${label}</strong>
-    ${rest ? `<span style="color: #f1f5f9 !important; margin-left: 4px;">${rest}</span>` : ''}
+    <strong style="font-weight: 800; color: #2563eb; letter-spacing: -0.01em;">${label}</strong>
+    ${rest ? `<span style="color: var(--text); margin-left: 4px;">${rest}</span>` : ''}
   </div>
 </div>`;
     }
@@ -401,17 +401,17 @@ window.formatReportAnswerHtml = function(text) {
     if (hasBullet) {
       let escapedContent = escapeHtml(content);
       if (escapedContent.includes("-&gt;") || escapedContent.includes("→")) {
-        escapedContent = escapedContent.replace(/\s*(?:-&gt;|→)\s*(.+)$/i, ' &rarr; <span style="color: #fbbf24; font-weight: 600;">$1</span>');
+        escapedContent = escapedContent.replace(/\s*(?:-&gt;|→)\s*(.+)$/i, ' &rarr; <span style="color: #d97706; font-weight: 600;">$1</span>');
       }
       return `<div style="display: flex; align-items: flex-start; gap: 8px; margin-bottom: 8px; line-height: 1.55;">
-  <span style="color: #38bdf8; font-weight: 800; font-size: 0.95rem; line-height: 1.5; flex-shrink: 0;">•</span>
-  <div style="flex: 1; min-width: 0; color: #f1f5f9 !important;">
+  <span style="color: #2563eb; font-weight: 800; font-size: 0.95rem; line-height: 1.5; flex-shrink: 0;">•</span>
+  <div style="flex: 1; min-width: 0; color: var(--text);">
     ${escapedContent}
   </div>
 </div>`;
     }
 
-    return `<div style="margin-bottom: 8px; line-height: 1.55; color: #f1f5f9 !important;">
+    return `<div style="margin-bottom: 8px; line-height: 1.55; color: var(--text);">
   ${escapeHtml(line)}
 </div>`;
   });

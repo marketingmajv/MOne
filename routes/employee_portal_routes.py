@@ -11,7 +11,8 @@ import logging
 from datetime import datetime
 from flask import Blueprint, jsonify, render_template, request, session, url_for, redirect
 
-from routes.helpers import current_user, login_required
+from routes.helpers import current_user, login_required, user_has_permission
+from services.employee_quality_report_service import get_quality_report
 from services.date_utils import format_brasilia_dt, get_brasilia_now, to_brasilia_naive
 from services.employee_docx_importer_service import process_docx_upload
 from services.employee_gamification_service import (
@@ -126,6 +127,20 @@ def meu_relatorio():
         except Exception:
             director_comments = {}
 
+    can_quality_report = bool(user_has_permission(me, "employee_quality_report"))
+    quality_report = {}
+    if can_quality_report:
+        try:
+            quality_report = get_quality_report(
+                current_cycle["id"], emp_key, cycle_title=current_cycle.get("title", "Ciclo Atual")
+            )
+            is_admin_user = (me.get("role") or "").lower().strip() in ("admin", "support")
+            if not is_admin_user and not (quality_report.get("quality") or {}).get("is_released"):
+                quality_report["quality"] = {"is_released": False}
+                quality_report["whatsapp_message"] = ""
+        except Exception as exc:
+            logger.warning("Erro ao carregar quality_report no portal: %s", exc)
+
     return render_template(
         "employee_portal.html",
         me=me,
@@ -147,6 +162,8 @@ def meu_relatorio():
         director_comments=director_comments,
         agreements_jam_geysa=agreements_jam_geysa,
         agreements_fauzer=agreements_fauzer,
+        can_quality_report=can_quality_report,
+        quality_report=quality_report,
         now_iso=now.isoformat(),
         deadline_iso=deadline_dt.isoformat() if hasattr(deadline_dt, "isoformat") else str(deadline_dt),
     )

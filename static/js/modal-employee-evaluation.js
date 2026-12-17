@@ -67,6 +67,11 @@ function employeeEvaluationModal() {
         const result = await resp.json();
         if (result.success && result.data) {
           this.employeeData = result.data;
+          window.__LAST_QUALITY_TARGET__ = {
+            cycleId: this.cycleId,
+            employeeKey: this.employeeKey,
+            phone: this.employeeData.phone || ''
+          };
           this.qActions = {};
 
           const rawActions = this.employeeData.director_actions || {};
@@ -105,6 +110,13 @@ function employeeEvaluationModal() {
         this.showToast('Erro de conexão ao buscar detalhes.', false);
       } finally {
         this.loadingData = false;
+        this.$nextTick(() => {
+          if (window.__LAST_QUALITY_TARGET__) {
+            window.dispatchEvent(new CustomEvent('m1:load-quality-report', {
+              detail: window.__LAST_QUALITY_TARGET__
+            }));
+          }
+        });
       }
     },
 

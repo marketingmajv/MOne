@@ -301,6 +301,14 @@ ALL_PERMISSIONS = {
         "default_roles": ["super_admin"],
         "super_admin_only": True,
     },
+    "employee_quality_report": {
+        "category": "governanca",
+        "label": "Relatório de Qualidade & Psicologia Social (Beta)",
+        "icon": "🧪",
+        "description": "Libera o Relatório Individual de Qualidade da Informação, Escudo de Streak e Painel de Impacto (delegação exclusiva Jam/Fauzer)",
+        "default_roles": ["super_admin"],
+        "super_admin_only": True,
+    },
     "implementation_plan": {
         "category": "governanca",
         "label": "Gestão Interna & Governança",

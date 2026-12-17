@@ -1,0 +1,147 @@
+<!-- ABA 3 (BETA RESTRITO): QUALIDADE DA INFORMAÇÃO, IMPACTO & ESCUDO DE STREAK -->
+{% if can_quality_report %}
+{% set qr = quality_report or {} %}
+{% set mgmt = qr.get('management_status', {}) %}
+{% set qdata = qr.get('quality', {}) %}
+{% set shield = qr.get('streak_shield', {}) %}
+<div x-show="currentTab === 'quality'" x-transition style="display: flex; flex-direction: column; gap: 18px;">
+
+  <!-- 1. BANNER VIVO: CONFIRMAÇÃO DE RECEBIMENTO E AVALIAÇÃO PELA GERÊNCIA -->
+  <div class="panel" style="padding: 18px 22px; border-radius: 16px; border: 1px solid {{ 'rgba(16, 185, 129, 0.4)' if mgmt.get('code') == 'released' else ('rgba(56, 189, 248, 0.4)' if mgmt.get('code') == 'evaluating' else 'var(--line)') }}; background: {{ 'linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(6, 78, 59, 0.18))' if mgmt.get('code') == 'released' else ('linear-gradient(135deg, rgba(56, 189, 248, 0.1), rgba(15, 23, 42, 0.5))' if mgmt.get('code') == 'evaluating' else 'var(--panel)') }};">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+      <div style="display: flex; align-items: flex-start; gap: 14px; flex: 1 1 320px;">
+        <div style="font-size: 28px; line-height: 1;">
+          {{ '✅' if mgmt.get('code') == 'released' else ('👁️' if mgmt.get('code') == 'evaluating' else '📬') }}
+        </div>
+        <div>
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px;">
+            <span style="font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.7px; color: {{ '#34d399' if mgmt.get('code') == 'released' else ('#38bdf8' if mgmt.get('code') == 'evaluating' else 'var(--muted)') }};">
+              {{ mgmt.get('label', 'Status com a Gerência') }}
+            </span>
+            <span class="badge" style="font-size: 10px; background: rgba(168, 85, 247, 0.15); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.35);">🧪 Beta Restrito</span>
+            {% if (me.username or '')|lower in ['jam', 'fauzer'] %}
+            <a href="{{ url_for('users') }}" style="font-size: 11px; color: #c084fc; text-decoration: underline;">👥 Delegar testador</a>
+            {% endif %}
+          </div>
+          <p style="margin: 0; font-size: 14.5px; font-weight: 700; color: var(--text, #f8fafc); line-height: 1.45;">
+            {{ mgmt.get('headline', 'Suas respostas estão sendo encaminhadas para a Gerência.') }}
+          </p>
+        </div>
+      </div>
+      {% if qdata.get('is_released') and qdata.get('released_at') %}
+      <div style="font-size: 11.5px; color: var(--muted, #94a3b8); text-align: right;">
+        <div>Liberado por <strong style="color: var(--text, #f8fafc);">{{ qdata.get('released_by', 'Diretoria') }}</strong></div>
+        <div>{{ qdata.get('released_at') }}</div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- 2. META DE CONSISTÊNCIA: 4 SEMANAS SEGUIDAS NO PRAZO -->
+  <div class="panel" style="padding: 20px 22px; border-radius: 16px; border: 1px solid var(--line); background: var(--panel);">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+      <div style="flex: 1 1 260px;">
+        <div style="font-size: 11px; font-weight: 800; color: #2563eb; text-transform: uppercase; letter-spacing: 0.7px; margin-bottom: 6px;">
+          🎯 Meta de Consistência (4 Semanas Seguidas no Prazo)
+        </div>
+        <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 8px;">
+          <span style="font-size: 22px; font-weight: 900; color: var(--text);">
+            🔥 {{ shield.get('current_streak', 0) }} semana(s) no prazo
+          </span>
+          {% if shield.get('shields_earned', 0) > 0 %}
+          <span class="badge" style="background: rgba(16, 185, 129, 0.14); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.35); font-size: 12px; font-weight: 800; padding: 4px 10px;">
+            🏅 {{ shield.get('shields_earned', 0) }} Selo(s) de Consistência (4/4)
+          </span>
+          {% endif %}
+        </div>
+        <p style="margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.45;">
+          {{ shield.get('motivation_copy', '') }}
+        </p>
+      </div>
+
+      <!-- Barra de 4 Semanas -->
+      <div style="flex: 1 1 220px; max-width: 320px; background: var(--panel2); padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line);">
+        <div style="display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 8px;">
+          <span>Progresso das 4 semanas no prazo</span>
+          <span style="color: #2563eb; font-weight: 800;">{{ shield.get('progress_in_cycle', 0) }}/4</span>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;">
+          {% set prog = shield.get('progress_in_cycle', 0) %}
+          {% for step in [1, 2, 3, 4] %}
+          <div style="height: 8px; border-radius: 99px; background: {{ '#2563eb' if step <= prog else 'var(--line)' }};"></div>
+          {% endfor %}
+        </div>
+        <div style="font-size: 10.5px; color: var(--muted); margin-top: 6px;">
+          Complete 4 semanas seguidas no prazo para conquistar o Selo de Consistência.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. RELATÓRIO DE QUALIDADE DA INFORMAÇÃO & IMPORTÂNCIA ESTRATÉGICA -->
+  {% if qdata.get('is_released') %}
+  <div class="panel" style="padding: 22px; border-radius: 16px; border: 1px solid var(--line); background: var(--panel);">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 18px;">
+      <div>
+        <h3 style="margin: 0; font-size: 16px; font-weight: 800; color: var(--text, #f8fafc);">
+          ✨ Qualidade da Sua Contribuição Neste Ciclo
+        </h3>
+        <p style="margin: 4px 0 0 0; font-size: 12.5px; color: var(--muted, #94a3b8);">
+          Este diagnóstico avalia a clareza, profundidade e utilidade das informações enviadas — não julga respostas isoladas.
+        </p>
+      </div>
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <span class="badge" style="background: rgba(16, 185, 129, 0.18); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); font-size: 12.5px; font-weight: 800; padding: 6px 12px;">
+          {{ qdata.get('impact_badge', '🎯 Visão Estratégica') }}
+        </span>
+        <span class="badge" style="background: rgba(251, 191, 36, 0.15); color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.35); font-size: 12.5px; font-weight: 800; padding: 6px 12px;">
+          {{ qdata.get('overall_quality_pct', 80) }}% Qualidade
+        </span>
+      </div>
+    </div>
+
+    <!-- 3 Pilares de Qualidade -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 18px;">
+      {% for pillar_label, pillar_desc, score_val in [
+        ('Clareza & Objetividade', 'Facilidade de leitura e foco nos fatos.', qdata.get('clarity_score', 4)),
+        ('Profundidade & Contexto', 'Detalhamento, dados e visão de causa.', qdata.get('depth_score', 4)),
+        ('Utilidade para Decisão', 'Valor prático para a Gerência agir.', qdata.get('utility_score', 4)),
+      ] %}
+      <div style="background: var(--panel2, #111827); border: 1px solid var(--line); border-radius: 12px; padding: 14px;">
+        <div style="font-size: 12.5px; font-weight: 800; color: var(--text, #f8fafc); margin-bottom: 4px;">{{ pillar_label }}</div>
+        <div style="font-size: 11px; color: var(--muted, #94a3b8); margin-bottom: 10px;">{{ pillar_desc }}</div>
+        <div style="display: flex; align-items: center; justify-content: space-between;">
+          <span style="color: #fbbf24; font-size: 15px; letter-spacing: 2px;">
+            {{ '★' * (score_val or 4) }}{{ '☆' * (5 - (score_val or 4)) }}
+          </span>
+          <span style="font-size: 12.5px; font-weight: 800; color: var(--text, #f8fafc);">{{ score_val or 4 }}/5</span>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Bloco "Por que sua informação importa para a MAJ" -->
+    {% if qdata.get('impact_message') %}
+    <div style="background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.3); border-radius: 12px; padding: 16px;">
+      <div style="font-size: 11.5px; font-weight: 800; color: #38bdf8; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 6px;">
+        💡 Por que sua informação importa para a MAJ
+      </div>
+      <p style="margin: 0; font-size: 13.5px; color: var(--text, #f8fafc); line-height: 1.55;">
+        {{ qdata.get('impact_message') }}
+      </p>
+    </div>
+    {% endif %}
+  </div>
+  {% else %}
+  <div class="panel" style="padding: 28px; border-radius: 16px; border: 1px dashed var(--line); text-align: center; background: var(--panel);">
+    <div style="font-size: 30px; margin-bottom: 8px;">⏳</div>
+    <h4 style="margin: 0 0 6px 0; font-size: 15px; font-weight: 800; color: var(--text, #f8fafc);">
+      Diagnóstico de Qualidade em Preparação pela Diretoria
+    </h4>
+    <p style="margin: 0 auto; max-width: 520px; font-size: 12.5px; color: var(--muted, #94a3b8); line-height: 1.5;">
+      Assim que Jam, Geysa e Fauzer concluírem a leitura da pauta da semana, você verá aqui os seus pilares de clareza, profundidade, utilidade e o impacto real das suas informações na MAJ.
+    </p>
+  </div>
+  {% endif %}
+</div>
+{% endif %}

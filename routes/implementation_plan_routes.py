@@ -83,6 +83,7 @@ def index():
 
     from routes.helpers import user_has_permission
     can_demands_ai_routing = bool(user_has_permission(me, "internal_demands_ai_routing"))
+    can_quality_report = bool(user_has_permission(me, "employee_quality_report"))
 
     return render_template(
         "admin/implementation_plan.html",
@@ -92,6 +93,7 @@ def index():
         team=team, departments=departments, fauzer_meta=fauzer_meta,
         fauzer_report=fauzer_report, doc_links=doc_links,
         can_demands_ai_routing=can_demands_ai_routing,
+        can_quality_report=can_quality_report,
     )
 
 

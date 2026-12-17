@@ -43,6 +43,7 @@ from routes.radar_routes import radar_bp
 from routes.maintenance_routes import maintenance_bp
 from routes.employee_portal_routes import employee_portal_bp
 from routes.employee_alignment_routes import employee_alignment_bp
+from routes.employee_quality_report_routes import employee_quality_report_bp
 from routes.support_routes import support_bp
 from routes.product_hub_routes import product_hub_bp
 from routes.internal_analysis_routes import internal_analysis_bp
@@ -61,6 +62,7 @@ ALL_BLUEPRINTS = [
     support_bp,
     employee_portal_bp,
     employee_alignment_bp,
+    employee_quality_report_bp,
     sales_bp,
     stock_bp,
     stock_audit_bp,
