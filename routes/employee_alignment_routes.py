@@ -214,10 +214,12 @@ def api_toggle_feedback_release():
         return jsonify({"success": False, "error": "Acesso restrito à Diretoria e Administradores."}), 403
 
     payload = request.get_json(silent=True) or {}
-    cycle_id = payload.get("cycle_id")
-    employee_key = payload.get("employee_key")
+    cycle_id, employee_key = payload.get("cycle_id"), payload.get("employee_key")
     is_released = bool(payload.get("is_released"))
-
+    if (payload.get("source") or "").strip() == "table_badge":
+        from routes.helpers import current_user, user_has_permission
+        if not user_has_permission(current_user(), "reports_feedback_badge"):
+            return jsonify({"success": False, "error": "Recurso em Beta Restrito."}), 403
     if not cycle_id or not employee_key:
         return jsonify({"success": False, "error": "cycle_id e employee_key são obrigatórios."}), 400
 

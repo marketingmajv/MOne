@@ -309,6 +309,14 @@ ALL_PERMISSIONS = {
         "default_roles": ["super_admin"],
         "super_admin_only": True,
     },
+    "reports_feedback_badge": {
+        "category": "governanca",
+        "label": "Quadro de Entregas: Marcação de Feedback (Beta)",
+        "icon": "🧪",
+        "description": "Exibe e permite alternar o selo de Feedback Enviado no Quadro de Entregas Semanais (delegação exclusiva Jam/Fauzer)",
+        "default_roles": ["super_admin"],
+        "super_admin_only": True,
+    },
     "implementation_plan": {
         "category": "governanca",
         "label": "Gestão Interna & Governança",

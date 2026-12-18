@@ -22,6 +22,7 @@ function employeeEvaluationModal() {
     activeReportTab: 'employee',
     copiedTab: null,
     loadingManagerSuggestion: false,
+    qualityData: null,
     managerEvaluations: {
       jam: { status: 'pending', diagnosis: '' },
       geysa: { status: 'pending', diagnosis: '' },
@@ -36,6 +37,9 @@ function employeeEvaluationModal() {
         if (e && e.detail) {
           this.openModal(e.detail);
         }
+      });
+      window.addEventListener('m1:quality-updated', (e) => {
+        this.qualityData = e.detail || null;
       });
     },
 
@@ -305,6 +309,9 @@ function employeeEvaluationModal() {
         const res = await resp.json();
         if (res.success) {
           this.employeeData.is_feedback_released = res.is_feedback_released;
+          if (window.ImplementationPlanGovernance?.syncFeedbackBadgeDom) {
+            window.ImplementationPlanGovernance.syncFeedbackBadgeDom(this.employeeKey, Boolean(res.is_feedback_released));
+          }
           this.showToast(res.message, true);
         } else {
           this.showToast(res.error || 'Erro ao alterar liberação.', false);
@@ -323,37 +330,18 @@ function employeeEvaluationModal() {
       const questions = this.employeeData.triad_questions || [];
 
       if (type === 'employee') {
-        const firstName = empName.split(' ')[0] || 'Colaborador';
-        let txt = `📋 *DEVOLUTIVA DE ALINHAMENTO SEMANAL — MAJ MOBILIDADE*\n`;
-        txt += `👤 *Colaborador:* ${empName} (${role})\n`;
-        txt += `📅 *Ciclo:* ${cycleTitle}\n\n`;
-        txt += `Olá, *${firstName}*! A Diretoria analisou seu relatório semanal. Segue o parecer e orientações:\n\n`;
-
-        questions.forEach((q, idx) => {
-          const act = this.qActions[String(q.id)] || {};
-          const ans = (q.provided_answer || '').trim();
-          if (ans || act.employee_feedback || act.acknowledged) {
-            txt += `*${idx + 1}. ${q.label}*\n`;
-            if (ans) {
-              const shortAns = ans.replace(/\n+/g, ' ').substring(0, 160);
-              txt += `📥 *Seu relato:* _${shortAns}${ans.length > 160 ? '...' : ''}_\n`;
-            }
-            if (act.employee_feedback) {
-              txt += `💬 *Parecer da Gerência:* ${act.employee_feedback}\n`;
-            } else if (act.acknowledged) {
-              txt += `✅ *Parecer da Gerência:* Registrado e acompanhado pela Diretoria.\n`;
-            }
-            txt += `\n`;
-          }
-        });
-
-        if (this.agreementsJamGeysa || this.agreementsFauzer) {
-          txt += `📌 *Combinados para a Próxima Semana:*\n`;
-          if (this.agreementsJamGeysa) txt += `• ${this.agreementsJamGeysa.trim()}\n`;
-          if (this.agreementsFauzer) txt += `• ${this.agreementsFauzer.trim()}\n`;
-          txt += `\n`;
+        if (typeof window.buildEmployeeUnifiedWhatsAppText === 'function') {
+          return window.buildEmployeeUnifiedWhatsAppText({
+            empName, role, cycleTitle, questions,
+            qActions: this.qActions,
+            agreementsJamGeysa: this.agreementsJamGeysa,
+            agreementsFauzer: this.agreementsFauzer,
+            managerEvaluations: this.managerEvaluations,
+            qualityData: this.qualityData
+          });
         }
-        txt += `Contamos com seu empenho e foco em excelência! 🚀`;
+        const firstName = empName.split(' ')[0] || 'Colaborador';
+        let txt = `📋 *DEVOLUTIVA DE ALINHAMENTO SEMANAL — MAJ MOBILIDADE*\n👤 *Colaborador:* ${empName} (${role})\n📅 *Ciclo:* ${cycleTitle}\n\nOlá, *${firstName}*!\n`;
         return txt.trim();
       }
 
@@ -416,6 +404,9 @@ function employeeEvaluationModal() {
       navigator.clipboard.writeText(text).then(() => {
         this.copiedTab = tab;
         this.showToast('📋 Texto copiado para a Área de Transferência!', true);
+        if (tab === 'employee' && !this.employeeData.is_feedback_released) {
+          this.toggleFeedbackRelease(true);
+        }
         setTimeout(() => { this.copiedTab = null; }, 2500);
       }).catch(() => {
         this.showToast('Não foi possível copiar automaticamente.', false);
@@ -425,6 +416,9 @@ function employeeEvaluationModal() {
     dispatchWhatsApp(tab) {
       const text = this.buildWhatsAppText(tab);
       if (!text) return;
+      if (tab === 'employee' && !this.employeeData.is_feedback_released) {
+        this.toggleFeedbackRelease(true);
+      }
       const url = `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`;
       window.open(url, '_blank');
     },

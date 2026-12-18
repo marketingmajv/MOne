@@ -116,6 +116,57 @@
       } catch (err) {
         alert('Erro de conexão ao processar solicitação: ' + (err.message || err));
       }
+    },
+
+    syncFeedbackBadgeDom(employeeKey, isReleased) {
+      const btn = document.querySelector(`[data-feedback-badge="${employeeKey}"]`);
+      if (!btn) return;
+      btn.setAttribute('data-released', isReleased ? 'true' : 'false');
+      btn.setAttribute(
+        'title',
+        isReleased
+          ? 'Feedback já enviado/liberado ao colaborador. Clique para desmarcar.'
+          : 'Feedback ainda não marcado como enviado. Clique para marcar.'
+      );
+      btn.style.background = isReleased ? 'rgba(16, 185, 129, 0.16)' : 'rgba(148, 163, 184, 0.12)';
+      btn.style.borderColor = isReleased ? 'rgba(16, 185, 129, 0.45)' : 'rgba(148, 163, 184, 0.35)';
+      btn.style.color = isReleased ? '#10b981' : 'var(--muted, #94a3b8)';
+      const spans = btn.querySelectorAll('span');
+      if (spans.length >= 2) {
+        spans[0].textContent = isReleased ? '💬' : '⏳';
+        spans[1].textContent = isReleased ? 'Feedback Enviado' : 'Sem Feedback';
+      }
+    },
+
+    async toggleEmployeeFeedbackBadge(cycleId, employeeKey, _nextVal, btnEl) {
+      const currentReleased = btnEl?.getAttribute('data-released') === 'true';
+      const targetVal = !currentReleased;
+      if (btnEl) btnEl.style.opacity = '0.6';
+      try {
+        const res = await fetch('/api/relatorio/toggle-liberacao', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCsrfToken()
+          },
+          body: JSON.stringify({
+            cycle_id: cycleId,
+            employee_key: employeeKey,
+            is_released: targetVal,
+            source: 'table_badge'
+          })
+        });
+        const d = await res.json();
+        if (d.success) {
+          this.syncFeedbackBadgeDom(employeeKey, Boolean(d.is_feedback_released));
+        } else {
+          alert('❌ Erro: ' + (d.error || 'Falha ao atualizar status do feedback.'));
+        }
+      } catch (err) {
+        alert('Erro de conexão ao atualizar feedback: ' + (err.message || err));
+      } finally {
+        if (btnEl) btnEl.style.opacity = '1';
+      }
     }
   };
 

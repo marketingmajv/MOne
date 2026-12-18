@@ -366,16 +366,24 @@ def toggle_feedback_release(cycle_id: int, employee_key: str, is_released: bool)
     with db() as conn:
         pg = _is_pg(conn)
         placeholder = "%s" if pg else "?"
-        released_val = True if pg else (1 if is_released else 0) if not pg else is_released
+        released_val = bool(is_released) if pg else (1 if is_released else 0)
 
         sql = f"""
             UPDATE maj_employee_reports
             SET is_feedback_released = {placeholder}, updated_at = {placeholder}
             WHERE cycle_id = {placeholder} AND employee_key = {placeholder}
         """
-        conn.execute(sql, (released_val, now, cycle_id, employee_key))
+        cur = conn.execute(sql, (released_val, now, cycle_id, employee_key))
+        if cur.rowcount == 0:
+            conn.execute(
+                f"""
+                INSERT INTO maj_employee_reports (cycle_id, employee_key, status, is_feedback_released, created_at, updated_at)
+                VALUES ({placeholder}, {placeholder}, 'pending', {placeholder}, {placeholder}, {placeholder})
+                """,
+                (cycle_id, employee_key, released_val, now, now),
+            )
         conn.commit()
-    return is_released
+    return bool(is_released)
 
 
 def evaluate_employee_with_gemini(cycle_id: int, employee_key: str) -> Dict[str, Any]:

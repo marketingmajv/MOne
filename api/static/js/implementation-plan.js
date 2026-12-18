@@ -351,6 +351,9 @@ function implementationPlanApp() {
     },
     decideEditRequest(key, decision) {
       return window.ImplementationPlanGovernance.decideEditRequest(this.currentCycleId, key, decision);
+    },
+    toggleEmployeeFeedbackBadge(key, nextVal, btnEl) {
+      return window.ImplementationPlanGovernance.toggleEmployeeFeedbackBadge(this.currentCycleId, key, nextVal, btnEl);
     }
   };
 }

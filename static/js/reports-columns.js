@@ -14,12 +14,12 @@
 (function () {
   'use strict';
 
-  const STORAGE_KEY = 'mone_reports_columns_v2';
+  const STORAGE_KEY = 'mone_reports_columns_v3';
 
   const REPORTS_COLUMNS = [
     { key: 'colaborador', label: 'Colaborador', fixed: true, defaultVisible: true, defaultWidth: '220px' },
     { key: 'area', label: 'Área & Função', fixed: false, defaultVisible: true, defaultWidth: '180px' },
-    { key: 'status', label: 'Status da Entrega', fixed: false, defaultVisible: true, defaultWidth: '150px' },
+    { key: 'status', label: 'Status da Entrega', fixed: false, defaultVisible: true, defaultWidth: '240px' },
     { key: 'preenchimento', label: 'Preenchimento', fixed: false, defaultVisible: true, defaultWidth: '130px' },
     { key: 'data_envio', label: 'Data/Hora Envio', fixed: false, defaultVisible: true, defaultWidth: '140px' },
     { key: 'acoes', label: 'Ações da Diretoria', fixed: true, defaultVisible: true, defaultWidth: '310px' }

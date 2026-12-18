@@ -131,9 +131,17 @@
   <div class="panel" style="margin-bottom: 24px; padding: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 12px;">
     <div style="padding: 16px 20px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
       <div>
-        <h3 style="margin: 0; font-size: 1.05rem; font-weight: 800; color: var(--text);">
-          Quadro de Entregas Semanais ({{ summary.employees|length }} Colaboradores Oficiais)
-        </h3>
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <h3 style="margin: 0; font-size: 1.05rem; font-weight: 800; color: var(--text);">
+            Quadro de Entregas Semanais ({{ summary.employees|length }} Colaboradores Oficiais)
+          </h3>
+          {% if can_feedback_badge %}
+          <span class="badge" style="font-size: 0.68rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: rgba(139, 92, 246, 0.15); border: 1px solid rgba(139, 92, 246, 0.4); color: #a78bfa;" title="Selo interativo de Feedback Enviado em modo Beta Restrito">🧪 Beta Restrito</span>
+          {% if me and (me.username or '')|lower in ['jam', 'fauzer'] %}
+          <a href="{{ url_for('users') }}" style="font-size: 0.7rem; color: var(--tone-sky); text-decoration: none; font-weight: 600;" title="Gerenciar testadores do recurso Beta em Usuários">👥 Delegar testador</a>
+          {% endif %}
+          {% endif %}
+        </div>
         <span class="muted" style="font-size: 0.78rem;">
           Atualizado em tempo real • Sincronização com Google Docs via IA
         </span>
@@ -232,8 +240,19 @@
                 <span>{{ emp.icon }}</span>
                 <span>{{ emp.status_label }}</span>
               </span>
-              {% if emp.score_total is not none %}
-              <div style="margin-top: 5px;"><span class="badge" style="font-size: 0.72rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: rgba(56,189,248,0.12); border: 1px solid rgba(56,189,248,0.35); color: {{ '#10b981' if emp.score_total >= 80 else ('#f59e0b' if emp.score_total >= 60 else '#ef4444') }};">🤖 Score IA: {{ emp.score_total }}/100</span></div>
+              {% if can_feedback_badge %}
+              <div style="margin-top: 5px; display: flex; align-items: center; justify-content: center;">
+                <button type="button"
+                        class="badge"
+                        data-feedback-badge="{{ emp.key }}"
+                        data-released="{{ 'true' if emp.is_feedback_released else 'false' }}"
+                        @click.stop="toggleEmployeeFeedbackBadge('{{ emp.key }}', {{ 'false' if emp.is_feedback_released else 'true' }}, $el)"
+                        title="{{ 'Feedback já enviado/liberado ao colaborador. Clique para desmarcar.' if emp.is_feedback_released else 'Feedback ainda não marcado como enviado. Clique para marcar.' }}"
+                        style="cursor: pointer; min-height: 0; height: auto; line-height: 1.25; margin: 0; font-size: 0.66rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; white-space: nowrap; transition: all 0.15s ease; display: inline-flex; align-items: center; gap: 4px; {{ 'background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(16, 185, 129, 0.45); color: #10b981;' if emp.is_feedback_released else 'background: rgba(148, 163, 184, 0.12); border: 1px solid rgba(148, 163, 184, 0.35); color: var(--muted, #94a3b8);' }}">
+                  <span>{{ '💬' if emp.is_feedback_released else '⏳' }}</span>
+                  <span>{{ 'Feedback Enviado' if emp.is_feedback_released else 'Sem Feedback' }}</span>
+                </button>
+              </div>
               {% endif %}
             </td>
 
@@ -345,150 +364,8 @@
                 {% endif %}
 
                 <!-- Botão 7: Dropdown Mais Opções (Utilitários) -->
-                <div data-action-btn="menu_mais" style="position: relative; display: inline-block;">
-                  <button type="button" 
-                          class="btn sm" 
-                          style="background: var(--panel2); border: 1px solid var(--line); color: var(--text); font-size: 0.76rem; font-weight: 700; padding: 6px 10px; border-radius: 7px; display: inline-flex; align-items: center; gap: 4px; cursor: pointer; transition: all 0.15s ease;"
-                          :style="menuOpen ? 'background: var(--line); border-color: var(--accent); color: var(--accent);' : ''"
-                          title="Mais opções e ferramentas (Sincronizar, Subir/Baixar Arquivo, WhatsApp)"
-                          @click.stop="menuOpen = !menuOpen">
-                    <span style="letter-spacing: 1px; font-weight: 700;">⋯</span>
-                    <span style="font-size: 0.65rem; opacity: 0.7;">▾</span>
-                  </button>
-
-                  <!-- Popover do Menu Dropdown -->
-                  <div x-show="menuOpen" 
-                       x-cloak 
-                       x-transition:enter="transition ease-out duration-120"
-                       x-transition:enter-start="opacity-0 transform scale-95"
-                       x-transition:enter-end="opacity-100 transform scale-100"
-                       x-transition:leave="transition ease-in duration-90"
-                       x-transition:leave-start="opacity-100 transform scale-100"
-                       x-transition:leave-end="opacity-0 transform scale-95"
-                       style="position: absolute; right: 0; min-width: 230px; background: var(--panel, #1e293b); border: 1px solid var(--line, #334155); border-radius: 10px; box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.05); z-index: 100; padding: 6px; text-align: left; {% if loop.index > 4 %}bottom: calc(100% + 6px);{% else %}top: calc(100% + 6px);{% endif %}">
-                    
-                    <div style="padding: 6px 10px 4px 10px; font-size: 0.68rem; font-weight: 700; color: var(--muted, #94a3b8); text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--line); margin-bottom: 4px;">
-                      Ferramentas & Ações
-                    </div>
-
-                    <!-- Item: Editar Perguntas do Colaborador -->
-                    <button type="button" style="width: 100%; display: flex; align-items: center; gap: 9px; padding: 7px 10px; border-radius: 6px; background: transparent; border: none; color: var(--tone-sky); font-size: 0.78rem; font-weight: 700; text-align: left; cursor: pointer; transition: background 0.15s ease;" onmouseover="this.style.background='rgba(56, 189, 248, 0.12)'" onmouseout="this.style.background='transparent'" @click.stop="menuOpen = false; $dispatch('open-questions-modal', { employeeKey: '{{ emp.key }}' })">
-                      <span style="font-size: 1rem;">⚙️</span>
-                      <div>
-                        <div style="line-height: 1.2;">Editar Perguntas</div>
-                        <div style="font-size: 0.67rem; color: var(--muted, #94a3b8); font-weight: 400;">Ocultar, adicionar ou reordenar</div>
-                      </div>
-                    </button>
-
-                    <!-- Item: Sincronizar Google Doc com IA -->
-                    {% if emp.uses_google_doc %}
-                    <button type="button" 
-                            style="width: 100%; display: flex; align-items: center; gap: 9px; padding: 7px 10px; border-radius: 6px; background: transparent; border: none; color: var(--accent, #e5a93b); font-size: 0.78rem; font-weight: 600; text-align: left; cursor: pointer; transition: background 0.15s ease;"
-                            onmouseover="this.style.background='rgba(229, 169, 59, 0.12)'"
-                            onmouseout="this.style.background='transparent'"
-                            @click.stop="menuOpen = false; syncEmployeeDoc('{{ emp.key }}')">
-                      <span style="font-size: 1rem;">⚡</span>
-                      <div>
-                        <div style="line-height: 1.2;">Sincronizar Google Doc</div>
-                        <div style="font-size: 0.67rem; color: var(--muted, #94a3b8); font-weight: 400;">Extrair respostas via IA</div>
-                      </div>
-                    </button>
-                    {% endif %}
-
-                    <!-- Item: Subir Arquivo (PDF / DOCX / TXT) -->
-                    <label style="width: 100%; display: flex; align-items: center; gap: 9px; padding: 7px 10px; border-radius: 6px; background: transparent; border: none; color: var(--tone-sky); font-size: 0.78rem; font-weight: 600; text-align: left; cursor: pointer; margin: 0; box-sizing: border-box; transition: background 0.15s ease;"
-                           onmouseover="this.style.background='rgba(56, 189, 248, 0.12)'"
-                           onmouseout="this.style.background='transparent'">
-                      <span style="font-size: 1rem;">📤</span>
-                      <div>
-                        <div style="line-height: 1.2;">Subir Arquivo</div>
-                        <div style="font-size: 0.67rem; color: var(--muted, #94a3b8); font-weight: 400;">PDF, DOCX ou TXT</div>
-                      </div>
-                      <input type="file" 
-                             accept=".docx,.pdf,.txt" 
-                             style="display: none;" 
-                             :id="'docx-file-input-' + '{{ emp.key }}'"
-                             @change="menuOpen = false; handleDocxSelected($event, '{{ emp.key }}')">
-                    </label>
-
-                    <!-- Item: Baixar Arquivo Submetido -->
-                    {% if emp.docx_filename %}
-                    <a href="/admin/plano/download-docx?file={{ emp.docx_filename }}&cycle_code={{ cycle.cycle_code }}" 
-                       target="_blank" 
-                       style="width: 100%; display: flex; align-items: center; gap: 9px; padding: 7px 10px; border-radius: 6px; background: transparent; color: #10b981; font-size: 0.78rem; font-weight: 600; text-decoration: none; box-sizing: border-box; transition: background 0.15s ease;"
-                       onmouseover="this.style.background='rgba(16, 185, 129, 0.12)'"
-                       onmouseout="this.style.background='transparent'"
-                       @click="menuOpen = false">
-                      <span style="font-size: 1rem;">📥</span>
-                      <div>
-                        <div style="line-height: 1.2;">Baixar {{ 'PDF' if emp.docx_filename.endswith('.pdf') else ('TXT' if emp.docx_filename.endswith('.txt') else 'DOCX') }}</div>
-                        <div style="font-size: 0.67rem; color: var(--muted, #94a3b8); font-weight: 400;">Arquivo entregue</div>
-                      </div>
-                    </a>
-                    {% endif %}
-
-                    <!-- Item: Liberar / Bloquear Edição Individual -->
-                    <button type="button" 
-                            style="width: 100%; display: flex; align-items: center; gap: 9px; padding: 7px 10px; border-radius: 6px; background: transparent; border: none; color: {{ '#ef4444' if emp.is_edit_unlocked else '#10b981' }}; font-size: 0.78rem; font-weight: 600; text-align: left; cursor: pointer; transition: background 0.15s ease;"
-                            onmouseover="this.style.background='var(--panel2)'"
-                            onmouseout="this.style.background='transparent'"
-                            @click.stop="menuOpen = false; toggleEmployeeEdit('{{ emp.key }}', {{ 'false' if emp.is_edit_unlocked else 'true' }})">
-                      <span style="font-size: 1rem;">{{ '🔒' if emp.is_edit_unlocked else '🔓' }}</span>
-                      <div>
-                        <div style="line-height: 1.2;">{{ 'Bloquear Edição' if emp.is_edit_unlocked else 'Liberar Edição' }}</div>
-                        <div style="font-size: 0.67rem; color: var(--muted, #94a3b8); font-weight: 400;">Acesso ao formulário</div>
-                      </div>
-                    </button>
-
-                    <!-- Item: Justificar Ausência / Licença -->
-                    <button type="button" 
-                            style="width: 100%; display: flex; align-items: center; gap: 9px; padding: 7px 10px; border-radius: 6px; background: transparent; border: none; color: var(--tone-sky); font-size: 0.78rem; font-weight: 600; text-align: left; cursor: pointer; transition: background 0.15s ease;"
-                            onmouseover="this.style.background='rgba(56, 189, 248, 0.12)'"
-                            onmouseout="this.style.background='transparent'"
-                            @click.stop="menuOpen = false; $dispatch('open-exemption-modal', { cycleId: {{ cycle.id }}, employeeKey: '{{ emp.key }}', employeeName: '{{ emp.name }}', isExempt: {{ 'true' if emp.is_exempt else 'false' }}, exemptionType: '{{ emp.exemption_type }}', exemptionReason: '{{ emp.exemption_reason }}' })">
-                      <span style="font-size: 1rem;">🗓️</span>
-                      <div>
-                        <div style="line-height: 1.2;">{{ 'Alterar Licença / Ausência' if emp.is_exempt else 'Justificar Ausência / Licença' }}</div>
-                        <div style="font-size: 0.67rem; color: var(--muted, #94a3b8); font-weight: 400;">Atestado, férias, licença, abstenção</div>
-                      </div>
-                    </button>
-
-                    <!-- Item: Cobrança WhatsApp -->
-                    {% if emp.status in ['pending', 'draft', 'submitted_late'] %}
-                    <a href="{{ emp.whatsapp_url }}" 
-                       target="_blank" 
-                       rel="noopener noreferrer" 
-                       style="width: 100%; display: flex; align-items: center; gap: 9px; padding: 7px 10px; border-radius: 6px; background: transparent; color: #25d366; font-size: 0.78rem; font-weight: 600; text-decoration: none; box-sizing: border-box; transition: background 0.15s ease;"
-                       onmouseover="this.style.background='rgba(37, 211, 102, 0.12)'"
-                       onmouseout="this.style.background='transparent'"
-                       @click="menuOpen = false">
-                      <span style="font-size: 1rem;">💬</span>
-                      <div>
-                        <div style="line-height: 1.2;">Cobrar via WhatsApp</div>
-                        <div style="font-size: 0.67rem; color: var(--muted, #94a3b8); font-weight: 400;">Enviar lembrete direto</div>
-                      </div>
-                    </a>
-                    {% endif %}
-
-                    <!-- Item: Abrir Google Doc Original -->
-                    {% if emp.uses_google_doc and emp.google_doc_url %}
-                    <a href="{{ emp.google_doc_url }}" 
-                       target="_blank" 
-                       rel="noopener noreferrer" 
-                       style="width: 100%; display: flex; align-items: center; gap: 9px; padding: 7px 10px; border-radius: 6px; background: transparent; color: var(--text, #f8fafc); font-size: 0.78rem; font-weight: 500; text-decoration: none; box-sizing: border-box; border-top: 1px solid var(--line); margin-top: 4px; transition: background 0.15s ease;"
-                       onmouseover="this.style.background='var(--panel2)'"
-                       onmouseout="this.style.background='transparent'"
-                       @click="menuOpen = false">
-                      <span style="font-size: 1rem;">📄</span>
-                      <div>
-                        <div style="line-height: 1.2;">Abrir Google Doc ↗</div>
-                        <div style="font-size: 0.67rem; color: var(--muted, #94a3b8); font-weight: 400;">Visualizar na nuvem</div>
-                      </div>
-                    </a>
-                    {% endif %}
-
-                  </div>
-                </div>
+                {% set row_index = loop.index %}
+                {% include "admin/_reports_row_actions_menu.html" %}
 
               </div>
             </td>
