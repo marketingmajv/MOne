@@ -370,22 +370,6 @@ REPORTING_EMPLOYEES: Dict[str, Dict[str, Any]] = {
         ),
         "questions": ATACADO_QUESTIONS
     },
-    "gustavo": {
-        "key": "gustavo",
-        "username": "gustavo",
-        "name": "Gustavo",
-        "role_title": "Vendedor Comercial / Atacado B2B",
-        "area": "Comercial (Atacado & Expansão)",
-        "badge": "ATACADO B2B",
-        "badge_color": "indigo",
-        "phone": "5527993161803",
-        "deadline_day": "Sexta-feira",
-        "deadline_time": "18:00",
-        "instructions": (
-            "Resumo comercial semanal de resultados, sinais do mercado atacadista e relacionamento com revendedores."
-        ),
-        "questions": ATACADO_QUESTIONS
-    },
     "fauzer": {
         "key": "fauzer",
         "username": "fauzer",
