@@ -330,18 +330,37 @@ function employeeEvaluationModal() {
       const questions = this.employeeData.triad_questions || [];
 
       if (type === 'employee') {
-        if (typeof window.buildEmployeeUnifiedWhatsAppText === 'function') {
-          return window.buildEmployeeUnifiedWhatsAppText({
-            empName, role, cycleTitle, questions,
-            qActions: this.qActions,
-            agreementsJamGeysa: this.agreementsJamGeysa,
-            agreementsFauzer: this.agreementsFauzer,
-            managerEvaluations: this.managerEvaluations,
-            qualityData: this.qualityData
-          });
+        let txt = `📋 *ALINHAMENTO SEMANAL — MAJ MOBILIDADE*\n`;
+        txt += `👤 *Colaborador:* ${empName} (${role})\n`;
+        txt += `📅 *Ciclo:* ${cycleTitle}\n\n`;
+
+        questions.forEach((q, idx) => {
+          const act = this.qActions[String(q.id)] || {};
+          const ans = (q.provided_answer || '').trim();
+          const fb = (act.employee_feedback || '').trim();
+          if (ans || fb || act.acknowledged) {
+            const cleanLabel = String(q.label || '').replace(/^\d+\.\s*/, '');
+            txt += `*${idx + 1}. ${cleanLabel}*\n`;
+            if (ans) {
+              const shortAns = ans.replace(/\n+/g, ' ').substring(0, 160);
+              txt += `📥 *Seu relato:* _${shortAns}${ans.length > 160 ? '...' : ''}_\n`;
+            }
+            if (fb) {
+              txt += `💬 Resposta da gerência: *${fb}*\n`;
+            } else if (act.acknowledged) {
+              txt += `✅ Resposta da gerência: *Registrado e acompanhado pela Diretoria.*\n`;
+            }
+            txt += `\n`;
+          }
+        });
+
+        if (this.agreementsJamGeysa || this.agreementsFauzer) {
+          txt += `📌 *Combinados para a Próxima Semana:*\n`;
+          if (this.agreementsJamGeysa && this.agreementsJamGeysa.trim()) txt += `• ${this.agreementsJamGeysa.trim()}\n`;
+          if (this.agreementsFauzer && this.agreementsFauzer.trim()) txt += `• ${this.agreementsFauzer.trim()}\n`;
+          txt += `\n`;
         }
-        const firstName = empName.split(' ')[0] || 'Colaborador';
-        let txt = `📋 *DEVOLUTIVA DE ALINHAMENTO SEMANAL — MAJ MOBILIDADE*\n👤 *Colaborador:* ${empName} (${role})\n📅 *Ciclo:* ${cycleTitle}\n\nOlá, *${firstName}*!\n`;
+        txt += `Em nome da MAJ\nMuito obrigado!\n\nContamos com seu empenho e foco em excelência! 🚀`;
         return txt.trim();
       }
 
