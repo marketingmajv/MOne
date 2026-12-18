@@ -240,7 +240,7 @@
                 <span>{{ emp.icon }}</span>
                 <span>{{ emp.status_label }}</span>
               </span>
-              {% if can_feedback_badge %}
+              {% if can_feedback_badge and emp.key != 'fauzer' %}
               <div style="margin-top: 5px; display: flex; align-items: center; justify-content: center;">
                 <button type="button"
                         class="badge"

@@ -92,7 +92,10 @@
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <input type="hidden" name="cycle_id" value="{{ cycle.id }}">
     <input type="hidden" name="employee_key" value="{{ meta.key }}">
-    <input type="hidden" name="redirect_tab" value="{{ active_tab }}">
+    <input type="hidden" name="redirect_tab" value="{{ 'fauzer_relatorio' if meta.key == 'fauzer' else active_tab }}">
+    {% if return_to_cycle is defined and return_to_cycle %}
+    <input type="hidden" name="return_to_cycle" value="1">
+    {% endif %}
 
     <div style="display: flex; flex-direction: column; gap: 20px;">
       {% for q in meta.questions %}
@@ -141,6 +144,21 @@
                 style="background: #e5a93b; color: #000; font-weight: 800; border: none; padding: 10px 24px; border-radius: 8px; box-shadow: 0 2px 6px rgba(229, 169, 59, 0.3);">
           ⚡ Enviar Relatório Oficial
         </button>
+
+        {% if meta.key == 'fauzer' and can_fauzer_exclusive_report %}
+        <button type="button"
+                class="btn"
+                onclick="window.ImplementationPlanGovernance && window.ImplementationPlanGovernance.copyFauzerReportToManagement(this.closest('form'), '{{ cycle.title }}')"
+                style="background: var(--panel2); border: 1px solid var(--line); color: var(--text); font-weight: 700; padding: 10px 16px; border-radius: 8px;">
+          📋 Copiar para Gerência
+        </button>
+        <button type="button"
+                class="btn"
+                onclick="window.ImplementationPlanGovernance && window.ImplementationPlanGovernance.sendFauzerReportWhatsApp(this.closest('form'), '{{ cycle.title }}')"
+                style="background: rgba(37, 211, 102, 0.16); border: 1px solid rgba(37, 211, 102, 0.45); color: #25d366; font-weight: 800; padding: 10px 18px; border-radius: 8px;">
+          📱 Enviar à Gerência (WhatsApp)
+        </button>
+        {% endif %}
       </div>
     </div>
   </form>

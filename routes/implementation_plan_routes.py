@@ -85,6 +85,7 @@ def index():
     can_demands_ai_routing = bool(user_has_permission(me, "internal_demands_ai_routing"))
     can_quality_report = bool(user_has_permission(me, "employee_quality_report"))
     can_feedback_badge = bool(user_has_permission(me, "reports_feedback_badge"))
+    can_fauzer_exclusive_report = bool(user_has_permission(me, "fauzer_exclusive_report"))
 
     return render_template(
         "admin/implementation_plan.html",
@@ -96,6 +97,7 @@ def index():
         can_demands_ai_routing=can_demands_ai_routing,
         can_quality_report=can_quality_report,
         can_feedback_badge=can_feedback_badge,
+        can_fauzer_exclusive_report=can_fauzer_exclusive_report,
     )
 
 
@@ -166,6 +168,8 @@ def submit_report():
         flash(f"Erro ao processar relatório: {e}", "danger")
 
     redirect_tab = request.form.get("redirect_tab", "dashboard")
+    if request.form.get("return_to_cycle") == "1" and request.form.get("cycle_id"):
+        return redirect(url_for("cycle_pages.cycle_detail", cycle_id=int(request.form.get("cycle_id")), tab=redirect_tab))
     return redirect(url_for("implementation_plan.index", tab=redirect_tab))
 
 

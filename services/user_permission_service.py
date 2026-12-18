@@ -317,6 +317,14 @@ ALL_PERMISSIONS = {
         "default_roles": ["super_admin"],
         "super_admin_only": True,
     },
+    "fauzer_exclusive_report": {
+        "category": "governanca",
+        "label": "Relatório Exclusivo Fauzer & Envio Gerência (Beta)",
+        "icon": "🧪",
+        "description": "Libera a aba exclusiva de preenchimento do Fauzer no Dossiê do Ciclo e envio direto à Gerência via WhatsApp (delegação exclusiva Jam/Fauzer)",
+        "default_roles": ["super_admin"],
+        "super_admin_only": True,
+    },
     "implementation_plan": {
         "category": "governanca",
         "label": "Gestão Interna & Governança",

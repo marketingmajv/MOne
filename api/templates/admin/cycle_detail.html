@@ -82,7 +82,7 @@
             <span class="rc-badge rc-badge-gold">DOSSIÊ DO CICLO</span>
           </div>
           <p class="muted" style="margin: 0; font-size: 0.88rem; max-width: 780px; line-height: 1.45;">
-            Página exclusiva deste ciclo reunindo a análise setorizada da diretoria (5 setores oficiais), pauta de decisões e as entregas semanais dos 7 colaboradores.
+            Página exclusiva deste ciclo reunindo a análise setorizada da diretoria (5 setores oficiais), pauta de decisões e as entregas semanais dos {{ summary.counts.total }} colaboradores.
           </p>
         </div>
 
@@ -113,7 +113,7 @@
             class="rc-tab-btn-royal"
             :class="{ 'is-active': activeTab === 'dashboard' }"
             @click="activeTab = 'dashboard'; switchDossierTab('dashboard')">
-      📊 Entregas & Prazos dos 7 Colaboradores ({{ summary.total_submitted }}/{{ summary.counts.total }})
+      📊 Entregas & Prazos dos {{ summary.counts.total }} Colaboradores ({{ summary.total_submitted }}/{{ summary.counts.total }})
     </button>
 
     <button type="button"
@@ -122,11 +122,29 @@
             @click="activeTab = 'consolidation'; switchDossierTab('consolidation')">
       📑 Análise Setorizada & Pauta (5 Setores)
     </button>
+
+    {% if me and (me.username or '')|lower == 'fauzer' and can_fauzer_exclusive_report %}
+    <button type="button"
+            class="rc-tab-btn-royal"
+            :class="{ 'is-active': activeTab === 'fauzer_relatorio' }"
+            @click="activeTab = 'fauzer_relatorio'; switchDossierTab('fauzer_relatorio')">
+      ✍️ Meu Relatório (Fauzer)
+      <span class="badge" style="font-size: 0.64rem; margin-left: 4px; background: rgba(139, 92, 246, 0.2); color: #c4b5fd; border: 1px solid rgba(139, 92, 246, 0.4);">🧪 Beta</span>
+    </button>
+    {% endif %}
   </div>
 
-  <!-- Conteúdo das 2 Visões do Ciclo -->
+  <!-- Conteúdo das Visões do Ciclo -->
   {% include "admin/reports_consolidation_tab.html" %}
   {% include "admin/reports_dashboard_tab.html" %}
+  {% if me and (me.username or '')|lower == 'fauzer' and can_fauzer_exclusive_report %}
+  <div x-show="activeTab === 'fauzer_relatorio'" {% if active_tab != 'fauzer_relatorio' %}x-cloak style="display: none;"{% endif %}>
+    {% set form_meta = fauzer_meta %}
+    {% set form_report = fauzer_report %}
+    {% set return_to_cycle = True %}
+    {% include "admin/employee_report_form_tab.html" %}
+  </div>
+  {% endif %}
 
   <!-- Modais Compartilhados de Avaliação, Prazo, Sync e Justificativa -->
   {% include "admin/_implementation_plan_modals.html" %}

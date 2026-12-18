@@ -13,11 +13,12 @@ from routes.helpers import current_user, login_required
 from services.cycle_dossier_service import get_all_cycles_overview, get_cycle_neighbors
 from services.employee_doc_importer_service import get_all_doc_links
 from services.employee_governance_service import get_cycle_governance_status
-from services.employee_reports_data import is_admin_viewer
+from services.employee_reports_data import get_reporting_employee_meta, is_admin_viewer
 from services.employee_reports_service import (
     ensure_reports_schema,
     get_all_cycles,
     get_cycle_submissions_summary,
+    get_employee_report,
     get_monday_consolidation_briefing,
 )
 from services.implementation_plan_service import ensure_implementation_plan_schema
@@ -90,18 +91,21 @@ def cycle_detail(cycle_id: int):
     is_current_cycle = bool(all_cycles and int(all_cycles[0]["id"]) == int(cycle["id"]))
 
     requested_tab = (request.args.get("tab") or "dashboard").strip()
-    active_tab = requested_tab if requested_tab in ("consolidation", "dashboard") else "dashboard"
+    active_tab = requested_tab if requested_tab in ("consolidation", "dashboard", "fauzer_relatorio") else "dashboard"
 
     summary = get_cycle_submissions_summary(cycle["id"])
     consolidation = get_monday_consolidation_briefing(cycle["id"])
     internal_analysis = get_internal_analysis(cycle["id"])
     governance_status = get_cycle_governance_status(cycle["id"])
     doc_links = get_all_doc_links()
+    fauzer_meta = get_reporting_employee_meta("fauzer") if username == "fauzer" else None
+    fauzer_report = get_employee_report(cycle["id"], "fauzer") if username == "fauzer" else None
 
     from routes.helpers import user_has_permission
     can_demands_ai_routing = bool(user_has_permission(me, "internal_demands_ai_routing"))
     can_quality_report = bool(user_has_permission(me, "employee_quality_report"))
     can_feedback_badge = bool(user_has_permission(me, "reports_feedback_badge"))
+    can_fauzer_exclusive_report = bool(user_has_permission(me, "fauzer_exclusive_report"))
 
     return render_template(
         "admin/cycle_detail.html",
@@ -119,8 +123,11 @@ def cycle_detail(cycle_id: int):
         internal_analysis=internal_analysis,
         governance_status=governance_status,
         doc_links=doc_links,
+        fauzer_meta=fauzer_meta,
+        fauzer_report=fauzer_report,
         can_demands_ai_routing=can_demands_ai_routing,
         can_quality_report=can_quality_report,
         can_feedback_badge=can_feedback_badge,
+        can_fauzer_exclusive_report=can_fauzer_exclusive_report,
     )
 

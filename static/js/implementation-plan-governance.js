@@ -167,6 +167,48 @@
       } finally {
         if (btnEl) btnEl.style.opacity = '1';
       }
+    },
+
+    buildFauzerManagementWhatsAppText(formEl, cycleTitle) {
+      if (!formEl) return '';
+      let txt = `📋 *RELATÓRIO SEMANAL — FAUZER (SISTEMAS, PROCESSOS & MARKETING)*\n`;
+      txt += `📅 *Ciclo:* ${cycleTitle || 'Ciclo Ativo'}\n\n`;
+      let count = 0;
+      formEl.querySelectorAll('textarea[name]').forEach((ta) => {
+        const val = (ta.value || '').trim();
+        if (!val) return;
+        const labelEl = formEl.querySelector(`label[for="${ta.id}"]`);
+        const label = labelEl ? labelEl.textContent.trim() : ta.name;
+        count++;
+        txt += `*${label}*\n${val}\n\n`;
+      });
+      if (count === 0) {
+        return '';
+      }
+      txt += `Enviado à Diretoria (Jam & Geysa) via M-One ⚡`;
+      return txt.trim();
+    },
+
+    copyFauzerReportToManagement(formEl, cycleTitle) {
+      const txt = this.buildFauzerManagementWhatsAppText(formEl, cycleTitle);
+      if (!txt) {
+        alert('Preencha ao menos uma resposta antes de copiar para a Gerência.');
+        return;
+      }
+      navigator.clipboard.writeText(txt).then(() => {
+        alert('📋 Relatório copiado! Pronto para colar no WhatsApp da Gerência.');
+      }).catch((err) => {
+        alert('Não foi possível copiar automaticamente: ' + err);
+      });
+    },
+
+    sendFauzerReportWhatsApp(formEl, cycleTitle) {
+      const txt = this.buildFauzerManagementWhatsAppText(formEl, cycleTitle);
+      if (!txt) {
+        alert('Preencha ao menos uma resposta antes de enviar para a Gerência.');
+        return;
+      }
+      window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(txt)}`, '_blank');
     }
   };
 
