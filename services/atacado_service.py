@@ -76,6 +76,8 @@ def normalize_model_name(name: str) -> str:
         return "JM 125"
     if u in ["MANTIS", "MANTIS "]:
         return "MANTIS"
+    if u in ["LIBERTY PLUS", "LIBERTY PLUS MAJ", "LIBERTY-PLUS", "LIBERTY-PLUS-MAJ"]:
+        return "LIBERTY PLUS"
     return n
 
 

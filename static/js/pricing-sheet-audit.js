@@ -227,9 +227,11 @@
     window.toggleChannelPriceLock(window.CURRENT_CHANNEL, !window.CHANNEL_PRICE_LOCKED);
   };
 
-  function styleLockPill(btn, mode) {
+  function styleLockPill(btn, mode, isSynced) {
     if (!btn) return;
     btn.dataset.lockMode = mode;
+    const syncedFlag = typeof isSynced === 'boolean' ? isSynced : (btn.dataset.sheetSynced === '1');
+    if (typeof isSynced === 'boolean') btn.dataset.sheetSynced = isSynced ? '1' : '0';
     if (mode === 'locked') {
       btn.textContent = '🔒 Travado';
       btn.style.borderColor = 'rgba(245,158,11,0.45)';
@@ -241,7 +243,7 @@
       btn.style.background = 'rgba(16,185,129,0.14)';
       btn.style.color = '#059669';
     } else {
-      btn.textContent = '🔗 Link Planilha';
+      btn.textContent = syncedFlag ? '🔗 Link Planilha' : '🔓 Sem vínculo';
       btn.style.borderColor = 'var(--line)';
       btn.style.background = 'var(--panel2)';
       btn.style.color = 'var(--muted)';
@@ -319,7 +321,7 @@
         priceInput.parentElement.appendChild(badge);
       }
       badge.onclick = () => window.cycleItemPriceLock(window.CURRENT_CHANNEL || 'outlet', Number(itemId), badge);
-      styleLockPill(badge, itemMode);
+      styleLockPill(badge, itemMode, Boolean(modelName) && synced.includes(modelName));
     }
   }
 
