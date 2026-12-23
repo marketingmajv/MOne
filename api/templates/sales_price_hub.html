@@ -26,13 +26,13 @@
 
     <!-- Abas de Visão (Varejo padrão primeiro) -->
     <div style="display: flex; gap: 8px; flex-wrap: wrap; background: var(--panel2, #1e293b); padding: 6px; border-radius: 12px; border: 1px solid var(--line, #334155);">
-      <button type="button" @click="tab = 'outlet'" :style="tab === 'outlet' ? 'background:#00cc88;color:#000;font-weight:800;' : 'background:transparent;color:var(--text,#f8fafc);'" style="border: none; border-radius: 8px; padding: 8px 14px; font-size: 0.8rem; cursor: pointer;">
+      <button type="button" @click="tab = 'outlet'" :style="{ background: tab === 'outlet' ? '#00cc88' : 'transparent', color: tab === 'outlet' ? '#000' : 'var(--text, #f8fafc)', fontWeight: tab === 'outlet' ? '800' : '600' }" style="border: none; border-radius: 8px; padding: 8px 14px; font-size: 0.8rem; cursor: pointer;">
         🏷️ Varejo / Outlet (<span x-text="filteredOutlet.length"></span>)
       </button>
-      <button type="button" @click="tab = 'atacado'" :style="tab === 'atacado' ? 'background:#00cc88;color:#000;font-weight:800;' : 'background:transparent;color:var(--text,#f8fafc);'" style="border: none; border-radius: 8px; padding: 8px 14px; font-size: 0.8rem; cursor: pointer;">
+      <button type="button" @click="tab = 'atacado'" :style="{ background: tab === 'atacado' ? '#00cc88' : 'transparent', color: tab === 'atacado' ? '#000' : 'var(--text, #f8fafc)', fontWeight: tab === 'atacado' ? '800' : '600' }" style="border: none; border-radius: 8px; padding: 8px 14px; font-size: 0.8rem; cursor: pointer;">
         🏢 Atacado B2B (<span x-text="filteredAtacado.length"></span>)
       </button>
-      <button type="button" @click="tab = 'comparador'" :style="tab === 'comparador' ? 'background:#00cc88;color:#000;font-weight:800;' : 'background:transparent;color:var(--text,#f8fafc);'" style="border: none; border-radius: 8px; padding: 8px 14px; font-size: 0.8rem; cursor: pointer;">
+      <button type="button" @click="tab = 'comparador'" :style="{ background: tab === 'comparador' ? '#00cc88' : 'transparent', color: tab === 'comparador' ? '#000' : 'var(--text, #f8fafc)', fontWeight: tab === 'comparador' ? '800' : '600' }" style="border: none; border-radius: 8px; padding: 8px 14px; font-size: 0.8rem; cursor: pointer;">
         ⚖️ Comparador Lado a Lado
       </button>
     </div>
@@ -206,16 +206,16 @@
                       @click="switchDetailChannel('outlet')"
                       :disabled="!canSwitchChannel('outlet')"
                       :title="canSwitchChannel('outlet') ? 'Ver preços e histórico no Varejo' : 'Modelo não listado no Varejo'"
-                      :style="activeChannel === 'outlet' ? 'background:#00cc88;color:#000;font-weight:800;' : (!canSwitchChannel('outlet') ? 'background:transparent;color:var(--muted,#94a3b8);opacity:0.45;cursor:not-allowed;' : 'background:transparent;color:var(--text,#f8fafc);')"
-                      style="border: none; border-radius: 7px; padding: 6px 12px; font-size: 0.76rem; cursor: pointer; white-space: nowrap;">
+                      :style="{ background: activeChannel === 'outlet' ? '#00cc88' : 'transparent', color: activeChannel === 'outlet' ? '#000' : (!canSwitchChannel('outlet') ? 'var(--muted, #94a3b8)' : 'var(--text, #f8fafc)'), fontWeight: activeChannel === 'outlet' ? '800' : '600', opacity: !canSwitchChannel('outlet') ? '0.45' : '1', cursor: !canSwitchChannel('outlet') ? 'not-allowed' : 'pointer' }"
+                      style="border: none; border-radius: 7px; padding: 6px 12px; font-size: 0.76rem; white-space: nowrap; transition: all 0.15s ease;">
                 🏷️ Varejo
               </button>
               <button type="button"
                       @click="switchDetailChannel('atacado')"
                       :disabled="!canSwitchChannel('atacado')"
                       :title="canSwitchChannel('atacado') ? 'Ver preços e histórico no Atacado' : 'Modelo não listado no Atacado'"
-                      :style="activeChannel === 'atacado' ? 'background:#00cc88;color:#000;font-weight:800;' : (!canSwitchChannel('atacado') ? 'background:transparent;color:var(--muted,#94a3b8);opacity:0.45;cursor:not-allowed;' : 'background:transparent;color:var(--text,#f8fafc);')"
-                      style="border: none; border-radius: 7px; padding: 6px 12px; font-size: 0.76rem; cursor: pointer; white-space: nowrap;">
+                      :style="{ background: activeChannel === 'atacado' ? '#00cc88' : 'transparent', color: activeChannel === 'atacado' ? '#000' : (!canSwitchChannel('atacado') ? 'var(--muted, #94a3b8)' : 'var(--text, #f8fafc)'), fontWeight: activeChannel === 'atacado' ? '800' : '600', opacity: !canSwitchChannel('atacado') ? '0.45' : '1', cursor: !canSwitchChannel('atacado') ? 'not-allowed' : 'pointer' }"
+                      style="border: none; border-radius: 7px; padding: 6px 12px; font-size: 0.76rem; white-space: nowrap; transition: all 0.15s ease;">
                 🏢 Atacado
               </button>
             </div>

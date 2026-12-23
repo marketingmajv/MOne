@@ -2,6 +2,9 @@
 M-One Product Price History Service (services/price_history_service.py)
 Arquitetura unificada de histórico de preços por produto para Atacado e Varejo (Outlet).
 - Registra alterações reais (> R$ 0,01) evitando ruído em edições sem mudança de valor.
+- REGRA INEGOCIÁVEL: Só grava histórico após o preço ser efetivamente salvo/sincronizado
+  nas tabelas dos canais (atacado_items / outlet_items). Alterações apenas na planilha
+  que não foram sincronizadas para o ar NUNCA devem ser registradas.
 - Suporta carga retroativa de snapshots e consulta com métricas resumo para gráfico de linhas.
 Segregação modular anti-monólito (< 500 linhas).
 """
