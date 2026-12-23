@@ -106,6 +106,12 @@ def cycle_detail(cycle_id: int):
     can_quality_report = bool(user_has_permission(me, "employee_quality_report"))
     can_feedback_badge = bool(user_has_permission(me, "reports_feedback_badge"))
     can_fauzer_exclusive_report = bool(user_has_permission(me, "fauzer_exclusive_report"))
+    can_demand_filters = bool(user_has_permission(me, "alignment_demand_filters"))
+
+    demand_filters_summary = {}
+    if can_demand_filters:
+        from services.alignment_demand_filter_service import get_cycle_demand_filters_summary
+        demand_filters_summary = get_cycle_demand_filters_summary(cycle["id"])
 
     return render_template(
         "admin/cycle_detail.html",
@@ -129,5 +135,22 @@ def cycle_detail(cycle_id: int):
         can_quality_report=can_quality_report,
         can_feedback_badge=can_feedback_badge,
         can_fauzer_exclusive_report=can_fauzer_exclusive_report,
+        can_demand_filters=can_demand_filters,
+        demand_filters_summary=demand_filters_summary,
     )
+
+
+@cycle_pages_bp.route("/api/admin/internal/cycle/<int:cycle_id>/demand-filters", methods=["GET"])
+@login_required
+def api_cycle_demand_filters(cycle_id: int):
+    """Retorna os filtros de direcionamento e demandas objetivas do ciclo."""
+    from flask import jsonify
+    from routes.helpers import user_has_permission
+    me, err_resp = _check_director_access()
+    if err_resp:
+        return jsonify({"success": False, "error": "Acesso negado."}), 403
+    if not user_has_permission(me, "alignment_demand_filters"):
+        return jsonify({"success": False, "error": "Recurso em Beta Restrito."}), 403
+    from services.alignment_demand_filter_service import get_cycle_demand_filters_summary
+    return jsonify({"success": True, **get_cycle_demand_filters_summary(cycle_id)}), 200
 

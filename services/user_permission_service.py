@@ -341,6 +341,14 @@ ALL_PERMISSIONS = {
         "default_roles": ["super_admin"],
         "super_admin_only": True,
     },
+    "alignment_demand_filters": {
+        "category": "governanca",
+        "label": "Filtros de Direcionamento & Relatório Objetivo (Beta)",
+        "icon": "🧪",
+        "description": "Filtra colaboradores por Demanda Jam/Geysa/Fauzer/Registrado e gera relatório ultra-objetivo por ciclo (delegação exclusiva Jam/Fauzer)",
+        "default_roles": ["super_admin"],
+        "super_admin_only": True,
+    },
     "implementation_plan": {
         "category": "governanca",
         "label": "Gestão Interna & Governança",

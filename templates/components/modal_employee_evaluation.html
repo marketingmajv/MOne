@@ -176,7 +176,7 @@
                     <!-- Caixas de texto expansíveis -->
                     <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 4px;">
                       <div x-show="qActions[String(q.id)]?.acknowledged" x-transition class="eval-surface-box" style="background: var(--panel);">
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; flex-wrap: wrap; gap: 6px;">
                           <span style="font-size: 0.72rem; font-weight: 800; color: var(--text); text-transform: uppercase;">
                             💬 Devolutiva ao Colaborador (Opcional — sairá no WhatsApp dele):
                           </span>
@@ -184,6 +184,16 @@
                             <span x-show="loadingSuggestion !== q.id">✨ Sugerir com IA</span>
                             <span x-show="loadingSuggestion === q.id">Pensando...</span>
                           </button>
+                        </div>
+                        <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px;">
+                          <template x-for="preset in ['Ok', 'Ótimo', 'Ciente', 'Anotado', 'Blz', 'Muito bem']" :key="preset">
+                            <button type="button"
+                                    @click="qActions[String(q.id)].employee_feedback = preset"
+                                    class="eval-pill"
+                                    :class="{ 'is-active': (qActions[String(q.id)]?.employee_feedback || '').trim().toLowerCase() === preset.toLowerCase() }"
+                                    style="font-size: 0.72rem; padding: 3px 10px;"
+                                    x-text="preset"></button>
+                          </template>
                         </div>
                         <textarea class="eval-input" x-model="qActions[String(q.id)].employee_feedback" placeholder="Ex: Registrado! Parabéns pela precisão nas informações..." rows="2" style="resize: vertical;"></textarea>
                       </div>
@@ -206,9 +216,6 @@
                   </div>
                 </div>
               </template>
-
-              <!-- STATUS GERAL & DIAGNÓSTICO DA LIDERANÇA (JAM, GEYSA E FAUZER) -->
-              {% include "components/card_manager_status_evaluation.html" %}
 
               <!-- RELATÓRIO DE QUALIDADE & PSICOLOGIA SOCIAL (BETA RESTRITO) -->
               {% include "components/modal_employee_quality_section.html" %}

@@ -127,6 +127,11 @@
   </div>
   {% endif %}
 
+  <!-- Filtros de Direcionamento & Relatório Objetivo (Beta Restrito) -->
+  {% if can_demand_filters %}
+  {% include "admin/_demand_filters_bar.html" %}
+  {% endif %}
+
   <!-- Tabela de Monitoramento das Entregas -->
   <div class="panel" style="margin-bottom: 24px; padding: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 12px;">
     <div style="padding: 16px 20px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
@@ -177,7 +182,7 @@
         </thead>
         <tbody>
           {% for emp in summary.employees %}
-          <tr class="employee-row" style="border-bottom: 1px solid var(--line); transition: background 0.15s ease;"
+          <tr class="employee-row" data-emp-key="{{ emp.key }}" style="border-bottom: 1px solid var(--line); transition: background 0.15s ease;"
               onmouseover="this.style.background='var(--panel2)'" 
               onmouseout="this.style.background='transparent'">
             

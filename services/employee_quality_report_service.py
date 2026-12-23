@@ -188,7 +188,7 @@ def build_quality_whatsapp_message(
     lines = [
         f"Ei, *{employee_name}*! {greeting}!",
         "",
-        f"Passando para confirmar que *suas respostas do {cycle_title}* já estão com a Gerência (*Jam, Geysa e Comigo*) e estão sendo avaliadas na nossa pauta estratégica.",
+        f"Passando para confirmar que *suas respostas do {cycle_title}* já estão com a Gerência e estão sendo avaliadas na nossa pauta estratégica.",
         "",
         f"🏅 *Reconhecimento de Qualidade das suas respostas ({badge}):*",
         f"• Clareza & Objetividade: {_stars(clarity)} ({clarity}/5)",
