@@ -287,6 +287,8 @@ def admin_atacado():
     me_user = current_user()
     lock_ctx = get_channel_admin_lock_context("atacado", me_user, items)
     can_atacado_header_v2 = user_has_permission_check(me_user, "atacado_header_v2")
+    can_price_history = user_has_permission_check(me_user, "product_price_history")
+    is_super_admin = ((me_user or {}).get("username") or "").strip().lower() in ("jam", "fauzer")
 
     return render_template(
         "atacado/admin.html",
@@ -297,6 +299,8 @@ def admin_atacado():
         status_filter=status_filter,
         search=search,
         can_atacado_header_v2=can_atacado_header_v2,
+        can_price_history=can_price_history,
+        is_super_admin=is_super_admin,
         **lock_ctx,
     )
 
@@ -399,7 +403,9 @@ def admin_atacado_save():
         from services.pricing_lock_service import enforce_channel_price_lock
         enforce_channel_price_lock("atacado", data, existing_item)
 
-        saved_id = save_atacado_item(data, item_id=item_id)
+        from routes.helpers import current_user as _get_curr_user
+        _actor = ((_get_curr_user() or {}).get("username") or "Admin").strip()
+        saved_id = save_atacado_item(data, item_id=item_id, price_source="manual_edit", changed_by=_actor)
         audit("save_atacado_item", f"Item Atacado ID={saved_id} ({data['name']}) salvo e sincronizado com base canônica")
         if request.is_json or request.headers.get("X-Requested-With") == "XMLHttpRequest":
             return jsonify({"success": True, "item_id": saved_id, "name": data["name"]})

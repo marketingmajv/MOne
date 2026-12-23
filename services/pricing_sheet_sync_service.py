@@ -224,7 +224,7 @@ def sync_outlet_prices_from_sheet(wb: Optional[openpyxl.Workbook] = None) -> Dic
 
     with db() as conn:
         is_pg = hasattr(conn, "conn") or type(conn).__name__ == "PGConnWrapper"
-        db_rows = [dict(r) for r in conn.execute("SELECT id, name, slug, price_outlet, installment_12, installment_18, specs_json FROM outlet_items").fetchall()]
+        db_rows = [dict(r) for r in conn.execute("SELECT id, name, slug, price_outlet, price_original, installment_12, installment_18, specs_json FROM outlet_items").fetchall()]
         by_key: Dict[str, Dict[str, Any]] = {}
         for r in db_rows:
             by_key[_norm_text(r["name"])] = r
@@ -265,6 +265,31 @@ def sync_outlet_prices_from_sheet(wb: Optional[openpyxl.Workbook] = None) -> Dic
             if is_pg:
                 sql = sql.replace("?", "%s")
             conn.execute(sql, (new_pix, new_p12, new_p18, inst_text, db_item["id"]))
+            try:
+                from services.price_history_service import record_price_change
+                orig_val = float(db_item.get("price_original") or 0)
+                record_price_change(
+                    channel="outlet",
+                    item_id=int(db_item["id"]),
+                    model_name=db_item["name"],
+                    new_prices={
+                        "price_outlet": new_pix,
+                        "price_original": orig_val,
+                        "installment_12": new_p12,
+                        "installment_18": new_p18,
+                    },
+                    old_prices={
+                        "price_outlet": old_pix,
+                        "price_original": orig_val,
+                        "installment_12": old_p12,
+                        "installment_18": old_p18,
+                    },
+                    source="sheet_sync",
+                    changed_by="Sync Planilha",
+                    conn=conn,
+                )
+            except Exception:
+                pass
             updated.append({
                 "model": db_item["name"],
                 "old_price": old_pix,

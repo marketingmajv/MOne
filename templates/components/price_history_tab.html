@@ -1,0 +1,93 @@
+{# Componente Reutilizável: Aba de Histórico de Preços (Atacado & Varejo) — Beta Restrito #}
+<div style="display: flex; flex-direction: column; gap: 14px;">
+  <!-- Cabeçalho da Aba + Badge Beta Restrito + Controles -->
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; background: var(--panel2, #1e293b); padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line, #334155);">
+    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+      <span style="font-size: 0.9rem; font-weight: 800; color: var(--text, #f8fafc);">📈 Evolução de Preços</span>
+      <span style="font-size: 0.7rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(245, 158, 11, 0.16); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35);">
+        🧪 Beta Restrito
+      </span>
+      {% if is_super_admin %}
+      <a href="{{ url_for('users') }}" style="font-size: 0.72rem; font-weight: 700; color: #60a5fa; text-decoration: none; padding: 2px 8px; border-radius: 6px; background: rgba(59, 130, 246, 0.12);">
+        👥 Delegar testador
+      </a>
+      {% endif %}
+      <span id="phLoadingState" style="display: none; font-size: 0.74rem; color: #059669; font-weight: 700;">⏳ Carregando...</span>
+    </div>
+
+    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+      <div style="display: inline-flex; gap: 4px;">
+        <button type="button" data-ph-period="30d" style="padding: 4px 9px; font-size: 0.72rem; border-radius: 6px; border: 1px solid var(--line, #334155); background: var(--panel2, #1e293b); color: var(--text, #f8fafc); cursor: pointer;">30d</button>
+        <button type="button" data-ph-period="90d" style="padding: 4px 9px; font-size: 0.72rem; border-radius: 6px; border: 1px solid var(--line, #334155); background: var(--panel2, #1e293b); color: var(--text, #f8fafc); cursor: pointer;">90d</button>
+        <button type="button" data-ph-period="all" style="padding: 4px 9px; font-size: 0.72rem; border-radius: 6px; border: 1px solid #00cc88; background: #00cc88; color: #000; font-weight: 800; cursor: pointer;">Tudo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Barra Destacada de Referência Cruzada (Inversa: Varejo <-> Atacado) -->
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; background: rgba(59, 130, 246, 0.08); border: 1px solid rgba(59, 130, 246, 0.32); border-radius: 10px; padding: 10px 14px;">
+    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+      <span id="phCrossRefHint" style="font-size: 0.78rem; font-weight: 700; color: var(--text, #f8fafc);">
+        ⚖️ Comparativo entre Canais: sobreponha a linha de referência no gráfico abaixo
+      </span>
+    </div>
+    <button type="button"
+            id="phToggleCrossRefBtn"
+            style="padding: 6px 14px; border-radius: 999px; font-size: 0.78rem; font-weight: 800; cursor: pointer; border: 1px solid #3b82f6; background: var(--panel, #0f172a); color: #3b82f6; transition: all 0.15s ease;">
+      ⚖️ Comparar com Varejo
+    </button>
+  </div>
+
+  <!-- 4 Cards Resumo -->
+  <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px;">
+    <div style="background: var(--panel2, #1e293b); border: 1px solid var(--line, #334155); border-radius: 10px; padding: 10px 12px;">
+      <div style="font-size: 0.7rem; color: var(--muted, #94a3b8); font-weight: 600;">Preço Vigente</div>
+      <div id="phCardCurrent" style="font-size: 1rem; font-weight: 800; color: #00cc88; margin-top: 2px;">—</div>
+    </div>
+    <div style="background: var(--panel2, #1e293b); border: 1px solid var(--line, #334155); border-radius: 10px; padding: 10px 12px;">
+      <div style="font-size: 0.7rem; color: var(--muted, #94a3b8); font-weight: 600;">Menor no Período</div>
+      <div id="phCardMin" style="font-size: 1rem; font-weight: 800; color: var(--text, #f8fafc); margin-top: 2px;">—</div>
+    </div>
+    <div style="background: var(--panel2, #1e293b); border: 1px solid var(--line, #334155); border-radius: 10px; padding: 10px 12px;">
+      <div style="font-size: 0.7rem; color: var(--muted, #94a3b8); font-weight: 600;">Maior no Período</div>
+      <div id="phCardMax" style="font-size: 1rem; font-weight: 800; color: var(--text, #f8fafc); margin-top: 2px;">—</div>
+    </div>
+    <div style="background: var(--panel2, #1e293b); border: 1px solid var(--line, #334155); border-radius: 10px; padding: 10px 12px;">
+      <div style="font-size: 0.7rem; color: var(--muted, #94a3b8); font-weight: 600;">Variação Acumulada</div>
+      <div id="phCardVar" style="font-size: 0.88rem; font-weight: 800; color: var(--text, #f8fafc); margin-top: 4px;">—</div>
+    </div>
+  </div>
+
+  <!-- Gráfico de Linhas (Chart.js) -->
+  <div style="background: var(--panel2, #1e293b); border: 1px solid var(--line, #334155); border-radius: 12px; padding: 14px; position: relative; height: 240px;">
+    <canvas id="priceHistoryChartCanvas"></canvas>
+    <div id="phEmptyState" style="display: none; position: absolute; inset: 0; align-items: center; justify-content: center; color: var(--muted, #94a3b8); font-size: 0.84rem; text-align: center; padding: 16px;">
+      Sem pontos suficientes para exibir o gráfico neste período.
+    </div>
+  </div>
+
+  <!-- Tabela de Eventos -->
+  <div style="background: var(--panel2, #1e293b); border: 1px solid var(--line, #334155); border-radius: 12px; overflow: hidden;">
+    <div style="overflow-x: auto; max-height: 220px;">
+      <table style="width: 100%; border-collapse: collapse; text-align: left;">
+        <thead>
+          <tr style="background: var(--panel, #0f172a); border-bottom: 1px solid var(--line, #334155); font-size: 0.71rem; color: var(--muted, #94a3b8); text-transform: uppercase;">
+            <th style="padding: 8px 10px;">Data/Hora</th>
+            <th style="padding: 8px 10px;">Origem & Regra</th>
+            <th style="padding: 8px 10px;">Anterior</th>
+            <th style="padding: 8px 10px;">Novo Preço</th>
+            <th style="padding: 8px 10px;">Variação</th>
+            <th style="padding: 8px 10px;">Responsável</th>
+          </tr>
+        </thead>
+        <tbody id="phEventsTbody">
+          <tr>
+            <td colspan="6" style="text-align: center; padding: 16px; color: var(--muted, #94a3b8); font-size: 0.8rem;">
+              Selecione a aba para carregar o histórico de preços.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

@@ -184,12 +184,15 @@ def admin_outlet():
     lock_ctx = get_channel_admin_lock_context("outlet", me_user, items)
     can_outlet_header_v2 = user_has_permission_check(me_user, "outlet_header_v2")
     can_assembly_flag = user_has_permission_check(me_user, "outlet_assembly_flag")
+    can_price_history = user_has_permission_check(me_user, "product_price_history")
+    is_super_admin = ((me_user or {}).get("username") or "").strip().lower() in ("jam", "fauzer")
 
     return render_template(
         "outlet/admin.html", items=items, total_qty=total_qty, total_active=total_active,
         total_revenue=total_potential_revenue, settings=settings, current_status=status_filter,
         search_query=search, canonical_models=canonical_models,
-        can_outlet_header_v2=can_outlet_header_v2, can_assembly_flag=can_assembly_flag, **lock_ctx,
+        can_outlet_header_v2=can_outlet_header_v2, can_assembly_flag=can_assembly_flag,
+        can_price_history=can_price_history, is_super_admin=is_super_admin, **lock_ctx,
     )
 
 
@@ -304,7 +307,9 @@ def save_item():
             flash(msg_hier, "warning")
             return redirect(url_for("outlet.admin_outlet"))
 
-        saved_id = save_outlet_item(data, item_id=item_id)
+        from routes.helpers import current_user as _get_curr_user
+        _actor = ((_get_curr_user() or {}).get("username") or "Admin").strip()
+        saved_id = save_outlet_item(data, item_id=item_id, price_source="manual_edit", changed_by=_actor)
         audit("save_outlet_item", f"Item Outlet ID={saved_id} ({data['name']}) salvo com sucesso")
         flash(f"Produto '{data['name']}' salvo com sucesso no Outlet!", "success")
     except Exception as e:

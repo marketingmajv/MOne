@@ -8,6 +8,7 @@
 {# Verificações de permissão granulares centralizadas #}
 {% set can_copilot = me and user_has_permission(me, 'copilot') %}
 {% set can_sales = me and user_has_permission(me, 'sales') %}
+{% set can_sales_price_hub = me and user_has_permission(me, 'sales_price_hub') %}
 {% set can_custom_catalogs = me and user_has_permission(me, 'custom_catalogs') %}
 {% set can_outlet = me and user_has_permission(me, 'outlet') %}
 {% set can_atacado = me and user_has_permission(me, 'atacado') %}
@@ -16,7 +17,7 @@
 {% set can_prospector = me and user_has_permission(me, 'prospector') %}
 {% set can_radar = me and user_has_permission(me, 'radar') %}
 {% set can_workshop_schedule = me and user_has_permission(me, 'workshop_schedule') %}
-{% set has_comercial = can_sales or can_custom_catalogs or can_outlet or can_atacado or can_showroom or can_product_hub or can_prospector or can_radar %}
+{% set has_comercial = can_sales or can_sales_price_hub or can_custom_catalogs or can_outlet or can_atacado or can_showroom or can_product_hub or can_prospector or can_radar %}
 
 {% set can_stock = me and user_has_permission(me, 'stock') %}
 {% set can_freight = me and user_has_permission(me, 'freight') %}
@@ -48,6 +49,7 @@
 {% set is_active_copilot = ('copilot' in full_ep) %}
 
 {% set is_active_sales = (ep == 'sales') %}
+{% set is_active_sales_price_hub = ('sales_price_hub' in full_ep) %}
 {% set is_active_custom_catalog = ('custom_catalog' in full_ep) %}
 {% set is_active_outlet = ('outlet' in full_ep) %}
 {% set is_active_atacado = ('atacado' in full_ep) %}
@@ -153,6 +155,15 @@
           <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/>
         </svg>
         <span>Vendas</span>
+      </a>
+      {% endif %}
+
+      {% if can_sales_price_hub %}
+      <a href="{{ url_for('sales_price_hub.index') }}" class="nav-item {{ 'active' if is_active_sales_price_hub else '' }}" title="Consulta de Preços & Tendências (Vendedores)">
+        <svg class="nav-icon text-emerald-400" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+        </svg>
+        <span>Histórico de Preços <small style="font-size:0.65rem;color:#fbbf24;font-weight:700;">🧪</small></span>
       </a>
       {% endif %}
 

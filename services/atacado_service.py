@@ -316,7 +316,12 @@ def get_atacado_item_by_id_or_slug(identifier: Any) -> Optional[Dict[str, Any]]:
         return item
 
 
-def save_atacado_item(data: Dict[str, Any], item_id: Optional[int] = None) -> int:
+def save_atacado_item(
+    data: Dict[str, Any],
+    item_id: Optional[int] = None,
+    price_source: str = "manual_edit",
+    changed_by: str = "Sistema",
+) -> int:
     ensure_atacado_schema()
     with db() as conn:
         name = (data.get("name") or "").strip()
@@ -369,6 +374,12 @@ def save_atacado_item(data: Dict[str, Any], item_id: Optional[int] = None) -> in
         is_best_seller = bool(data.get("is_best_seller"))
 
         if item_id:
+            prev_row = run_exec(
+                conn,
+                "SELECT price_outlet, price_original, installment_12, installment_18 FROM atacado_items WHERE id = ?",
+                (item_id,),
+            ).fetchone()
+            old_prices = dict(prev_row) if prev_row else None
             query = """
             UPDATE atacado_items SET
                 slug = ?, name = ?, category = ?, condition = ?, color = ?,
@@ -392,6 +403,24 @@ def save_atacado_item(data: Dict[str, Any], item_id: Optional[int] = None) -> in
                 )
             )
             conn.commit()
+            try:
+                from services.price_history_service import record_price_change
+                record_price_change(
+                    channel="atacado",
+                    item_id=int(item_id),
+                    model_name=name,
+                    new_prices={
+                        "price_outlet": price_out,
+                        "price_original": price_orig,
+                        "installment_12": inst12,
+                        "installment_18": inst18,
+                    },
+                    old_prices=old_prices,
+                    source=price_source,
+                    changed_by=changed_by,
+                )
+            except Exception as exc:
+                logger.warning("Falha ao registrar histórico de preço (atacado id=%s): %s", item_id, exc)
             return item_id
         else:
             is_pg = hasattr(conn, "conn") or type(conn).__name__ == "PGConnWrapper"
@@ -428,7 +457,27 @@ def save_atacado_item(data: Dict[str, Any], item_id: Optional[int] = None) -> in
                 )
             )
             conn.commit()
-            return cur.lastrowid or 0
+            new_id = cur.lastrowid or 0
+            if new_id:
+                try:
+                    from services.price_history_service import record_price_change
+                    record_price_change(
+                        channel="atacado",
+                        item_id=int(new_id),
+                        model_name=name,
+                        new_prices={
+                            "price_outlet": price_out,
+                            "price_original": price_orig,
+                            "installment_12": inst12,
+                            "installment_18": inst18,
+                        },
+                        source=price_source,
+                        changed_by=changed_by,
+                        notes="Cadastro inicial no Atacado",
+                    )
+                except Exception as exc:
+                    logger.warning("Falha ao registrar histórico inicial (atacado id=%s): %s", new_id, exc)
+            return new_id
 
 
 def toggle_atacado_show_on_demand(item_id: int) -> bool:
@@ -715,9 +764,9 @@ def sync_atacado_catalog() -> Dict[str, Any]:
 
             if existing:
                 e_id = existing["id"] if isinstance(existing, dict) else existing[0]
-                save_atacado_item(item_data, item_id=e_id)
+                save_atacado_item(item_data, item_id=e_id, price_source="sheet_sync", changed_by="Sync Planilha")
             else:
-                save_atacado_item(item_data)
+                save_atacado_item(item_data, price_source="sheet_sync", changed_by="Sync Planilha")
 
             updated_models.append(model)
 

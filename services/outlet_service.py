@@ -328,7 +328,12 @@ def _parse_decimal_input(val: Any) -> float:
         return 0.0
 
 
-def save_outlet_item(data: Dict[str, Any], item_id: Optional[int] = None) -> int:
+def save_outlet_item(
+    data: Dict[str, Any],
+    item_id: Optional[int] = None,
+    price_source: str = "manual_edit",
+    changed_by: str = "Sistema",
+) -> int:
     ensure_outlet_schema()
     with db() as conn:
         name = (data.get("name") or "").strip()
@@ -387,6 +392,12 @@ def save_outlet_item(data: Dict[str, Any], item_id: Optional[int] = None) -> int
         notes = (data.get("notes") or "").strip()
 
         if item_id:
+            prev_row = run_exec(
+                conn,
+                "SELECT price_outlet, price_original, installment_12, installment_18 FROM outlet_items WHERE id = ?",
+                (item_id,),
+            ).fetchone()
+            old_prices = dict(prev_row) if prev_row else None
             query = """
             UPDATE outlet_items SET
                 slug = ?, name = ?, category = ?, condition = ?, color = ?,
@@ -404,6 +415,24 @@ def save_outlet_item(data: Dict[str, Any], item_id: Optional[int] = None) -> int
                 is_best_seller, assembly_optional, assembly_fee, sort_order, notes, item_id,
             ))
             conn.commit()
+            try:
+                from services.price_history_service import record_price_change
+                record_price_change(
+                    channel="outlet",
+                    item_id=int(item_id),
+                    model_name=name,
+                    new_prices={
+                        "price_outlet": price_out,
+                        "price_original": price_orig,
+                        "installment_12": inst12,
+                        "installment_18": inst18,
+                    },
+                    old_prices=old_prices,
+                    source=price_source,
+                    changed_by=changed_by,
+                )
+            except Exception as exc:
+                logger.warning("Falha ao registrar histórico de preço (outlet id=%s): %s", item_id, exc)
             return item_id
         else:
             is_pg = hasattr(conn, "conn") or type(conn).__name__ == "PGConnWrapper"
@@ -426,7 +455,27 @@ def save_outlet_item(data: Dict[str, Any], item_id: Optional[int] = None) -> int
                 is_best_seller, assembly_optional, assembly_fee, sort_order, notes,
             ))
             conn.commit()
-            return cur.lastrowid or 0
+            new_id = cur.lastrowid or 0
+            if new_id:
+                try:
+                    from services.price_history_service import record_price_change
+                    record_price_change(
+                        channel="outlet",
+                        item_id=int(new_id),
+                        model_name=name,
+                        new_prices={
+                            "price_outlet": price_out,
+                            "price_original": price_orig,
+                            "installment_12": inst12,
+                            "installment_18": inst18,
+                        },
+                        source=price_source,
+                        changed_by=changed_by,
+                        notes="Cadastro inicial no Outlet",
+                    )
+                except Exception as exc:
+                    logger.warning("Falha ao registrar histórico inicial (outlet id=%s): %s", new_id, exc)
+            return new_id
 
 
 def toggle_outlet_best_seller(item_id: int) -> bool:

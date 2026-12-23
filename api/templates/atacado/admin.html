@@ -140,6 +140,9 @@
   const ATACADO_ITEMS_LIST = window.ATACADO_ITEMS_LIST;
 </script>
 <script src="{{ url_for('static', filename='js/atacado-admin.js') }}?v=20261104_tabs_v3"></script>
+{% if can_price_history %}
+<script src="{{ url_for('static', filename='js/price-history-chart.js') }}?v=20261223_v1"></script>
+{% endif %}
 <script>
   async function toggleAtacadoOnDemand(itemId, btn) {
     try {

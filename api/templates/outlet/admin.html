@@ -187,7 +187,18 @@
         </button>
       </div>
 
-      <form action="{{ url_for('outlet.save_item') }}" method="POST" enctype="multipart/form-data" onsubmit="return validateOutletFormPayload(this)">
+      {% if can_price_history %}
+      <div id="outletModalTabsBar" style="display: none; gap: 8px; margin-bottom: 14px; padding: 8px; background: var(--panel2, #1e293b); border: 1px solid var(--line, #334155); border-radius: 10px;">
+        <button type="button" id="outletTabBtnForm" onclick="window.MOnePriceHistory && MOnePriceHistory.switchOutletTab('form')" style="flex: 1; padding: 7px 12px; border-radius: 8px; border: 1px solid #00cc88; background: #00cc88; color: #000; font-weight: 800; font-size: 0.78rem; cursor: pointer;">
+          📝 Dados & Preços do Produto
+        </button>
+        <button type="button" id="outletTabBtnHistory" onclick="window.MOnePriceHistory && MOnePriceHistory.switchOutletTab('history')" style="flex: 1; padding: 7px 12px; border-radius: 8px; border: 1px solid var(--line, #334155); background: var(--panel, #0f172a); color: var(--text, #f8fafc); font-weight: 600; font-size: 0.78rem; cursor: pointer;">
+          📈 Histórico de Preços (Beta)
+        </button>
+      </div>
+      {% endif %}
+
+      <form id="outletFormTabPanel" action="{{ url_for('outlet.save_item') }}" method="POST" enctype="multipart/form-data" onsubmit="return validateOutletFormPayload(this)">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <input type="hidden" name="item_id" id="outlet_form_id">
 
@@ -440,6 +451,11 @@
           <button type="submit" id="outlet_save_btn" class="btn primary">Salvar Produto</button>
         </div>
       </form>
+      {% if can_price_history %}
+      <div id="outletHistoryTabPanel" style="display: none;">
+        {% include 'components/price_history_tab.html' %}
+      </div>
+      {% endif %}
     </div>
   </div>
 
@@ -456,6 +472,9 @@
 </script>
 <script src="{{ url_for('static', filename='js/outlet-admin-specs.js') }}"></script>
 <script src="{{ url_for('static', filename='js/outlet-admin.js') }}"></script>
+{% if can_price_history %}
+<script src="{{ url_for('static', filename='js/price-history-chart.js') }}?v=20261223_v2"></script>
+{% endif %}
 <script src="{{ url_for('static', filename='js/pricing-sheet-audit.js') }}"></script>
 {% include "partials/pricing_sheet_audit_modal.html" %}
 {% endblock %}

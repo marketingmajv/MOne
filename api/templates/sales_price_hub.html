@@ -1,0 +1,290 @@
+{% extends "base.html" %}
+{% block title %}Consulta de Preços & Tendências — M-One{% endblock %}
+
+{% block content %}
+<div class="container" x-data="salesPriceHub()" style="max-width: 1380px; margin: 0 auto; padding: 18px 16px 40px;">
+  <!-- Cabeçalho Executivo -->
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 18px;">
+    <div>
+      <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+        <h1 style="margin: 0; font-size: 1.4rem; font-weight: 800; color: var(--text, #f8fafc);">
+          💲 Consulta Comercial de Preços
+        </h1>
+        <span style="font-size: 0.72rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: rgba(245, 158, 11, 0.16); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35);">
+          🧪 Beta Restrito
+        </span>
+        {% if is_super_admin %}
+        <a href="{{ url_for('users') }}" style="font-size: 0.75rem; font-weight: 700; color: #60a5fa; text-decoration: none; padding: 3px 10px; border-radius: 8px; background: rgba(59, 130, 246, 0.12); border: 1px solid rgba(59, 130, 246, 0.25);">
+          👥 Delegar testador
+        </a>
+        {% endif %}
+      </div>
+      <p style="margin: 4px 0 0; font-size: 0.82rem; color: var(--muted, #94a3b8);">
+        Painel somente leitura para vendedores: preços vigentes, tendência histórica, simulador rápido e texto pronto para WhatsApp.
+      </p>
+    </div>
+
+    <!-- Abas de Visão (Varejo padrão primeiro) -->
+    <div style="display: flex; gap: 8px; flex-wrap: wrap; background: var(--panel2, #1e293b); padding: 6px; border-radius: 12px; border: 1px solid var(--line, #334155);">
+      <button type="button" @click="tab = 'outlet'" :style="tab === 'outlet' ? 'background:#00cc88;color:#000;font-weight:800;' : 'background:transparent;color:var(--text,#f8fafc);'" style="border: none; border-radius: 8px; padding: 8px 14px; font-size: 0.8rem; cursor: pointer;">
+        🏷️ Varejo / Outlet (<span x-text="filteredOutlet.length"></span>)
+      </button>
+      <button type="button" @click="tab = 'atacado'" :style="tab === 'atacado' ? 'background:#00cc88;color:#000;font-weight:800;' : 'background:transparent;color:var(--text,#f8fafc);'" style="border: none; border-radius: 8px; padding: 8px 14px; font-size: 0.8rem; cursor: pointer;">
+        🏢 Atacado B2B (<span x-text="filteredAtacado.length"></span>)
+      </button>
+      <button type="button" @click="tab = 'comparador'" :style="tab === 'comparador' ? 'background:#00cc88;color:#000;font-weight:800;' : 'background:transparent;color:var(--text,#f8fafc);'" style="border: none; border-radius: 8px; padding: 8px 14px; font-size: 0.8rem; cursor: pointer;">
+        ⚖️ Comparador Lado a Lado
+      </button>
+    </div>
+  </div>
+
+  <!-- Barra de Filtros -->
+  <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 18px; background: var(--panel, #0f172a); padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line, #334155);">
+    <input type="text" x-model="search" placeholder="🔎 Buscar modelo ou cor (ex: CLASSIC, V20, MAX 12)..." class="form-input" style="flex: 2; min-width: 220px; background: var(--panel2, #1e293b); color: var(--text, #f8fafc); border: 1px solid var(--line, #334155); border-radius: 8px; padding: 8px 12px; font-size: 0.84rem;">
+    <select x-model="category" class="form-input" style="flex: 1; min-width: 170px; background: var(--panel2, #1e293b); color: var(--text, #f8fafc); border: 1px solid var(--line, #334155); border-radius: 8px; padding: 8px 12px; font-size: 0.84rem;">
+      <option value="all">Todas as Categorias</option>
+      <template x-for="cat in categories" :key="cat">
+        <option :value="cat" x-text="cat"></option>
+      </template>
+    </select>
+    <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; color: var(--text, #f8fafc); cursor: pointer; padding: 6px 10px; border-radius: 8px; background: var(--panel2, #1e293b); border: 1px solid var(--line, #334155);">
+      <input type="checkbox" x-model="onlyInStock" style="accent-color: #00cc88; cursor: pointer;">
+      <span>Somente Pronta Entrega</span>
+    </label>
+  </div>
+
+  <!-- TAB 1: ATACADO B2B -->
+  <div x-show="tab === 'atacado'" style="background: var(--panel, #0f172a); border: 1px solid var(--line, #334155); border-radius: 14px; overflow: hidden;">
+    <div style="overflow-x: auto;">
+      <table style="width: 100%; border-collapse: collapse; text-align: left;">
+        <thead>
+          <tr style="background: var(--panel2, #1e293b); border-bottom: 1px solid var(--line, #334155); font-size: 0.72rem; color: var(--muted, #94a3b8); text-transform: uppercase;">
+            <th style="padding: 12px 14px;">Modelo</th>
+            <th style="padding: 12px 14px;">Até 10 un (Base)</th>
+            <th style="padding: 12px 14px;">11 a 20 un</th>
+            <th style="padding: 12px 14px;">21+ un</th>
+            <th style="padding: 12px 14px;">Estoque</th>
+            <th style="padding: 12px 14px;">Tendência</th>
+            <th style="padding: 12px 14px; text-align: right;">Ação</th>
+          </tr>
+        </thead>
+        <tbody>
+          <template x-for="item in filteredAtacado" :key="'atk-' + item.id">
+            <tr style="border-bottom: 1px solid var(--line, #334155);">
+              <td style="padding: 10px 14px;">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                  <img :src="item.image_main" alt="" style="width: 40px; height: 40px; border-radius: 8px; object-fit: cover; background: #1e293b;">
+                  <div>
+                    <div style="font-weight: 800; color: var(--text, #f8fafc); font-size: 0.88rem;" x-text="item.name"></div>
+                    <div style="font-size: 0.72rem; color: var(--muted, #94a3b8);" x-text="item.category"></div>
+                  </div>
+                </div>
+              </td>
+              <td style="padding: 10px 14px; font-weight: 800; color: #00cc88; font-size: 0.9rem;" x-text="fmtBRL(item.price_outlet)"></td>
+              <td style="padding: 10px 14px; color: var(--text, #f8fafc); font-weight: 600; font-size: 0.84rem;" x-text="fmtBRL(item.price_tier_2)"></td>
+              <td style="padding: 10px 14px; color: var(--text, #f8fafc); font-weight: 600; font-size: 0.84rem;" x-text="fmtBRL(item.price_tier_3)"></td>
+              <td style="padding: 10px 14px;">
+                <span :style="item.stock_qty > 0 ? 'color:#34d399;' : 'color:#fbbf24;'" style="font-weight: 700; font-size: 0.8rem;" x-text="item.stock_qty > 0 ? item.stock_qty + ' un' : 'Sob encomenda'"></span>
+              </td>
+              <td style="padding: 10px 14px;">
+                <span :style="trendStyle(item.trend_pct)" style="padding: 3px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700;" x-text="trendLabel(item.trend_pct)"></span>
+              </td>
+              <td style="padding: 10px 14px; text-align: right;">
+                <button type="button" class="btn sm primary" @click="openDetails(item, 'atacado')" style="background: #00cc88; color: #000; font-weight: 800; border: none; padding: 6px 12px;">
+                  📈 Histórico de Preços
+                </button>
+              </td>
+            </tr>
+          </template>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TAB 2: VAREJO / OUTLET B2C -->
+  <div x-show="tab === 'outlet'" style="background: var(--panel, #0f172a); border: 1px solid var(--line, #334155); border-radius: 14px; overflow: hidden;">
+    <div style="overflow-x: auto;">
+      <table style="width: 100%; border-collapse: collapse; text-align: left;">
+        <thead>
+          <tr style="background: var(--panel2, #1e293b); border-bottom: 1px solid var(--line, #334155); font-size: 0.72rem; color: var(--muted, #94a3b8); text-transform: uppercase;">
+            <th style="padding: 12px 14px;">Modelo</th>
+            <th style="padding: 12px 14px;">PIX / À Vista</th>
+            <th style="padding: 12px 14px;">12x Cartão</th>
+            <th style="padding: 12px 14px;">18x Cartão</th>
+            <th style="padding: 12px 14px;">Estoque</th>
+            <th style="padding: 12px 14px;">Tendência</th>
+            <th style="padding: 12px 14px; text-align: right;">Ação</th>
+          </tr>
+        </thead>
+        <tbody>
+          <template x-for="item in filteredOutlet" :key="'out-' + item.id">
+            <tr style="border-bottom: 1px solid var(--line, #334155);">
+              <td style="padding: 10px 14px;">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                  <img :src="item.image_main" alt="" style="width: 40px; height: 40px; border-radius: 8px; object-fit: cover; background: #1e293b;">
+                  <div>
+                    <div style="font-weight: 800; color: var(--text, #f8fafc); font-size: 0.88rem;" x-text="item.name"></div>
+                    <div style="font-size: 0.72rem; color: var(--muted, #94a3b8);" x-text="item.category"></div>
+                  </div>
+                </div>
+              </td>
+              <td style="padding: 10px 14px; font-weight: 800; color: #00cc88; font-size: 0.9rem;" x-text="fmtBRL(item.price_outlet)"></td>
+              <td style="padding: 10px 14px; color: var(--text, #f8fafc); font-weight: 600; font-size: 0.84rem;" x-text="item.installment_12 > 0 ? '12x ' + fmtBRL(item.installment_12) : '—'"></td>
+              <td style="padding: 10px 14px; color: var(--text, #f8fafc); font-weight: 600; font-size: 0.84rem;" x-text="item.installment_18 > 0 ? '18x ' + fmtBRL(item.installment_18) : '—'"></td>
+              <td style="padding: 10px 14px;">
+                <span :style="item.stock_qty > 0 ? 'color:#34d399;' : 'color:#fbbf24;'" style="font-weight: 700; font-size: 0.8rem;" x-text="item.stock_qty > 0 ? item.stock_qty + ' un' : 'Sob encomenda'"></span>
+              </td>
+              <td style="padding: 10px 14px;">
+                <span :style="trendStyle(item.trend_pct)" style="padding: 3px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700;" x-text="trendLabel(item.trend_pct)"></span>
+              </td>
+              <td style="padding: 10px 14px; text-align: right;">
+                <button type="button" class="btn sm primary" @click="openDetails(item, 'outlet')" style="background: #00cc88; color: #000; font-weight: 800; border: none; padding: 6px 12px;">
+                  📈 Histórico de Preços
+                </button>
+              </td>
+            </tr>
+          </template>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TAB 3: COMPARADOR LADO A LADO -->
+  <div x-show="tab === 'comparador'" style="background: var(--panel, #0f172a); border: 1px solid var(--line, #334155); border-radius: 14px; overflow: hidden;">
+    <div style="overflow-x: auto;">
+      <table style="width: 100%; border-collapse: collapse; text-align: left;">
+        <thead>
+          <tr style="background: var(--panel2, #1e293b); border-bottom: 1px solid var(--line, #334155); font-size: 0.72rem; color: var(--muted, #94a3b8); text-transform: uppercase;">
+            <th style="padding: 12px 14px;">Modelo</th>
+            <th style="padding: 12px 14px;">🏢 Atacado B2B (À Vista)</th>
+            <th style="padding: 12px 14px;">🏷️ Varejo PIX (B2C)</th>
+            <th style="padding: 12px 14px;">🏷️ Varejo 12x</th>
+            <th style="padding: 12px 14px; text-align: right;">Histórico & Simulador</th>
+          </tr>
+        </thead>
+        <tbody>
+          <template x-for="row in filteredComparison" :key="'cmp-' + row.key">
+            <tr style="border-bottom: 1px solid var(--line, #334155);">
+              <td style="padding: 10px 14px; font-weight: 800; color: var(--text, #f8fafc); font-size: 0.88rem;" x-text="row.name"></td>
+              <td style="padding: 10px 14px;">
+                <span x-show="row.atacado" style="color: #00cc88; font-weight: 800;" x-text="row.atacado ? fmtBRL(row.atacado.price_outlet) : ''"></span>
+                <span x-show="!row.atacado" style="color: var(--muted, #94a3b8); font-size: 0.78rem;">Não listado</span>
+              </td>
+              <td style="padding: 10px 14px;">
+                <span x-show="row.outlet" style="color: #60a5fa; font-weight: 800;" x-text="row.outlet ? fmtBRL(row.outlet.price_outlet) : ''"></span>
+                <span x-show="!row.outlet" style="color: var(--muted, #94a3b8); font-size: 0.78rem;">Não listado</span>
+              </td>
+              <td style="padding: 10px 14px; color: var(--text, #f8fafc); font-size: 0.82rem;" x-text="(row.outlet && row.outlet.installment_12 > 0) ? '12x ' + fmtBRL(row.outlet.installment_12) : '—'"></td>
+              <td style="padding: 10px 14px; text-align: right; display: flex; gap: 6px; justify-content: flex-end;">
+                <button type="button" x-show="row.atacado" @click="openDetails(row.atacado, 'atacado')" class="btn sm" style="background: rgba(0,204,136,0.14); color: #059669; border: 1px solid rgba(0,204,136,0.3); font-weight: 700;">🏢 Atacado</button>
+                <button type="button" x-show="row.outlet" @click="openDetails(row.outlet, 'outlet')" class="btn sm" style="background: rgba(59,130,246,0.14); color: #60a5fa; border: 1px solid rgba(59,130,246,0.3); font-weight: 700;">🏷️ Varejo</button>
+              </td>
+            </tr>
+          </template>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- MODAL DEDICADO: SIMULADOR + GRÁFICO DE HISTÓRICO DE PREÇOS -->
+  <template x-teleport="body">
+    <div class="modal show"
+         x-show="isDetailOpen"
+         x-transition
+         style="position: fixed; inset: 0; z-index: 99998; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(8px); padding: 16px;"
+         @keydown.escape.window="if (isDetailOpen) closeDetails()">
+      <div class="modal-card" style="background: var(--panel, #0f172a); border: 1px solid var(--line, #334155); border-radius: 16px; width: 100%; max-width: 920px; max-height: 92vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.85);">
+        <div class="modal-head" style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 16px 22px; border-bottom: 1px solid var(--line, #334155); background: var(--panel, #0f172a); margin: 0;">
+          <div>
+            <h3 style="margin: 0; font-size: 1.1rem; font-weight: 800; color: var(--text, #f8fafc);" x-text="(activeChannel === 'atacado' ? '🏢 Atacado B2B — ' : '🏷️ Varejo B2C — ') + (selectedItem ? selectedItem.name : '')"></h3>
+            <p style="margin: 3px 0 0; font-size: 0.76rem; color: var(--muted, #94a3b8);">Simulador rápido de proposta e evolução de preços (somente leitura)</p>
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <!-- Seletor de Canal no Header do Modal -->
+            <div style="display: inline-flex; gap: 4px; padding: 4px; border-radius: 10px; background: var(--panel2, #1e293b); border: 1px solid var(--line, #334155);">
+              <button type="button"
+                      @click="switchDetailChannel('outlet')"
+                      :disabled="!canSwitchChannel('outlet')"
+                      :title="canSwitchChannel('outlet') ? 'Ver preços e histórico no Varejo' : 'Modelo não listado no Varejo'"
+                      :style="activeChannel === 'outlet' ? 'background:#00cc88;color:#000;font-weight:800;' : (!canSwitchChannel('outlet') ? 'background:transparent;color:var(--muted,#94a3b8);opacity:0.45;cursor:not-allowed;' : 'background:transparent;color:var(--text,#f8fafc);')"
+                      style="border: none; border-radius: 7px; padding: 6px 12px; font-size: 0.76rem; cursor: pointer; white-space: nowrap;">
+                🏷️ Varejo
+              </button>
+              <button type="button"
+                      @click="switchDetailChannel('atacado')"
+                      :disabled="!canSwitchChannel('atacado')"
+                      :title="canSwitchChannel('atacado') ? 'Ver preços e histórico no Atacado' : 'Modelo não listado no Atacado'"
+                      :style="activeChannel === 'atacado' ? 'background:#00cc88;color:#000;font-weight:800;' : (!canSwitchChannel('atacado') ? 'background:transparent;color:var(--muted,#94a3b8);opacity:0.45;cursor:not-allowed;' : 'background:transparent;color:var(--text,#f8fafc);')"
+                      style="border: none; border-radius: 7px; padding: 6px 12px; font-size: 0.76rem; cursor: pointer; white-space: nowrap;">
+                🏢 Atacado
+              </button>
+            </div>
+            <button type="button" class="modal-close-btn" @click="closeDetails()" title="Fechar modal" aria-label="Fechar" style="padding: 0; width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--line, #334155); background: var(--panel2, #1e293b); color: var(--muted, #94a3b8); display: flex; align-items: center; justify-content: center; cursor: pointer;">
+              <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div style="overflow-y: auto; padding: 18px 22px; display: flex; flex-direction: column; gap: 16px;">
+          <!-- Bloco Simulador Rápido + Proposta para WhatsApp -->
+          <div style="flex-shrink: 0; background: var(--panel2, #1e293b); border: 1px solid var(--line, #334155); border-radius: 12px; padding: 14px; display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; justify-content: space-between;">
+            <div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end;">
+              <div x-show="activeChannel === 'atacado'">
+                <label style="display: block; font-size: 0.74rem; font-weight: 700; color: var(--muted, #94a3b8); margin-bottom: 4px;">Qtd (Unidades)</label>
+                <input type="number" min="1" x-model.number="simQty" class="form-input" style="width: 96px; background: var(--panel, #0f172a); color: var(--text, #f8fafc); border: 1px solid var(--line, #334155); border-radius: 8px; padding: 7px 10px; font-weight: 800;">
+              </div>
+              <div x-show="activeChannel === 'outlet'">
+                <label style="display: block; font-size: 0.74rem; font-weight: 700; color: var(--muted, #94a3b8); margin-bottom: 4px;">Condição</label>
+                <select x-model="simPayment" class="form-input" style="background: var(--panel, #0f172a); color: var(--text, #f8fafc); border: 1px solid var(--line, #334155); border-radius: 8px; padding: 7px 10px; font-size: 0.82rem;">
+                  <option value="pix">PIX / À Vista</option>
+                  <option value="12x">Cartão 12x</option>
+                  <option value="18x">Cartão 18x</option>
+                </select>
+              </div>
+              <label x-show="activeChannel === 'outlet' && selectedItem && selectedItem.assembly_optional" style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; color: var(--text, #f8fafc); cursor: pointer; padding-bottom: 6px;">
+                <input type="checkbox" x-model="simAssembly" style="accent-color: #00cc88; cursor: pointer;">
+                <span>Incluir Montagem (+<span x-text="fmtBRL(selectedItem ? selectedItem.assembly_fee : 300)"></span>)</span>
+              </label>
+              <div>
+                <div style="font-size: 0.72rem; color: var(--muted, #94a3b8);" x-text="activeChannel === 'atacado' ? simTierLabel : 'Valor Simulado'"></div>
+                <div style="font-size: 1.15rem; font-weight: 900; color: #00cc88;" x-text="simTotalText"></div>
+              </div>
+            </div>
+
+            <button type="button" class="btn primary" @click="openWhatsAppPreview()" style="background: #00cc88; color: #000; font-weight: 800; border: none; padding: 9px 16px;">
+              📋 Proposta para WhatsApp
+            </button>
+          </div>
+
+          <!-- Pré-visualização da Mensagem WhatsApp antes de copiar -->
+          <div x-show="waPreviewOpen" style="flex-shrink: 0; background: var(--panel2, #1e293b); border: 1px solid rgba(0, 204, 136, 0.45); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <span style="font-size: 0.82rem; font-weight: 800; color: var(--text, #f8fafc);">💬 Pré-visualização da Mensagem WhatsApp</span>
+              <div style="display: flex; gap: 8px;">
+                <button type="button" class="btn sm" @click="waPreviewOpen = false" style="background: var(--panel, #0f172a); color: var(--text, #f8fafc); border: 1px solid var(--line, #334155);">Fechar</button>
+                <button type="button" class="btn sm primary" @click="confirmCopyWhatsApp()" style="background: #00cc88; color: #000; font-weight: 800; border: none; padding: 6px 14px;">
+                  <span x-show="!copiedToast">✅ Copiar Mensagem</span>
+                  <span x-show="copiedToast">✅ Copiado!</span>
+                </button>
+              </div>
+            </div>
+            <textarea x-model="waPreviewText" rows="7" class="form-input" style="width: 100%; min-height: 155px; flex-shrink: 0; background: var(--panel, #0f172a); color: var(--text, #f8fafc); border: 1px solid var(--line, #334155); border-radius: 8px; padding: 10px 12px; font-size: 0.84rem; line-height: 1.5; resize: vertical;"></textarea>
+          </div>
+
+          <!-- Componente Compartilhado de Gráfico de Histórico -->
+          {% include 'components/price_history_tab.html' %}
+        </div>
+      </div>
+    </div>
+  </template>
+</div>
+
+<script>
+  window.SALES_PRICE_HUB_DATA = {{ hub_data|tojson }};
+</script>
+<script src="{{ url_for('static', filename='js/price-history-chart.js') }}?v=20261223_v2"></script>
+<script src="{{ url_for('static', filename='js/sales-price-hub.js') }}?v=20261223_v1"></script>
+{% endblock %}

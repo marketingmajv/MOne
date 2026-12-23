@@ -109,6 +109,22 @@ ALL_PERMISSIONS = {
         "description": "Catálogo de atacado para revendedores corporativos B2B",
         "default_roles": ["admin", "support"],
     },
+    "product_price_history": {
+        "category": "comercial",
+        "label": "Histórico de Preços (Beta)",
+        "icon": "🧪",
+        "description": "Exibe gráfico de evolução e histórico de alterações de preço por produto no Atacado/Varejo (delegação exclusiva Jam/Fauzer)",
+        "default_roles": ["super_admin"],
+        "super_admin_only": True,
+    },
+    "sales_price_hub": {
+        "category": "comercial",
+        "label": "Consulta de Preços Vendedores (Beta)",
+        "icon": "🧪",
+        "description": "Página somente leitura para vendedores consultarem preços, tendências, simulador e ofertas WhatsApp de Atacado e Varejo (delegação exclusiva Jam/Fauzer)",
+        "default_roles": ["super_admin"],
+        "super_admin_only": True,
+    },
     "pricing_sheet_lock_control": {
         "category": "comercial",
         "label": "Trava de Preço Planilha (Beta)",

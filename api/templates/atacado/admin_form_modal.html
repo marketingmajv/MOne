@@ -57,33 +57,42 @@
             </button>
           </div>
 
-          <!-- Barra de Navegação das 4 Abas (Grid 4 colunas sem corte lateral) -->
-          <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding: 10px 24px; background: var(--panel2, #1e293b); border-bottom: 1px solid var(--line, #334155);">
+          <!-- Barra de Navegação das Abas (Flex responsivo sem corte ou sobreposição) -->
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 24px; background: var(--panel2, #1e293b); border-bottom: 1px solid var(--line, #334155);">
             <button type="button"
                     @click="activeTab = 'comercial'"
                     :style="activeTab === 'comercial' ? 'background: #00cc88; color: #000; font-weight: 800; border-color: #00cc88;' : 'background: var(--panel, #0f172a); color: var(--text, #f8fafc); border-color: var(--line, #334155);'"
-                    style="border: 1px solid var(--line, #334155); border-radius: 8px; padding: 8px 10px; font-size: 0.78rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: all 0.15s ease;">
-              💼 1. Comercial & Preços B2B
+                    style="flex: 1 1 auto; border: 1px solid var(--line, #334155); border-radius: 8px; padding: 8px 12px; font-size: 0.78rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; transition: all 0.15s ease;">
+              💼 1. Comercial & Preços
             </button>
             <button type="button"
                     @click="activeTab = 'motor'"
                     :style="activeTab === 'motor' ? 'background: #00cc88; color: #000; font-weight: 800; border-color: #00cc88;' : 'background: var(--panel, #0f172a); color: var(--text, #f8fafc); border-color: var(--line, #334155);'"
-                    style="border: 1px solid var(--line, #334155); border-radius: 8px; padding: 8px 10px; font-size: 0.78rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: all 0.15s ease;">
+                    style="flex: 1 1 auto; border: 1px solid var(--line, #334155); border-radius: 8px; padding: 8px 12px; font-size: 0.78rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; transition: all 0.15s ease;">
               ⚡ 2. Motor & Bateria
             </button>
             <button type="button"
                     @click="activeTab = 'estrutura'"
                     :style="activeTab === 'estrutura' ? 'background: #00cc88; color: #000; font-weight: 800; border-color: #00cc88;' : 'background: var(--panel, #0f172a); color: var(--text, #f8fafc); border-color: var(--line, #334155);'"
-                    style="border: 1px solid var(--line, #334155); border-radius: 8px; padding: 8px 10px; font-size: 0.78rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: all 0.15s ease;">
-              🛡️ 3. Estrutura, Freios & Carga
+                    style="flex: 1 1 auto; border: 1px solid var(--line, #334155); border-radius: 8px; padding: 8px 12px; font-size: 0.78rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; transition: all 0.15s ease;">
+              🛡️ 3. Estrutura & Carga
             </button>
             <button type="button"
                     @click="activeTab = 'galeria'"
                     :style="activeTab === 'galeria' ? 'background: #00cc88; color: #000; font-weight: 800; border-color: #00cc88;' : 'background: var(--panel, #0f172a); color: var(--text, #f8fafc); border-color: var(--line, #334155);'"
-                    style="border: 1px solid var(--line, #334155); border-radius: 8px; padding: 8px 10px; font-size: 0.78rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: all 0.15s ease;">
-              <span>📸 4. Fotos & Galeria</span>
+                    style="flex: 1 1 auto; border: 1px solid var(--line, #334155); border-radius: 8px; padding: 8px 12px; font-size: 0.78rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; transition: all 0.15s ease;">
+              <span>📸 4. Fotos</span>
               <span style="font-size: 0.68rem; padding: 1px 6px; border-radius: 99px; background: rgba(0,0,0,0.22); color: inherit;" x-text="gallery.length"></span>
             </button>
+            {% if can_price_history %}
+            <button type="button"
+                    x-show="isEditing"
+                    @click="activeTab = 'historico'; window.dispatchEvent(new CustomEvent('mone-load-price-history', { detail: { channel: 'atacado', itemId: form.id } }))"
+                    :style="activeTab === 'historico' ? 'background: #00cc88; color: #000; font-weight: 800; border-color: #00cc88;' : 'background: var(--panel, #0f172a); color: var(--text, #f8fafc); border-color: var(--line, #334155);'"
+                    style="flex: 1 1 auto; border: 1px solid var(--line, #334155); border-radius: 8px; padding: 8px 12px; font-size: 0.78rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; transition: all 0.15s ease;">
+              📈 5. Histórico
+            </button>
+            {% endif %}
           </div>
 
           <!-- Formulário Unificado das 4 Abas -->
@@ -317,6 +326,13 @@
                 </div>
               </div>
             </div>
+
+            {% if can_price_history %}
+            <!-- ABA 5 — 📈 HISTÓRICO DE PREÇOS (BETA RESTRITO) -->
+            <div x-show="activeTab === 'historico'">
+              {% include 'components/price_history_tab.html' %}
+            </div>
+            {% endif %}
 
             <!-- Rodapé Fixo com Navegação de Abas e Botão de Salvar -->
             <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 6px; padding-top: 14px; border-top: 1px solid var(--line, #334155); flex-wrap: wrap;">
